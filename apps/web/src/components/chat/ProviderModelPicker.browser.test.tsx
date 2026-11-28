@@ -17,6 +17,73 @@ import { deriveProviderInstanceEntries } from "../../providerInstances";
 import { ProviderModelPicker } from "./ScienceProviderModelPicker";
 import { ProviderModelPicker as UpstreamModelPicker } from "./ProviderModelPicker";
 
+it.each([
+  { anchorTop: 425, side: "bottom" },
+  { anchorTop: 660, side: "top" },
+])(
+  "opens the compact Science model list $side when the anchor is at $anchorTop",
+  async ({ anchorTop, side }) => {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(1000, 760);
+    await using _viewport = {
+      [Symbol.asyncDispose]: () => page.viewport(viewport.width, viewport.height),
+    };
+    const instanceId = ProviderInstanceId.make("codex");
+    const models = Array.from({ length: 16 }, (_, index) => ({
+      slug: `model-${index}`,
+      name: `Test model ${index}`,
+      isCustom: false,
+      capabilities: {},
+    }));
+    const entries = deriveProviderInstanceEntries([
+      {
+        instanceId,
+        driver: ProviderDriverKind.make("codex"),
+        enabled: true,
+        installed: true,
+        version: null,
+        status: "ready",
+        auth: { status: "authenticated" },
+        checkedAt: "2026-01-01T00:00:00.000Z",
+        models,
+        slashCommands: [],
+        skills: [],
+      },
+    ]);
+    await using screen = await render(
+      <div data-chat-composer-footer-controls className="fixed left-16" style={{ top: anchorTop }}>
+        <ProviderModelPicker
+          isComposerOwned
+          popupAlign="start"
+          environmentId={null}
+          activeInstanceId={instanceId}
+          model="model-0"
+          lockedProvider={null}
+          instanceEntries={entries}
+          modelOptionsByInstance={new Map([[instanceId, models]])}
+          onInstanceModelChange={() => {}}
+        />
+      </div>,
+    );
+    const trigger = screen.getByRole("button", { name: "Test model 0", exact: true });
+    await trigger.click();
+    await expect.element(page.getByPlaceholder("Search models...")).toBeVisible();
+    await vi.waitFor(() => {
+      const popup = document.querySelector("[data-chat-model-picker-popup]");
+      expect(popup).toHaveAttribute("data-side", side);
+      const height = popup!.getBoundingClientRect().height;
+      expect(height).toBeGreaterThan(265);
+      expect(height).toBeLessThan(273);
+    });
+    const scroll = document.querySelector<HTMLElement>(
+      "[data-chat-model-picker-popup] .scrollbar-gutter-stable",
+    )!;
+    expect(scroll.scrollHeight).toBeGreaterThan(scroll.clientHeight);
+    await userEvent.wheel(scroll, { delta: { y: 600 } });
+    await vi.waitFor(() => expect(scroll.scrollTop).toBeGreaterThan(0));
+  },
+);
+
 it("keeps each registry image when adding a model from another ACP agent", async () => {
   const icons = [
     "https://cdn.agentclientprotocol.com/registry/icons/picker-explicit.svg",

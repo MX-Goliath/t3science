@@ -820,6 +820,9 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   };
 
   const heightScale = props.isComposerOwned && !props.docked ? 1.3 : 1;
+  const maxHeight = props.isComposerOwned
+    ? "min(var(--science-model-list-height), calc(var(--available-height) - 2px))"
+    : "calc(var(--spacing) * 86.5)";
 
   return (
     <TooltipProvider delay={0}>
@@ -833,13 +836,13 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         )}
         // Docked, the popup sets the height; a minimum here would overflow short windows.
         style={{
-          maxHeight: props.docked ? undefined : `calc(var(--spacing) * 86.5 * ${heightScale})`,
+          maxHeight: props.docked ? undefined : maxHeight,
           ...(props.docked
             ? {}
             : isSearching
               ? { height: searchHeight }
               : {
-                  minHeight: `min(calc((var(--spacing) * ${tallestTabUnits + LIST_CHROME_UNITS} + 1px) * ${heightScale}), calc(var(--spacing) * 86.5 * ${heightScale}))`,
+                  minHeight: `min(calc((var(--spacing) * ${tallestTabUnits + LIST_CHROME_UNITS} + 1px) * ${heightScale}), ${maxHeight})`,
                 }),
         }}
         data-model-picker-content="true"

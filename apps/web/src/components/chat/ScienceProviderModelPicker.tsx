@@ -471,11 +471,20 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
           viewTransitionName:
             props.isComposerOwned && isMenuOpen ? "composer-model-picker" : "none",
         }}
-        // In short windows, let the list overlap the composer and keep its horizontal alignment.
+        // Collision detection measures the positioner, which otherwise includes the virtual list's full height.
+        positionerClassName={
+          props.isComposerOwned && !docked
+            ? "[--science-model-list-height:calc(--spacing(86.5)*1.3*0.6)] max-h-[min(var(--available-height),calc(var(--science-model-list-height)+2px))]"
+            : undefined
+        }
         {...(props.isComposerOwned || docked
           ? ({
-              side: "top",
-              collisionAvoidance: { side: "shift", align: "shift", fallbackAxisSide: "none" },
+              side: props.isComposerOwned ? "bottom" : "top",
+              collisionAvoidance: {
+                side: props.isComposerOwned ? "flip" : "shift",
+                align: "shift",
+                fallbackAxisSide: "none",
+              },
             } as const)
           : {})}
         className="before:hidden"
