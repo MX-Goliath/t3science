@@ -10,12 +10,15 @@ import {
   resolveThreadDetailsVisibility,
   RESET_THREAD_DETAILS_ITEMS,
   setThreadDetailsItem,
-  THREAD_DETAILS_ITEMS,
+  availableThreadDetailsItems,
 } from "./threadDetailsItems";
 
 /** Menu body that shows and hides thread details items. The card's context menu and Settings share it. */
 export function ThreadDetailsItemsMenuItems() {
   const visibility = useClientSettings(resolveThreadDetailsVisibility);
+  const items = useClientSettings((settings) =>
+    availableThreadDetailsItems(settings.scienceComposer),
+  );
   const m = useMessages();
   return (
     <>
@@ -23,7 +26,7 @@ export function ThreadDetailsItemsMenuItems() {
         <MenuGroupLabel>
           <T>Show in thread details</T>
         </MenuGroupLabel>
-        {THREAD_DETAILS_ITEMS.map((item) => (
+        {items.map((item) => (
           <MenuCheckboxItem
             key={item.id}
             checked={visibility[item.id]}

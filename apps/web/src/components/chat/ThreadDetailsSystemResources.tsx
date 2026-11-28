@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { useEnvironmentSettings } from "../../hooks/useSettings";
+import { useClientSettings, useEnvironmentSettings } from "../../hooks/useSettings";
 import { systemResourceDiskName } from "../../lib/systemResourceDisks";
 import { cn } from "../../lib/utils";
 import { clientHostEnvironmentAtom } from "../../state/clientHostEnvironment";
@@ -29,8 +29,25 @@ import { THREAD_DETAILS_PANEL_ICON_CLASS } from "./threadDetailsPanelStyles";
 
 export function ThreadDetailsSystemResources({
   environmentId,
+  fallback = null,
 }: {
   readonly environmentId: EnvironmentId;
+  readonly fallback?: ReactNode;
+}) {
+  const scienceComposer = useClientSettings((settings) => settings.scienceComposer);
+  return scienceComposer ? (
+    <ScienceRemoteStatus key={environmentId} environmentId={environmentId} fallback={fallback} />
+  ) : (
+    fallback
+  );
+}
+
+function ScienceRemoteStatus({
+  environmentId,
+  fallback,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly fallback: ReactNode;
 }) {
   const gt = useGT();
   const [expanded, setExpanded] = useState(true);
@@ -54,7 +71,7 @@ export function ThreadDetailsSystemResources({
     environment?.connection.phase !== "connected" ||
     environment.serverConfig?.environment.capabilities.systemResources !== true
   )
-    return null;
+    return fallback;
   const title = gt("Remote status");
   return (
     <ThreadDetailsSection

@@ -1,5 +1,4 @@
-import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
-import type { ThreadStructureRuntime } from "@t3tools/client-runtime/state/shell";
+import type { ThreadStructure, ThreadStructureRuntime } from "@t3tools/client-runtime/state/shell";
 import { msg } from "gt-react";
 import { resolveThreadWorkingStartedAt } from "@t3tools/client-runtime/state/models";
 import {
@@ -251,28 +250,43 @@ export function derivePendingUserInputs(
   return [...inputs].toSorted((left, right) => left.createdAt.localeCompare(right.createdAt));
 }
 
+export type TaskListPlan = Extract<OrchestrationV2PlanArtifact, { readonly kind: "todo_list" }>;
+
+// Snapshots do not load plans in run order, so the run ordinal decides which list is newest.
+export function findLatestTaskList(
+  projection: ThreadStructure | null,
+  preferredRunId?: RunId,
+): TaskListPlan | null {
+  if (projection === null) return null;
+  if (preferredRunId !== undefined) {
+    const preferred = projection.plans.findLast(
+      (plan): plan is TaskListPlan =>
+        plan.kind === "todo_list" && plan.status !== "superseded" && plan.runId === preferredRunId,
+    );
+    if (preferred !== undefined) return preferred.steps.length === 0 ? null : preferred;
+  }
+  const runOrdinals = new Map<RunId | null, number>(
+    projection.runs.map((run) => [run.id, run.ordinal]),
+  );
+  let latest: TaskListPlan | null = null;
+  for (const plan of projection.plans) {
+    if (plan.kind !== "todo_list" || plan.status === "superseded") continue;
+    if (
+      latest === null ||
+      (runOrdinals.get(plan.runId) ?? -1) >= (runOrdinals.get(latest.runId) ?? -1)
+    ) {
+      latest = plan;
+    }
+  }
+  return latest === null || latest.steps.length === 0 ? null : latest;
+}
+
 export function deriveActivePlanState(
   projection: ThreadStructure | null,
   latestRunId: RunId | undefined,
 ): ActivePlanState | null {
-  if (projection === null) return null;
-  const plans = projection.plans
-    .filter((plan) => plan.kind === "todo_list")
-    .filter((plan) => plan.status !== "superseded");
-  const runOrdinals = new Map<RunId | null, number>(
-    projection.runs.map((run) => [run.id, run.ordinal]),
-  );
-  const plan =
-    plans.findLast((candidate) => candidate.runId === latestRunId) ??
-    plans.reduce<(typeof plans)[number] | null>(
-      (latest, candidate) =>
-        latest === null ||
-        (runOrdinals.get(candidate.runId) ?? -1) >= (runOrdinals.get(latest.runId) ?? -1)
-          ? candidate
-          : latest,
-      null,
-    );
-  if (plan === null || plan.steps.length === 0) return null;
+  const plan = findLatestTaskList(projection, latestRunId);
+  if (projection === null || plan === null) return null;
   return {
     createdAt: planItemTime(projection, plan),
     runId: plan.runId,
@@ -381,7 +395,7 @@ function projectedWorkEntryStatus(
       return "failed";
     case "cancelled":
     case "interrupted":
-      return "stopped";
+      return item.toolNonExecutionKind === "declined" ? "declined" : "stopped";
   }
 }
 

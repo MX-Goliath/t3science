@@ -14,7 +14,6 @@ import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as Electron from "electron";
-import * as NodePath from "node:path";
 import { vi } from "vite-plus/test";
 
 vi.mock("electron", async (importOriginal) => ({
@@ -1568,11 +1567,13 @@ describe("DesktopWindow", () => {
 
           assert.deepEqual(webPreferences.additionalArguments, expected);
           assert.isTrue(webPreferences.contextIsolation);
+          assert.equal(webPreferences.zoomMode, "isolated");
+          const { path } = yield* DesktopEnvironment.DesktopEnvironment;
           assert.equal(
             webPreferences.preload,
-            NodePath.join("/repo/apps/desktop", "dist-electron", "preview-pick-preload.cjs"),
+            path.join("/repo/apps/desktop", "dist-electron", "preview-pick-preload.cjs"),
           );
-        }).pipe(Effect.provide(layer));
+        }).pipe(Effect.provide(Layer.mergeAll(layer, layerDesktopEnvironment)));
       }),
   );
 

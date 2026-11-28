@@ -119,7 +119,7 @@ import {
 } from "~/state/environments";
 import { requestConfirmDialog } from "~/confirmDialog";
 import { SystemResourceDisplaySettings } from "./SystemResourceDisplaySettings";
-import { useUpdateEnvironmentSettings } from "~/hooks/useSettings";
+import { useClientSettings, useUpdateEnvironmentSettings } from "~/hooks/useSettings";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentUpdateStatesAtom, serverEnvironment } from "~/state/server";
@@ -150,6 +150,7 @@ import { ITEM_ROW_CLASSNAME } from "./itemRows";
 import {
   CloudLinkRow,
   CloudRemoteEnvironmentRows,
+  LocalEnvironmentMcpUrlRow,
   SavedBackendListRow,
 } from "./SavedEnvironmentRows";
 import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
@@ -276,6 +277,7 @@ function ConnectionsSettingsContent({
   const desktopBridge = window.desktopBridge;
   const { environments } = useEnvironments();
   const primaryEnvironment = usePrimaryEnvironment();
+  const scienceComposer = useClientSettings((settings) => settings.scienceComposer);
   const [resourceDisplayOpen, setResourceDisplayOpen] = useState(false);
   const peerLinkHosts = usePeerLinkHosts();
   const removeEnvironment = useAtomCommand(environmentCatalog.remove, { reportFailure: false });
@@ -1342,7 +1344,8 @@ function ConnectionsSettingsContent({
                 <ManagedByOrganization policy={accessServerConfig.managedPolicy} />
               </div>
             ) : null}
-            {accessServerConfig?.environment.capabilities.systemResources === true ? (
+            {scienceComposer &&
+            accessServerConfig?.environment.capabilities.systemResources === true ? (
               <SettingsRow
                 title={gt("Resource display")}
                 description={gt(
@@ -1439,6 +1442,9 @@ function ConnectionsSettingsContent({
                       }
                 }
               />
+            ) : null}
+            {isPrimaryAccess && accessEnvironment ? (
+              <LocalEnvironmentMcpUrlRow entry={accessEnvironment.entry} />
             ) : null}
             {accessServerConfig?.environment.capabilities.previewTunnelSetting ? (
               <SettingsRow

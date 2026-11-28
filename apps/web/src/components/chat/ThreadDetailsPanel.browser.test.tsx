@@ -237,6 +237,7 @@ function Panel({
         defaultModelSelection={null}
         modelPicker={{ instanceEntries: [], modelOptionsByInstance: new Map() }}
         usage={{} as never}
+        taskList={null}
       />
     </ChatCanvasContext>
   );

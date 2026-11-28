@@ -90,6 +90,8 @@ const SETTINGS_SEARCH_TERMS = {
     msg("conversation storage", { $context: "settings search keyword" }),
     msg("portable", { $context: "settings search keyword" }),
     msg("export conversations", { $context: "settings search keyword" }),
+    msg("pin", { $context: "settings search keyword" }),
+    msg("pinned projects", { $context: "settings search keyword" }),
   ],
   SettingsOrganization: [
     msg("language", { $context: "settings search keyword" }),

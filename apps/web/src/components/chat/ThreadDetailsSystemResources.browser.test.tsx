@@ -2,9 +2,11 @@ import "~/index.css";
 
 import { RegistryContext } from "@effect/atom-react";
 import {
+  DEFAULT_CLIENT_SETTINGS,
   DEFAULT_UNIFIED_SETTINGS,
   EnvironmentId,
   ThreadId,
+  type ClientSettings,
   type SystemResourcesSnapshot,
   type UnifiedSettings,
 } from "@t3tools/contracts";
@@ -13,6 +15,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { act, fakeTimers, render } from "../../../test/render";
+import { useClientSettings } from "../../hooks/useSettings";
 import { useRightPanelStore } from "../../rightPanelStore";
 import { serverEnvironment } from "../../state/server";
 import { PopoverCreateHandle } from "../ui/popover";
@@ -32,6 +35,7 @@ vi.mock("../../state/environments", () => ({
   }),
 }));
 vi.mock("../../hooks/useSettings", () => ({
+  useClientSettings: vi.fn(),
   useEnvironmentSettings: ((
     _environmentId: unknown,
     selector: (settings: UnifiedSettings) => unknown,
@@ -39,6 +43,10 @@ vi.mock("../../hooks/useSettings", () => ({
 }));
 
 function setup() {
+  vi.mocked(useClientSettings).mockImplementation(
+    (selector?: (settings: ClientSettings) => unknown) =>
+      selector?.({ ...DEFAULT_CLIENT_SETTINGS, scienceComposer: true }),
+  );
   const threadRef = {
     environmentId: EnvironmentId.make("resource-browser"),
     threadId: ThreadId.make("resource-thread"),
@@ -102,6 +110,23 @@ function setup() {
   };
 }
 
+it("shows the standard panel and skips Science polling when Science is off", async () => {
+  using fixture = setup();
+  vi.mocked(useClientSettings).mockImplementation(
+    (selector?: (settings: ClientSettings) => unknown) => selector?.(DEFAULT_CLIENT_SETTINGS),
+  );
+  await using screen = await render(
+    <RegistryContext value={fixture.registry}>
+      <ThreadDetailsSystemResources
+        environmentId={fixture.threadRef.environmentId}
+        fallback={<div>Machine load</div>}
+      />
+    </RegistryContext>,
+  );
+  await expect.element(screen.getByText("Machine load")).toBeVisible();
+  expect(fixture.reads()).toBe(0);
+});
+
 it("fits and scrolls remote resources and polls only while both the card and section are open", async () => {
   using fixture = setup();
   const container = { width: 1200, height: 800 };
@@ -129,7 +154,10 @@ it("fits and scrolls remote resources and polls only while both the card and sec
         >
           {(_density, open) =>
             open ? (
-              <ThreadDetailsSystemResources environmentId={fixture.threadRef.environmentId} />
+              <ThreadDetailsSystemResources
+                environmentId={fixture.threadRef.environmentId}
+                fallback={<div>Machine load</div>}
+              />
             ) : null
           }
         </ThreadDetailsCard>
@@ -142,6 +170,7 @@ it("fits and scrolls remote resources and polls only while both the card and sec
     useRightPanelStore.getState().setThreadPanelOpen(fixture.threadRef, "popover", true),
   );
   await expect.element(page.getByText("AMD Radeon RX 7900 XTX")).toBeVisible();
+  await expect.element(page.getByText("Machine load")).not.toBeInTheDocument();
   await expect.element(page.getByText("NVIDIA GeForce RTX 4090")).toBeVisible();
   await expect
     .element(page.getByText("external-storage-with-a-long-name-11", { exact: true }))

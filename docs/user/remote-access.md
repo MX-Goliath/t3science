@@ -31,10 +31,12 @@ A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, T3 Connec
 
 ### Monitor a remote machine
 
-On web and desktop, open **Thread details** to see a remote Linux environment's
-CPU, RAM, local disks, and supported AMD or NVIDIA GPUs. Readings refresh every
-two seconds while the panel is open; closing it stops monitoring from that client.
-CPU and GPU graphs show the last minute. Network filesystems are excluded.
+On web and desktop, right-click **Thread details** and turn on **Machine load**
+to see CPU, RAM, and disk for the machine running the thread. With **Settings →
+Science → Science** enabled, supported remote Linux environments show **Remote
+status** with CPU, RAM, local disks, and supported AMD or NVIDIA GPUs. Readings
+refresh every two seconds while that panel is open. CPU and GPU graphs show the
+last minute. Network filesystems are excluded.
 
 In **Settings → Environments**, open the machine's menu and choose **Resource
 display**. Under **Disk usage**, turn individual disks on or off. If you attach a
