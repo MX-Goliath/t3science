@@ -1,6 +1,28 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isPublicFaviconHost } from "./hostClassification.ts";
+import { isPrivateUseIpAddress, isPublicFaviconHost } from "./hostClassification.ts";
+
+describe("isPrivateUseIpAddress", () => {
+  it.each([
+    ["10.0.0.1", true],
+    ["172.16.0.1", true],
+    ["172.31.255.254", true],
+    ["192.168.1.20", true],
+    ["[::ffff:c0a8:114]", true],
+    ["[fd12:3456::1]", true],
+    ["172.15.255.254", false],
+    ["172.32.0.1", false],
+    ["[::ffff:808:808]", false],
+    ["[2001:db8::1]", false],
+    ["169.254.1.1", false],
+    ["100.64.0.1", false],
+    ["0.0.0.0", false],
+    ["box.local", false],
+    ["box", false],
+  ])("classifies %s as private-use: %s", (host, expected) => {
+    expect(isPrivateUseIpAddress(host)).toBe(expected);
+  });
+});
 
 describe("isPublicFaviconHost", () => {
   it("treats public hosts as public", () => {

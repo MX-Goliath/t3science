@@ -717,7 +717,7 @@ it.effect("tells the agent to link again once the peer revokes the link or it ex
 );
 
 it.effect(
-  "refuses to link itself, plain http off this machine and the tailnet, or a peer that cannot hold a linked agent to its limits",
+  "refuses to link itself, plain http to a public address, or a peer that cannot hold a linked agent to its limits",
   () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -737,24 +737,24 @@ it.effect(
           .pipe(Effect.flip);
         expect(unfenced.reason).toBe("incompatible");
 
-        // Plain http to a LAN address would carry the code and token in clear.
-        const lan = yield* a.links
+        const publicUrl = "http://box.example:3773";
+        const publicAddress = yield* a.links
           .link({
-            url: "http://192.168.1.20:3773",
+            url: publicUrl,
             pairingCode: pairing.credential,
             access: "auto",
           })
           .pipe(Effect.flip);
-        expect(lan.message).toContain("plain http");
-        const lanAlternate = yield* a.links
+        expect(publicAddress.message).toContain("plain http");
+        const publicAlternate = yield* a.links
           .link({
             url: b.url,
-            alternateUrls: ["http://192.168.1.20:3773"],
+            alternateUrls: [publicUrl],
             pairingCode: pairing.credential,
             access: "auto",
           })
           .pipe(Effect.flip);
-        expect(lanAlternate.message).toContain("plain http");
+        expect(publicAlternate.message).toContain("plain http");
 
         yield* Ref.set(b.descriptor, laptop);
         const self = yield* a.links
@@ -765,6 +765,89 @@ it.effect(
         expect(yield* linkedSessions(b)).toEqual([]);
       }),
     ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
+
+const lanOrigin = "http://192.168.1.20:3773";
+const secureOrigin = "https://box.example";
+
+// Fetch replaces Host when it connects to the fixture, so restore it for OAuth's resource check.
+const serveAliasedBox = () =>
+  servePeer(
+    box,
+    McpHttpServer.toolkitRegistration(ProbeToolkit, probeHandlers),
+    HttpRouter.middleware(
+      (httpEffect) =>
+        Effect.gen(function* () {
+          const request = yield* HttpServerRequest.HttpServerRequest;
+          const host = request.headers["x-test-host"];
+          if (host === undefined) return yield* httpEffect;
+          return yield* Effect.provideService(
+            httpEffect,
+            HttpServerRequest.HttpServerRequest,
+            request.modify({ headers: { ...request.headers, host } }),
+          );
+        }),
+      { global: true },
+    ),
+  );
+
+const fetchBox =
+  (boxUrl: string, fetch: typeof globalThis.fetch): typeof globalThis.fetch =>
+  (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    expect([lanOrigin, secureOrigin]).toContain(url.origin);
+    const headers = new Headers(init?.headers);
+    headers.set("x-test-host", url.host);
+    headers.set("x-forwarded-proto", url.protocol.slice(0, -1));
+    return fetch(`${boxUrl}${url.pathname}${url.search}`, { ...init, headers });
+  };
+
+it.effect("creates, uses, and revokes a peer link over LAN http", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveAliasedBox();
+      const a = yield* makeA(laptop);
+      const pairing = yield* b.auth.issuePairingCredential();
+      const fetch = fetchBox(b.url, yield* FetchHttpClient.Fetch);
+
+      yield* Effect.gen(function* () {
+        const linked = yield* a.links.link({
+          url: lanOrigin,
+          pairingCode: pairing.credential,
+          access: "auto",
+        });
+        expect(linked).toMatchObject({ environmentId: box.environmentId, urls: [lanOrigin] });
+        expect((yield* a.links.list)[0]?.status).toBe("reachable");
+        expect((yield* probe(a)).caller).toBe("T3 Code · Laptop");
+        expect(yield* a.links.unlink(box.environmentId)).toEqual({
+          removed: true,
+          endedThere: true,
+        });
+      }).pipe(Effect.provideService(FetchHttpClient.Fetch, fetch));
+      expect(yield* linkedSessions(b)).toEqual([]);
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
+);
+
+it.effect("links a picked machine over https when both routes answer and stores only https", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const b = yield* serveAliasedBox();
+      const a = yield* makeA(laptop);
+      const pairing = yield* b.auth.issuePairingCredential();
+      const fetch = fetchBox(b.url, yield* FetchHttpClient.Fetch);
+      const linked = yield* a.links
+        .link({
+          url: lanOrigin,
+          alternateUrls: [secureOrigin],
+          pairingCode: pairing.credential,
+          access: "auto",
+          expectedEnvironmentId: box.environmentId,
+        })
+        .pipe(Effect.provideService(FetchHttpClient.Fetch, fetch));
+      expect(linked).toMatchObject({ environmentId: box.environmentId, urls: [secureOrigin] });
+    }),
+  ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
 it.effect(
@@ -825,7 +908,7 @@ it.effect("linking a picked machine that answers nowhere names it and links noth
       const failed = yield* a.links
         .link({
           url: impostor.url,
-          alternateUrls: ["http://192.168.1.20:3773"],
+          alternateUrls: ["http://box.example:3773"],
           pairingCode: "unused",
           access: "auto",
           expectedEnvironmentId: box.environmentId,
@@ -835,7 +918,7 @@ it.effect("linking a picked machine that answers nowhere names it and links noth
       expect(failed.reason).toBe("unreachable");
       expect(failed.answeredAs).toBe("Impostor");
       expect(failed.message).toBe(
-        `This environment could not reach Box: ${new URL(impostor.url).origin} answered as another environment, Impostor. http://192.168.1.20:3773 is plain http, which would send the link's credentials unencrypted. Use its https address, or its Tailscale address.`,
+        `This environment could not reach Box: ${new URL(impostor.url).origin} answered as another environment, Impostor. http://box.example:3773 is plain http, which would send the link's credentials unencrypted. Use an HTTPS address, a private LAN IP address, or a Tailscale address.`,
       );
       expect(yield* a.links.list).toEqual([]);
       expect(yield* linkedSessions(impostor)).toEqual([]);
@@ -843,7 +926,7 @@ it.effect("linking a picked machine that answers nowhere names it and links noth
       // Every address refused: the message says why.
       const refused = yield* a.links
         .link({
-          url: "http://192.168.1.20:3773",
+          url: "http://box.example:3773",
           pairingCode: "unused",
           access: "auto",
           expectedEnvironmentId: box.environmentId,

@@ -53,15 +53,26 @@ const ipv6PrefixMatches = (
   return (address[fullHextets]! & mask) === (prefix[fullHextets]! & mask);
 };
 
-const isPrivateIpv4Address = (parts: readonly number[]): boolean =>
-  parts[0] === 0 ||
+const isPrivateUseIpv4Address = (parts: readonly number[]): boolean =>
   parts[0] === 10 ||
+  (parts[0] === 172 && parts[1]! >= 16 && parts[1]! <= 31) ||
+  (parts[0] === 192 && parts[1] === 168);
+
+const isPrivateIpv4Address = (parts: readonly number[]): boolean =>
+  isPrivateUseIpv4Address(parts) ||
+  parts[0] === 0 ||
   parts[0] === 127 ||
   (parts[0] === 100 && parts[1]! >= 64 && parts[1]! <= 127) ||
-  (parts[0] === 172 && parts[1]! >= 16 && parts[1]! <= 31) ||
-  (parts[0] === 192 && parts[1] === 168) ||
   (parts[0] === 169 && parts[1] === 254) ||
   (parts[0] === 198 && parts[1]! >= 18 && parts[1]! <= 19);
+
+/** Whether a URL hostname is an RFC 1918 or IPv6 unique-local IP literal. */
+export const isPrivateUseIpAddress = (host: string): boolean => {
+  const ipv4 = parseIpv4Address(host) ?? parseIpv4MappedIpv6Address(host);
+  if (ipv4) return isPrivateUseIpv4Address(ipv4);
+  const ipv6 = parseIpv6Address(host);
+  return ipv6 !== null && (ipv6[0]! & 0xfe00) === 0xfc00;
+};
 
 const isSpecialPurposeIpv4Address = (parts: readonly number[]): boolean =>
   isPrivateIpv4Address(parts) ||

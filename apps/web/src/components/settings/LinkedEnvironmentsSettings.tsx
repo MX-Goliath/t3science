@@ -563,7 +563,8 @@ export function LinkEnvironmentDialog({
                   <span className="block text-xs text-muted-foreground">
                     <T>
                       This app has no address for <Var>{machine.label}</Var> that another machine
-                      can reach. Enter its https or Tailscale address.
+                      can reach. Enter its HTTPS URL, an HTTP URL with a private IP, or a Tailscale
+                      address.
                     </T>
                   </span>
                 ) : null}

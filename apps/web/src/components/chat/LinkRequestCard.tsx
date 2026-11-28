@@ -387,12 +387,14 @@ function LinkRequestDialog(props: {
                         {unnamed ? (
                           <T>
                             This app has no address for a machine that another machine can reach.
-                            Enter its https or Tailscale address.
+                            Enter its HTTPS URL, an HTTP URL with a private IP, or a Tailscale
+                            address.
                           </T>
                         ) : (
                           <T>
                             This app has no address for <Var>{target.label}</Var> that another
-                            machine can reach. Enter its https or Tailscale address.
+                            machine can reach. Enter its HTTPS URL, an HTTP URL with a private IP,
+                            or a Tailscale address.
                           </T>
                         )}
                       </span>
