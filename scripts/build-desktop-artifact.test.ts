@@ -2087,8 +2087,15 @@ it.layer(NodeServices.layer)("local Science nightly options", (it) => {
   });
 });
 
-it("installs the Science executable launcher after packing Electron", () => {
-  const hook = renderLinuxAfterPackHook();
+it("runs Linux packaging checks and applies Electron fuses before installing the launcher", () => {
+  const hook = renderLinuxAfterPackHook("/repo/scripts/linux-after-pack.ts");
+  assert.include(hook, 'pathToFileURL("/repo/scripts/linux-after-pack.ts")');
+  assert.include(hook, 'generateFuseConfig({"enableNodeCliInspectArguments":false})');
+  assert.isBelow(hook.indexOf("await upstreamHook.default"), hook.indexOf("await fs.rename"));
+  assert.isBelow(
+    hook.indexOf("await context.packager.addElectronFuses"),
+    hook.indexOf("await fs.rename"),
+  );
   assert.include(hook, 'path.join(context.appOutDir, "t3science")');
   assert.include(hook, 'path.join(context.appOutDir, "electron-bin")');
   assert.include(hook, "unset ELECTRON_RUN_AS_NODE");

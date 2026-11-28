@@ -2894,6 +2894,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 }
 
 const LINUX_ELECTRON_BINARY_NAME = "electron-bin";
+// The app starts its server, helpers and the t3 shim by running Electron as Node.
+const DESKTOP_ELECTRON_FUSES = { enableNodeCliInspectArguments: false } as const;
 
 export function renderLinuxElectronLauncher(): string {
   return `#!/usr/bin/env sh
@@ -2902,12 +2904,17 @@ exec "$(dirname "$0")/${LINUX_ELECTRON_BINARY_NAME}" "$@"
 `;
 }
 
-export function renderLinuxAfterPackHook(): string {
+export function renderLinuxAfterPackHook(afterPackPath: string): string {
   return `"use strict";
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 
 exports.default = async function afterPack(context) {
+  const upstreamHook = await import(pathToFileURL(${JSON.stringify(afterPackPath)}).href);
+  await upstreamHook.default(context);
+  const fuses = await context.packager.generateFuseConfig(${JSON.stringify(DESKTOP_ELECTRON_FUSES)});
+  await context.packager.addElectronFuses(context, fuses);
   const executablePath = path.join(context.appOutDir, ${JSON.stringify(DESKTOP_LINUX_EXECUTABLE_NAME)});
   const binaryPath = path.join(context.appOutDir, ${JSON.stringify(LINUX_ELECTRON_BINARY_NAME)});
   await fs.rename(executablePath, binaryPath);
@@ -2948,16 +2955,14 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   wslRuntimeBundled = false,
   arch?: typeof BuildArch.Type,
 ) {
-  const buildConfig: Record<string, unknown> = {
+  const buildConfig: Record<string, unknown> & { afterPack: string } = {
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
     artifactName: resolveDesktopArtifactName(version),
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
-    // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
-    // binary as Node, and that mode still accepts inspector flags.
     electronFuses: {
-      enableNodeCliInspectArguments: false,
+      ...DESKTOP_ELECTRON_FUSES,
       // Nothing signs an unsigned macOS build after the flip, which voids its ad hoc signature.
       resetAdHocDarwinSignature: platform === "mac" && !signed,
     },
@@ -4123,7 +4128,11 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     options.arch,
   );
   if (options.platform === "linux") {
-    stageBuildConfig.afterPack = path.join(stageAppDir, "after-pack.cjs");
+    const hookPath = path.join(stageAppDir, "after-pack.cjs");
+    yield* fs.writeFileString(hookPath, renderLinuxAfterPackHook(stageBuildConfig.afterPack));
+    stageBuildConfig.afterPack = hookPath;
+    // The Linux hook applies fuses before replacing the binary path with a shell launcher.
+    delete stageBuildConfig.electronFuses;
   }
   const stagePackageJson: StagePackageJson = {
     name: "t3science",
@@ -4148,9 +4157,6 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
 
   const stagePackageJsonString = yield* encodeJsonString(stagePackageJson);
   yield* fs.writeFileString(path.join(stageAppDir, "package.json"), `${stagePackageJsonString}\n`);
-  if (options.platform === "linux") {
-    yield* fs.writeFileString(path.join(stageAppDir, "after-pack.cjs"), renderLinuxAfterPackHook());
-  }
   if (
     options.platform === "win" &&
     options.target === "portable" &&
