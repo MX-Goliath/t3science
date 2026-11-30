@@ -11,6 +11,7 @@ import { toastManager } from "../ui/toast";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { deriveThreadQueueWorkflowState } from "@t3tools/client-runtime/state/thread-workflows";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
@@ -46,6 +47,8 @@ import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from ".
 import { cn } from "~/lib/utils";
 import { Button, InlineButton } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { QueuedMessageText } from "./QueuedMessageText";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { ComposerBanner } from "./ComposerBanner";
 import { GuestMessageName } from "./guestMessageStyle";
@@ -130,9 +133,10 @@ export function QueuedRunsControl({
   const activeRun = workflow?.activeRun ?? null;
   const canReorder = workflow?.canReorder === true;
   // A fresh message starts its own turn: it may skip compaction, but not steer into a turn.
-  const canSendRun = (freshContext: boolean) =>
+  const canSendRun = (freshContext: boolean, stopBlocksPromotion = false) =>
     workflow?.canSendNow === true ||
     (workflow?.canPromoteToSteer === true &&
+      !stopBlocksPromotion &&
       (!freshContext || workflow.promoteSkipsCompaction === true));
 
   const queuedImageUrlById = new Map(
@@ -145,33 +149,37 @@ export function QueuedRunsControl({
     (message) => message.inputIntent === "queued_turn" && !acknowledgedMessageIds.has(message.id),
   );
   const items = [
-    ...queued.map(({ run, text, attachments, context, message }, serverIndex) => ({
-      key: run.id,
-      message,
-      runId: run.id,
-      messageId: run.userMessageId,
-      freshContext: run.freshContext === true,
-      serverIndex,
-      text,
-      // A guest's message keeps the guest's words; the owner can cancel it, not rewrite it.
-      editable: context?.guest === undefined,
-      attachments,
-      thumbnails: attachments.filter(isImageAttachment).map<ChatImageAttachment>((attachment) => {
-        const previewUrl = queuedImageUrlById.get(attachment.id);
-        return {
-          ...attachment,
-          type: "image",
-          ...(previewUrl ? { previewUrl } : {}),
-        };
+    ...queued.map(
+      ({ run, text, attachments, context, message, stopBlocksPromotion }, serverIndex) => ({
+        key: run.id,
+        message,
+        runId: run.id,
+        messageId: run.userMessageId,
+        freshContext: run.freshContext === true,
+        stopBlocksPromotion,
+        serverIndex,
+        text,
+        // A guest's message keeps the guest's words; the owner can cancel it, not rewrite it.
+        editable: context?.guest === undefined,
+        attachments,
+        thumbnails: attachments.filter(isImageAttachment).map<ChatImageAttachment>((attachment) => {
+          const previewUrl = queuedImageUrlById.get(attachment.id);
+          return {
+            ...attachment,
+            type: "image",
+            ...(previewUrl ? { previewUrl } : {}),
+          };
+        }),
+        pending: false,
       }),
-      pending: false,
-    })),
+    ),
     ...optimisticQueued.map((message) => ({
       key: message.id,
       message: undefined,
       runId: null,
       messageId: null,
       freshContext: false,
+      stopBlocksPromotion: false,
       serverIndex: null,
       text: message.text,
       editable: true,
@@ -201,10 +209,13 @@ export function QueuedRunsControl({
   };
 
   const sendQueuedMessage = async (queuedRunId: RunId) => {
-    const freshContext = queued.some(
-      ({ run }) => run.id === queuedRunId && run.freshContext === true,
-    );
-    if (!canSendRun(freshContext) || steerInFlightRef.current) return;
+    const queuedItem = queued.find(({ run }) => run.id === queuedRunId);
+    if (
+      !queuedItem ||
+      !canSendRun(queuedItem.run.freshContext === true, queuedItem.stopBlocksPromotion) ||
+      steerInFlightRef.current
+    )
+      return;
     steerInFlightRef.current = true;
     setBusyRunId(queuedRunId);
     const result = workflow?.canSendNow
@@ -237,6 +248,7 @@ export function QueuedRunsControl({
     steerNext(repeat) {
       const next = queued[0];
       if (!next || !canSendRun(next.run.freshContext === true)) return false;
+      if (!canSendRun(next.run.freshContext === true, next.stopBlocksPromotion)) return true;
       if (!repeat && busyRunId === null) void sendQueuedMessage(next.run.id);
       return true;
     },
@@ -321,7 +333,7 @@ export function QueuedRunsControl({
             {items.map((item, position) => {
               const previewText = isAttachmentOnlyBootstrapPrompt(item.text)
                 ? ""
-                : assistantCitationsToPlainText(
+                : composerFileLinksToPlainText(
                     replaceComposerContextReferences(item.text, (reference) => reference.label),
                   ).trim();
               const rowRunId = item.runId;
@@ -443,7 +455,7 @@ export function QueuedRunsControl({
                     onOpenThread={props.onOpenThread}
                     onImageExpand={props.onImageExpand}
                   >
-                    {canSendRun(item.freshContext) && !isEditing ? (
+                    {canSendRun(item.freshContext, item.stopBlocksPromotion) && !isEditing ? (
                       <>
                         <Tooltip>
                           <TooltipTrigger render={<span className="flex shrink-0" />}>
@@ -489,66 +501,60 @@ export function QueuedRunsControl({
                       </>
                     ) : (
                       <>
-                        <Tooltip>
-                          {/* The span keeps the tooltip, and its reason, on a disabled button. */}
-                          <TooltipTrigger render={<span className="flex shrink-0" />}>
+                        <SharedTooltipTrigger
+                          render={<span className="flex shrink-0" />}
+                          label={
+                            props.editBlockedReason ??
+                            translateScienceCopy(
+                              msg("Edit in the composer{value1}", {
+                                value1:
+                                  item.serverIndex === queued.length - 1 && props.editShortcutLabel
+                                    ? ` (${props.editShortcutLabel})`
+                                    : "",
+                              }),
+                            )
+                          }
+                        >
+                          <Button
+                            size="icon-xs"
+                            variant="ghost-muted"
+                            aria-label={translateScienceCopy(msg("Edit queued message"))}
+                            disabled={
+                              item.runId === null ||
+                              !item.editable ||
+                              busyRunId !== null ||
+                              props.editBlockedReason !== null
+                            }
+                            onClick={() => {
+                              if (item.runId !== null && item.messageId !== null) {
+                                props.onEditQueuedRun({
+                                  runId: item.runId,
+                                  messageId: item.messageId,
+                                  text: item.text,
+                                  attachments: item.attachments,
+                                });
+                              }
+                            }}
+                          >
+                            <PencilIcon />
+                          </Button>
+                        </SharedTooltipTrigger>
+                        <SharedTooltipTrigger
+                          label={<T>Remove from queue</T>}
+                          render={
                             <Button
                               size="icon-xs"
                               variant="ghost-muted"
-                              aria-label={translateScienceCopy(msg("Edit queued message"))}
-                              disabled={
-                                item.runId === null ||
-                                !item.editable ||
-                                busyRunId !== null ||
-                                props.editBlockedReason !== null
-                              }
+                              aria-label={translateScienceCopy(msg("Remove queued message"))}
+                              disabled={item.runId === null || busyRunId !== null}
                               onClick={() => {
-                                if (item.runId !== null && item.messageId !== null) {
-                                  props.onEditQueuedRun({
-                                    runId: item.runId,
-                                    messageId: item.messageId,
-                                    text: item.text,
-                                    attachments: item.attachments,
-                                  });
-                                }
+                                if (item.runId !== null) void remove(item.runId);
                               }}
-                            >
-                              <PencilIcon />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipPopup>
-                            {props.editBlockedReason ??
-                              translateScienceCopy(
-                                msg("Edit in the composer{value1}", {
-                                  value1:
-                                    item.serverIndex === queued.length - 1 &&
-                                    props.editShortcutLabel
-                                      ? ` (${props.editShortcutLabel})`
-                                      : "",
-                                }),
-                              )}
-                          </TooltipPopup>
-                        </Tooltip>
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <Button
-                                size="icon-xs"
-                                variant="ghost-muted"
-                                aria-label={translateScienceCopy(msg("Remove queued message"))}
-                                disabled={item.runId === null || busyRunId !== null}
-                                onClick={() => {
-                                  if (item.runId !== null) void remove(item.runId);
-                                }}
-                              />
-                            }
-                          >
-                            <XIcon />
-                          </TooltipTrigger>
-                          <TooltipPopup>
-                            <T>Remove from queue</T>
-                          </TooltipPopup>
-                        </Tooltip>
+                            />
+                          }
+                        >
+                          <XIcon />
+                        </SharedTooltipTrigger>
                       </>
                     )}
                   </QueuedMessage>
@@ -587,12 +593,13 @@ function QueuedMessage(props: {
   const linkedSenderEnvironment = useEnvironment(
     props.message?.linkedSender?.environmentId ?? null,
   );
+  const summaryText = assistantCitationsToPlainText(props.previewText).trim();
   const fold =
     attribution === "automation"
       ? {
           icon: CalendarClockIcon,
           label: translateScienceCopy(msg("Automation")),
-          summary: taskTitle ?? props.previewText.split(/\r?\n/, 1)[0] ?? "",
+          summary: taskTitle ?? summaryText.split(/\r?\n/, 1)[0] ?? "",
         }
       : attribution === "agent"
         ? {
@@ -601,7 +608,7 @@ function QueuedMessage(props: {
               senderShell?.title.trim() ||
               props.message?.linkedSender?.title.trim() ||
               translateScienceCopy(msg("Agent")),
-            summary: props.previewText.split(/\r?\n/).find((line) => line.trim()) ?? "",
+            summary: summaryText.split(/\r?\n/).find((line) => line.trim()) ?? "",
           }
         : null;
   const bodyVisible = fold !== null && expanded;
@@ -663,10 +670,10 @@ function QueuedMessage(props: {
                     ))}
                   </span>
                 ) : null}
-                {props.previewText}
+                <QueuedMessageText text={props.previewText} />
               </TooltipTrigger>
               <TooltipPopup side="top" className="max-w-96 whitespace-pre-wrap break-words">
-                {props.previewText}
+                {summaryText}
                 {props.message ? (
                   <TimelineRowTimestamp
                     createdAt={DateTime.formatIso(props.message.createdAt)}
@@ -710,7 +717,9 @@ function QueuedMessage(props: {
                 ))}
               </span>
             ) : null}
-            <p className="whitespace-pre-wrap wrap-anywhere">{props.previewText}</p>
+            <p className="whitespace-pre-wrap wrap-anywhere">
+              <QueuedMessageText text={props.previewText} />
+            </p>
             {props.message ? (
               <TimelineRowTimestamp
                 createdAt={DateTime.formatIso(props.message.createdAt)}
