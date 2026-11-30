@@ -1,3 +1,4 @@
+import { PROJECT_CONVERSATION_STORAGE_DIRECTORY } from "@t3tools/contracts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
@@ -199,6 +200,15 @@ it.layer(layer)("handing a thread's git work to another checkout", (it) => {
         const handoff = yield* HandoffGit.HandoffGit;
         const { laptop, box, outDir, root } = yield* repos;
         yield* workOnLaptop(laptop);
+        const portableDirs = [
+          PROJECT_CONVERSATION_STORAGE_DIRECTORY,
+          path.join("nested", PROJECT_CONVERSATION_STORAGE_DIRECTORY),
+        ];
+        for (const relative of portableDirs) {
+          const directory = path.join(laptop, relative);
+          yield* fileSystem.makeDirectory(directory, { recursive: true });
+          yield* fileSystem.writeFileString(path.join(directory, "manifest.json"), "{}");
+        }
         const stagedBefore = yield* sh(laptop, ["diff", "--cached", "--name-only"]);
 
         const packed = yield* handoff.pack({ cwd: laptop, handoffId: "h1", outDir });
@@ -237,8 +247,11 @@ it.layer(layer)("handing a thread's git work to another checkout", (it) => {
           "?? .gitignore",
           "?? new.ts",
         ]);
-        // Ignored files stay where they were.
         assert.isFalse(yield* fileSystem.exists(path.join(worktree, ".env")));
+        for (const relative of portableDirs) {
+          assert.isTrue(yield* fileSystem.exists(path.join(laptop, relative, "manifest.json")));
+          assert.isFalse(yield* fileSystem.exists(path.join(worktree, relative)));
+        }
         assert.equal(yield* sh(box, ["for-each-ref", "refs/t3code"]), "");
       }),
     ),

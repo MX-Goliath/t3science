@@ -1,3 +1,4 @@
+import { PROJECT_CONVERSATION_STORAGE_DIRECTORY } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -263,8 +264,18 @@ const make = Effect.gen(function* () {
     const snapshot = yield* Effect.gen(function* () {
       const env = { GIT_INDEX_FILE: indexPath, ...IDENTITY };
       yield* git(input.cwd, ["read-tree", "HEAD"], { env });
-      // `:/` is the whole working tree, wherever in it the thread's checkout sits.
-      yield* git(input.cwd, ["add", "--all", "--", ":/"], { env });
+      // The whole worktree is eligible, except generated exports of other conversations.
+      yield* git(
+        input.cwd,
+        [
+          "add",
+          "--all",
+          "--",
+          ":/",
+          `:(top,exclude,glob)**/${PROJECT_CONVERSATION_STORAGE_DIRECTORY}/**`,
+        ],
+        { env },
+      );
       const tree = (yield* git(input.cwd, ["write-tree"], { env })).stdout.trim();
       yield* requirePortableTree(input.cwd, tree);
       return (yield* git(
