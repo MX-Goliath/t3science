@@ -80,7 +80,8 @@ vi.mock("../state/environments", () => ({ usePrimaryEnvironmentId: () => "primar
 vi.mock("../state/threads", () => ({
   threadEnvironment: { regenerateTitle: "regenerate-title" },
 }));
-vi.mock("../state/use-orchestration-command", () => ({
+vi.mock("../state/use-orchestration-command", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/use-orchestration-command")>()),
   useOrchestrationCommand: () => async () => AsyncResult.success(undefined),
 }));
 vi.mock("../state/use-atom-command", () => ({
