@@ -15,6 +15,7 @@ import * as Clock from "effect/Clock";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
 import * as FileSystem from "effect/FileSystem";
@@ -31,6 +32,7 @@ import { AcpRegistryAdapterV2Driver, type AcpRegistryAdapterV2DriverEnv } from "
 import { makeAcpRegistryTextGeneration } from "./textGeneration.ts";
 import { ProviderDriverError } from "@t3tools/provider-core/server/errors";
 import { makeManagedServerProvider } from "@t3tools/provider-core/server/managedProvider";
+import type { ManagedServerProvider } from "@t3tools/provider-core/server/snapshot";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
 import {
   defaultProviderContinuationIdentity,
@@ -65,6 +67,8 @@ import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
 import * as AcpRegistryAuth from "./auth.ts";
 import * as AcpRegistryAuthenticationState from "./authenticationState.ts";
+import { isKimiCode } from "./kimiAcp.ts";
+import { probeKimiUsageLimits } from "./kimiUsageLimits.ts";
 import {
   acpRegistryCurrentModelOptions,
   acpRegistryModelsToDiscover,
@@ -780,6 +784,22 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
     });
     // A local executable's version comes only from probing it, so readiness checks reuse the last report.
     const reportedLocalVersion = yield* Ref.make<string | null>(null);
+    const kimiSnapshot = isKimiCode(effectiveConfig)
+      ? yield* Deferred.make<ManagedServerProvider>()
+      : undefined;
+    const withKimiUsage = Effect.fn("AcpRegistryDriver.withKimiUsage")(function* (
+      provider: ServerProvider,
+    ) {
+      if (!kimiSnapshot || !provider.installed || provider.auth.status === "unauthenticated") {
+        return provider;
+      }
+      // Readiness and quota have separate probes. Keep the indicator while the quota refresh runs.
+      const managed = yield* Deferred.poll(kimiSnapshot);
+      if (Option.isNone(managed)) return provider;
+      const snapshot = yield* managed.value;
+      const { usageLimits } = yield* snapshot.getSnapshot;
+      return usageLimits ? { ...provider, usageLimits } : provider;
+    });
     const checkProvider = checkAcpRegistryProviderReadiness(readinessInput).pipe(
       Effect.provideService(AcpRegistrySupport.AcpRegistryCatalog, catalog),
       Effect.flatMap((provider) =>
@@ -792,6 +812,7 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
         ),
       ),
       Effect.flatMap(withLiveRuntimeState),
+      Effect.flatMap(withKimiUsage),
     );
     const modelsToDiscover = Effect.fn("AcpRegistryDriver.modelsToDiscover")(function* (
       provider: ServerProvider,
@@ -984,6 +1005,19 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
         runtimeChanged,
       };
     });
+    const checkUsageLimits = kimiSnapshot
+      ? probeKimiUsageLimits({
+          catalog,
+          settings: effectiveConfig,
+          environment: processEnvironment,
+        }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner))
+      : undefined;
+    const refreshUsage = kimiSnapshot
+      ? Deferred.await(kimiSnapshot).pipe(
+          Effect.flatMap((managed) => managed.refreshUsage ?? Effect.void),
+          Effect.ignore,
+        )
+      : undefined;
     const snapshotSettings = yield* makeProviderSnapshotSettingsSource(effectiveConfig);
     const snapshot = yield* makeManagedServerProvider<
       ProviderSnapshotSettings<AcpRegistrySettings>
@@ -995,6 +1029,7 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
       // Inspection may fetch the registry when its disk cache is missing; creation must not wait on that.
       initialSnapshot: () => buildInitialAcpRegistrySnapshot(readinessInput),
       checkProvider,
+      ...(checkUsageLimits === undefined ? {} : { checkUsageLimits }),
       enrichSnapshot: Effect.fn("enrichSnapshot")(function* ({
         snapshot,
         getSnapshot,
@@ -1083,7 +1118,13 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
             }),
           ),
         );
-        if (Option.isNone(runtimeCoordinator)) return yield* publishEnrichment;
+        const publishInitialEnrichment = refreshUsage
+          ? Effect.all([publishEnrichment, refreshUsage], {
+              concurrency: "unbounded",
+              discard: true,
+            })
+          : publishEnrichment;
+        if (Option.isNone(runtimeCoordinator)) return yield* publishInitialEnrichment;
 
         const publishLiveCommands = runtimeCoordinator.value.watchAvailableCommands(
           instanceId,
@@ -1153,7 +1194,12 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
             ),
         );
         yield* Effect.all(
-          [publishEnrichment, publishLiveCommands, publishLiveConfiguration, publishUrlAuthAction],
+          [
+            publishInitialEnrichment,
+            publishLiveCommands,
+            publishLiveConfiguration,
+            publishUrlAuthAction,
+          ],
           {
             concurrency: "unbounded",
             discard: true,
@@ -1171,6 +1217,7 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
           }),
       ),
     );
+    if (kimiSnapshot) yield* Deferred.succeed(kimiSnapshot, snapshot);
 
     const provideAcpManagementServices = <A, E>(
       effect: Effect.Effect<

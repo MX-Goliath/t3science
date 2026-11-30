@@ -8,9 +8,16 @@ import * as Path from "effect/Path";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import type * as EffectAcpSchema from "effect-acp/compat";
+import type { AcpRegistrySettings } from "../settings.ts";
 
 const NATIVE_SESSION_ID = /^[\w-]+$/;
 const READ_CHUNK_BYTES = 65_536;
+
+export function isKimiCode(settings: AcpRegistrySettings): boolean {
+  return settings.source === "registry"
+    ? settings.agentId === "kimi-code"
+    : /^kimi(?:\.(?:exe|cmd))?$/i.test(settings.commandPath.split(/[\\/]/).pop() ?? "");
+}
 
 const KimiTurnEnded = Schema.fromJsonString(
   Schema.Struct({
