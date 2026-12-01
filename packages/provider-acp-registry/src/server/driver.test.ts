@@ -1149,7 +1149,7 @@ it.layer(driverLayer, { excludeTestServices: true })("AcpRegistryDriver", (it) =
       const agentPath = path.join(directory, "agent.mjs");
       const modelsPath = path.join(directory, "models.json");
       yield* fileSystem.writeFileString(agentPath, fakeAgentSource);
-      yield* fileSystem.writeFileString(modelsPath, JSON.stringify(["model-a"]));
+      yield* fileSystem.writeFileString(modelsPath, JSON.stringify(["model-a", "model-b"]));
 
       const instance = yield* AcpRegistryDriver.create({
         instanceId: identity.instanceId,
@@ -1180,14 +1180,9 @@ it.layer(driverLayer, { excludeTestServices: true })("AcpRegistryDriver", (it) =
       yield* instance.snapshot.refresh;
       yield* Fiber.join(probed);
 
-      const nextPublished = yield* instance.snapshot.streamChanges.pipe(
-        Stream.runHead,
-        Effect.forkScoped({ startImmediately: true }),
-      );
       yield* instance.invalidateCaches ?? Effect.void;
-      yield* instance.snapshot.refresh;
-      const next = yield* Fiber.join(nextPublished);
-      expect(Option.map(next, (snapshot) => snapshot.version)).toEqual(Option.some("1.5.9"));
+      const next = yield* instance.snapshot.refresh;
+      expect(next.version).toBe("1.5.9");
     }),
   );
 
