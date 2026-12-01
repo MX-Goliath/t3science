@@ -6,7 +6,7 @@
 
 <h1 align="center">T3 Code</h1>
 
-Works with your subscriptions and configured models on Claude Code, Codex, Cursor, Grok Build, OpenCode, Pi, Google Antigravity, and fx. If they're set up on your computer, T3 Science can control them.
+Works with your subscriptions and configured models on Claude Code, Codex, Grok Build, OpenCode, Pi, Google Antigravity, and fx. If they're set up on your computer, T3 Science can control them.
 
 <p align="center">
   <a href="https://t3.codes/download"><strong>Download</strong></a> ·
@@ -25,15 +25,14 @@ Works with your subscriptions and configured models on Claude Code, Codex, Curso
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 
-It works with Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
 
 > [!WARNING]
-> T3 Science currently supports Codex, Claude, Cursor, Grok Build, OpenCode, Pi, Antigravity, and fx. Install and authenticate at least one provider before use:
+> T3 Science currently supports Codex, Claude, Grok Build, OpenCode, Pi, Antigravity, and fx. Set up at least one provider before use:
 >
 > - Codex: install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`
 > - Claude: install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`
-> - Cursor: install [Cursor CLI](https://cursor.com/cli) and run `agent login`
-> - Grok Build: install [Grok Build CLI](https://x.ai/cli) and run `grok login`
+> - Grok Build: enable it and sign in under **Settings → Providers**, or configure `CURSOR_API_KEY` ([setup guide](./docs/user/providers-grok.md)).
 > - OpenCode: install [OpenCode](https://opencode.ai) and run `opencode auth login`
 > - Antigravity: enable it in Settings, then use **Install Antigravity** and **Sign in with Google**. No CLI is required.
 > - Pi: install [Pi](https://pi.dev) and configure a model by running `pi`
