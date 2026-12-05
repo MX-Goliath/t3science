@@ -113,7 +113,7 @@ export function SettingsNavigationRouteScreen() {
                           navigationTabOrder: moveNavigationTab(
                             resolveWorkspaceTabOrder(current.navigationTabOrder),
                             tab,
-                            index - 1,
+                            order.indexOf(tab) - 1,
                           ),
                         }),
                       });
@@ -129,7 +129,7 @@ export function SettingsNavigationRouteScreen() {
                           navigationTabOrder: moveNavigationTab(
                             resolveWorkspaceTabOrder(current.navigationTabOrder),
                             tab,
-                            index + 1,
+                            order.indexOf(tab) + 1,
                           ),
                         }),
                       });

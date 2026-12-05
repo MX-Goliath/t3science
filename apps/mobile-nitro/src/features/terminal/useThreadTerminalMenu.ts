@@ -2,14 +2,15 @@ import { useAtomValue } from "@effect/atom-react";
 import {
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
-  type ProjectScript,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import {
+  isProjectCommandAction,
   projectScriptCwd,
   projectScriptRuntimeEnv,
   projectScriptTerminalInput,
   resolveProjectScripts,
+  type ProjectCommandAction,
 } from "@t3tools/shared/projectScripts";
 import { projectScriptMenuLabel } from "@t3tools/shared/projectScriptsCopy";
 import type { StackNavigationProp } from "nitro-ui-navigation";
@@ -90,7 +91,7 @@ export function useThreadTerminalMenu(input: {
     });
   };
 
-  const runScript = (script: ProjectScript) => {
+  const runScript = (script: ProjectCommandAction) => {
     if (!readEnvironmentScope(environmentId, AuthTerminalOperateScope)) return;
     const terminalId = resolveProjectScriptTerminalId({
       existingTerminalIds: listedIds,
@@ -116,7 +117,10 @@ export function useThreadTerminalMenu(input: {
     open(terminalId);
   };
 
-  const scripts = settings === undefined ? [] : resolveProjectScripts(settings, project);
+  const scripts =
+    settings === undefined
+      ? []
+      : resolveProjectScripts(settings, project).filter(isProjectCommandAction);
   return [
     ...scripts.map((script) => ({
       id: `terminal-script:${script.id}`,

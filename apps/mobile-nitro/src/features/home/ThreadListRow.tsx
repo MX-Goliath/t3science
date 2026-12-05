@@ -213,6 +213,7 @@ export const ENVIRONMENT_MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string>
   laptop: "laptopcomputer",
   "mac-mini": "macmini",
   "mac-studio": "macstudio",
+  "steam-deck": "gamecontroller",
 };
 
 const TRIAGE_ACTION_IDS = new Set(["settle", "snooze", "unsettle", "unsnooze"]);
