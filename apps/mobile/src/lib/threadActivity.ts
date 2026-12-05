@@ -6,6 +6,7 @@ import type {
 import { linkRequestTargetName } from "@t3tools/client-runtime/link-request";
 import {
   turnItemIsWithdrawnReply,
+  turnItemIsGeneratingImage,
   turnItemIsWorkspacePreparation,
 } from "@t3tools/client-runtime/state/turn-item-presentation";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
@@ -190,6 +191,12 @@ type RawThreadFeedEntry = (
       readonly activity: ThreadFeedActivity;
     }
   | {
+      readonly type: "image-generation";
+      readonly id: string;
+      readonly createdAt: string;
+      readonly runId: RunId | null;
+    }
+  | {
       readonly type: "html-render";
       readonly id: string;
       readonly createdAt: string;
@@ -230,7 +237,10 @@ export function feedEntryHistoryEndOrdinal(entry: ThreadFeedEntry): number | und
 }
 
 type ThreadFeedEntryContent =
-  | Extract<RawThreadFeedEntry, { type: "message" | "html-render" | "sent-message" | "mcp-app" }>
+  | Extract<
+      RawThreadFeedEntry,
+      { type: "message" | "image-generation" | "html-render" | "sent-message" | "mcp-app" }
+    >
   | {
       readonly type: "activity-group";
       readonly id: string;
@@ -1227,6 +1237,7 @@ function feedEntryFoldRunId(entry: ThreadFeedEntry, runlessKey: RunId | null): R
     return entry.message.role === "assistant" ? (entry.message.runId ?? runlessKey) : null;
   }
   return entry.type === "activity-group" ||
+    entry.type === "image-generation" ||
     entry.type === "html-render" ||
     entry.type === "sent-message" ||
     entry.type === "mcp-app"
@@ -1550,6 +1561,7 @@ function latestRunsEqual(left: ThreadFeedLatestRun | null, right: ThreadFeedLate
 /** Rows a fold leaves in view; the live fold skips them too, so settling keeps its place. */
 function staysOutOfFold(entry: ThreadFeedEntry): boolean {
   return (
+    entry.type === "image-generation" ||
     entry.type === "html-render" ||
     entry.type === "sent-message" ||
     entry.type === "mcp-app" ||
@@ -2017,6 +2029,7 @@ export function deriveThreadFeedPresentation(
     activeWorkStartedAt !== null &&
     latestRun?.turnEnded !== true &&
     !replyIsStreaming &&
+    latestRow?.type !== "image-generation" &&
     (activeRunId === null || !compactionCommandRunIds.has(activeRunId)) &&
     !result.some(
       (row) =>
@@ -2685,6 +2698,19 @@ export function buildThreadFeed(
       continue;
     }
     const createdAt = DateTime.formatIso(item.startedAt ?? item.updatedAt);
+    if (turnItemIsGeneratingImage(item)) {
+      const entry: RawThreadFeedEntry = {
+        type: "image-generation",
+        id: `image-generation:${row.visibility}:${row.sourceThreadId}:${row.sourceItemId}`,
+        createdAt,
+        historyEndOrdinal: item.ordinal,
+        runId: item.runId,
+      };
+      projectedEntriesCache.set(row, { attemptId, locale, entries: [entry] });
+      entries.push(entry);
+      entryRows.push(index);
+      continue;
+    }
     const render =
       item.type === "dynamic_tool" && item.status === "completed"
         ? htmlRenderFromToolItem(item)

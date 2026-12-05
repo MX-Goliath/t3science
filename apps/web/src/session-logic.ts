@@ -43,6 +43,7 @@ import type { ThreadRunSummary, ThreadRuntimeSummary } from "@t3tools/client-run
 import { threadRuntimeHasInterruptibleRun } from "@t3tools/client-runtime/state/thread-execution";
 import {
   turnItemIsWithdrawnReply,
+  turnItemIsGeneratingImage,
   turnItemIsWorkspacePreparation,
 } from "@t3tools/client-runtime/state/turn-item-presentation";
 
@@ -133,6 +134,12 @@ export type TimelineEntry = (
       readonly kind: "proposed-plan";
       readonly createdAt: string;
       readonly proposedPlan: ProposedPlan;
+    }
+  | {
+      readonly id: string;
+      readonly kind: "image-generation";
+      readonly createdAt: string;
+      readonly runId: RunId | null;
     }
   | {
       readonly id: string;
@@ -807,6 +814,18 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
         createdAt,
         historyOrdinal: item.ordinal,
         proposedPlan,
+        ...attemptMetadata,
+      });
+      continue;
+    }
+
+    if (turnItemIsGeneratingImage(item)) {
+      entries.push({
+        id: item.id,
+        kind: "image-generation",
+        createdAt,
+        historyOrdinal: item.ordinal,
+        runId: item.runId,
         ...attemptMetadata,
       });
       continue;

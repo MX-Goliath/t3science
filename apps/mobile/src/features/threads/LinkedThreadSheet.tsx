@@ -1,3 +1,4 @@
+import { ImageGenerationCard } from "./ImageGenerationCard";
 import {
   StackActions,
   useIsFocused,
@@ -167,6 +168,7 @@ function LinkedThreadEntry(props: {
       </View>
     );
   }
+  if (entry.type === "image-generation") return <ImageGenerationCard />;
   // A message the agent sent with a tool reads as its own words, as on the thread screen.
   if (entry.type === "sent-message") {
     return <SelectableMarkdownText markdown={entry.text} textStyle={styles.nativeTextStyle} />;

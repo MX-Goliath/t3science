@@ -1,3 +1,4 @@
+import { ImageGenerationCard } from "./ImageGenerationCard";
 import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
 import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { m } from "../../i18n/messages";
@@ -2164,6 +2165,8 @@ function renderFeedEntry(
       />
     );
   }
+
+  if (entry.type === "image-generation") return <ImageGenerationCard />;
 
   if (entry.type === "html-render") {
     return (

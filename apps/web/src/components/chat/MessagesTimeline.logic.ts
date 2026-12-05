@@ -87,7 +87,12 @@ export function timelineEntryRunId(entry: TimelineEntry): RunId | null {
   if (entry.kind === "proposed-plan") {
     return entry.proposedPlan.runId;
   }
-  if (entry.kind === "html-render" || entry.kind === "mcp-app" || entry.kind === "sent-message") {
+  if (
+    entry.kind === "image-generation" ||
+    entry.kind === "html-render" ||
+    entry.kind === "mcp-app" ||
+    entry.kind === "sent-message"
+  ) {
     return entry.runId;
   }
   return entry.kind === "work" ? (entry.entry.runId ?? null) : null;
@@ -687,6 +692,11 @@ type MessagesTimelineRowContent =
       proposedPlan: ProposedPlan;
     }
   | {
+      kind: "image-generation";
+      id: string;
+      createdAt: string;
+    }
+  | {
       kind: "html-render";
       id: string;
       createdAt: string;
@@ -879,6 +889,7 @@ function deriveSupersededAttemptFolds(
       unfoldedRunIds.has(entry.attempt.runId) ||
       (entry.kind === "message" && entry.message.role === "user") ||
       (entry.kind === "event" && entry.projectedItem.item.type === "handoff") ||
+      entry.kind === "image-generation" ||
       entry.kind === "html-render" ||
       entry.kind === "mcp-app" ||
       entry.kind === "sent-message" ||
@@ -2256,6 +2267,16 @@ export function deriveMessagesTimelineRows(
       continue;
     }
 
+    if (timelineEntry.kind === "image-generation") {
+      nextRows.push({
+        kind: timelineEntry.kind,
+        id: timelineEntry.id,
+        createdAt: timelineEntry.createdAt,
+        historyEndOrdinal: timelineEntry.historyOrdinal,
+      });
+      continue;
+    }
+
     if (timelineEntry.kind === "html-render") {
       nextRows.push({
         kind: "html-render",
@@ -2407,6 +2428,7 @@ export function deriveMessagesTimelineRows(
     input.isWorking &&
     input.latestRun?.turnEnded !== true &&
     !replyIsStreaming &&
+    latestTimelineEntry?.kind !== "image-generation" &&
     !setupOwnsWorkingSlot &&
     !hasActiveCompaction &&
     !compactionOnlyRunFinished &&
@@ -2863,6 +2885,9 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         )
       );
     }
+
+    case "image-generation":
+      return a.createdAt === b.createdAt && a.historyEndOrdinal === b.historyEndOrdinal;
 
     case "html-render": {
       // Tool updates rebuild entries; preserve frames for unchanged pages.

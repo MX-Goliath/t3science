@@ -1770,6 +1770,20 @@ describe("HTML renders in the timeline", () => {
     ]);
   });
 
+  it("keeps an image generation visible after the text reply until its own call settles", () => {
+    const imageCall = (status: OrchestrationV2TurnItem["status"]): OrchestrationV2TurnItem => ({
+      ...base("image", 2),
+      type: "dynamic_tool",
+      toolName: "image_gen.imagegen",
+      status,
+      input: {},
+    });
+    expect(rowsFor(turn(imageCall("running")), false)).toContain("image-generation");
+    for (const status of ["completed", "failed", "cancelled"] as const) {
+      expect(rowsFor(turn(imageCall(status)), false)).not.toContain("image-generation");
+    }
+  });
+
   it("shows a sent message in place through the turn fold, and only once sent", () => {
     const sentMessage = "Draft reply:\n\n> Thanks, Thursday works.";
     const send = (
