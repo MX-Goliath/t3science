@@ -1,10 +1,11 @@
-import { ModelSelection } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { assert, it } from "@effect/vitest";
 import {
   ComposerContextId,
   EventId,
+  ModelSelection,
   type OrchestrationMessageContext,
+  ProviderInstanceId,
   ThreadId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
