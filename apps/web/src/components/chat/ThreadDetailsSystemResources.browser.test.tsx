@@ -139,7 +139,6 @@ it("fits and scrolls remote resources and polls only while both the card and sec
           lane: { padding: 48, minChatWidth: 640 },
           layout: resolveChatCanvasLayout({ container, preview: null }),
           previewKey: null,
-          registerTimeline: () => {},
           measureDetailsCard: () => {},
           detailsCardTopInset: 0,
           preferredDetailsCard: placement,

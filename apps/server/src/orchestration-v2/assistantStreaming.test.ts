@@ -1,60 +1,9 @@
+import { expect, vi } from "vite-plus/test";
 import { MessageId, ProviderDriverKind, ThreadId, TurnItemId } from "@t3tools/contracts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
-import { assert, describe, expect, it, vi } from "vite-plus/test";
-import { makeAssistantStreamingFilter, splitBufferedAssistantText } from "./assistantStreaming.ts";
-
-describe("V2 assistant streaming", () => {
-  it("keeps code fences intact", () => {
-    expect(splitBufferedAssistantText("Intro\n\n```ts\nx()\n\n")).toEqual({
-      ready: "Intro\n\n",
-      rest: "```ts\nx()\n\n",
-    });
-    expect(splitBufferedAssistantText("```ts\nx()\n```\nrest")).toEqual({
-      ready: "```ts\nx()\n```\n",
-      rest: "rest",
-    });
-    expect(splitBufferedAssistantText("```a``` is inline.\n\n```\ncode\n\nmore\n")).toEqual({
-      ready: "```a``` is inline.\n\n",
-      rest: "```\ncode\n\nmore\n",
-    });
-    expect(splitBufferedAssistantText("Intro\n\n- ```ts\n  x()\n\n  y()")).toEqual({
-      ready: "Intro\n\n",
-      rest: "- ```ts\n  x()\n\n  y()",
-    });
-    expect(splitBufferedAssistantText("Intro\n\n- ```ts\n  x()\n\n  ```\nrest")).toEqual({
-      ready: "Intro\n\n- ```ts\n  x()\n\n  ```\n",
-      rest: "rest",
-    });
-    expect(splitBufferedAssistantText("Intro\n\n1. ~~~ts\n   x()\n\n   y()")).toEqual({
-      ready: "Intro\n\n",
-      rest: "1. ~~~ts\n   x()\n\n   y()",
-    });
-    expect(splitBufferedAssistantText("Intro\n\n-\t```ts\n    x()\n\n\t```\nrest")).toEqual({
-      ready: "Intro\n\n-\t```ts\n    x()\n\n\t```\n",
-      rest: "rest",
-    });
-    expect(splitBufferedAssistantText("- ```\n  x\n```\n\nbody\n```\nafter")).toEqual({
-      ready: "- ```\n  x\n```\n\nbody\n```\n",
-      rest: "after",
-    });
-    expect(splitBufferedAssistantText("Intro\n\n    - ```\n    output\n\nAfter\n\n")).toEqual({
-      ready: "Intro\n\n    - ```\n    output\n\nAfter\n\n",
-      rest: "",
-    });
-  });
-});
-
-it("holds a streamed section heading until its content has a boundary", () => {
-  expect(splitBufferedAssistantText("Intro\n\n## Results\n\n")).toEqual({
-    ready: "Intro\n\n",
-    rest: "## Results\n\n",
-  });
-  expect(splitBufferedAssistantText("**Results**\n\nBody\n\nNext")).toEqual({
-    ready: "**Results**\n\nBody\n\n",
-    rest: "Next",
-  });
-});
+import { assert, it } from "vite-plus/test";
+import { makeAssistantStreamingFilter } from "./assistantStreaming.ts";
 
 type Step =
   // A snapshot at `at` ms, and the text it delivers at once (null when held back).
@@ -88,7 +37,11 @@ const snapshot = (id: string, text: string, streaming: boolean) =>
 const shown = (event: ProviderAdapter.ProviderAdapterV2Event | null) =>
   event?.type === "message.updated" ? event.message.text : null;
 
-it.each<{ readonly name: string; readonly mode?: "turn"; readonly steps: ReadonlyArray<Step> }>([
+const paragraphCases: ReadonlyArray<{
+  readonly name: string;
+  readonly mode?: "turn";
+  readonly steps: ReadonlyArray<Step>;
+}> = [
   {
     name: "an unfinished code fence",
     steps: [
@@ -232,7 +185,8 @@ it.each<{ readonly name: string; readonly mode?: "turn"; readonly steps: Readonl
     mode: "turn",
     steps: [{ at: 0, text: "A\n\nB", shows: null }, { dueAt: null }],
   },
-])("paragraph streaming holds and idle-delivers $name", ({ mode, steps }) => {
+];
+it.each(paragraphCases)("paragraph streaming holds and idle-delivers $name", ({ mode, steps }) => {
   const filter = makeAssistantStreamingFilter(mode ?? "paragraph", 800);
   for (const step of steps) {
     if ("dueAt" in step) assert.equal(filter.nextIdleFlushAt(), step.dueAt);

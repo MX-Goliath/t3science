@@ -68,11 +68,7 @@ function UsageWindow(props: {
             type="button"
             className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1 text-2xs text-muted-foreground tabular-nums outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             aria-label={translateScienceCopy(
-              msg("{label} {providerLabel} limit: {remaining}% remaining", {
-                label: props.window.label,
-                providerLabel: props.providerLabel,
-                remaining,
-              }),
+              msg`${{ label: props.window.label }} ${{ providerLabel: props.providerLabel }} limit: ${{ remaining }}% remaining`,
             )}
           />
         }

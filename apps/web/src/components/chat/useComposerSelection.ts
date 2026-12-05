@@ -323,7 +323,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
     defaultModel ??
     "Unavailable";
   const modelReset: ModelResetAction = {
-    label: messages(msg("Reset to project default: {defaultModelLabel}", { defaultModelLabel })),
+    label: messages(msg`Reset to project default: ${{ defaultModelLabel }}`),
     disabledReason: resetDisabledReason,
     onReset: onResetModel,
   };

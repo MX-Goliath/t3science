@@ -96,6 +96,7 @@ export function QueuedRunsControl({
     Pick<ChatMessage, "id" | "inputIntent" | "text" | "attachments">
   >;
   readonly editingRunId: RunId | null;
+  readonly workspaceMissing?: boolean;
   /** Set while something else holds the composer, such as an open question. */
   readonly editBlockedReason: string | null;
   readonly onEditQueuedRun: (request: EditQueuedRunRequest) => void;
@@ -134,10 +135,11 @@ export function QueuedRunsControl({
   const canReorder = workflow?.canReorder === true;
   // A fresh message starts its own turn: it may skip compaction, but not steer into a turn.
   const canSendRun = (freshContext: boolean, stopBlocksPromotion = false) =>
-    workflow?.canSendNow === true ||
-    (workflow?.canPromoteToSteer === true &&
-      !stopBlocksPromotion &&
-      (!freshContext || workflow.promoteSkipsCompaction === true));
+    !props.workspaceMissing &&
+    (workflow?.canSendNow === true ||
+      (workflow?.canPromoteToSteer === true &&
+        !stopBlocksPromotion &&
+        (!freshContext || workflow.promoteSkipsCompaction === true)));
 
   const queuedImageUrlById = new Map(
     queuedImageAttachmentUrls.flatMap((url, index) => {
@@ -248,7 +250,11 @@ export function QueuedRunsControl({
     steerNext(repeat) {
       const next = queued[0];
       if (!next || !canSendRun(next.run.freshContext === true)) return false;
-      if (!canSendRun(next.run.freshContext === true, next.stopBlocksPromotion)) return true;
+      if (
+        next.run.id === props.editingRunId ||
+        !canSendRun(next.run.freshContext === true, next.stopBlocksPromotion)
+      )
+        return true;
       if (!repeat && busyRunId === null) void sendQueuedMessage(next.run.id);
       return true;
     },
@@ -293,10 +299,7 @@ export function QueuedRunsControl({
       <ComposerBanner.Root
         role="region"
         aria-label={translateScienceCopy(
-          msg("{length} queued message{value2}", {
-            length: items.length,
-            value2: items.length === 1 ? "" : "s",
-          }),
+          msg`${{ length: items.length }} queued message${{ value2: items.length === 1 ? "" : "s" }}`,
         )}
         data-thread-queue="true"
         data-chat-composer-collapsed-controls="true"
@@ -346,10 +349,7 @@ export function QueuedRunsControl({
                   render={<li />}
                   key={item.key}
                   aria-label={translateScienceCopy(
-                    msg("Queued message {value1} of {length}, not sent", {
-                      value1: position + 1,
-                      length: items.length,
-                    }),
+                    msg`Queued message ${{ value1: position + 1 }} of ${{ length: items.length }}, not sent`,
                   )}
                   aria-posinset={position + 1}
                   aria-setsize={items.length}
@@ -414,10 +414,7 @@ export function QueuedRunsControl({
                         size="icon-xs"
                         variant="ghost-muted"
                         aria-label={translateScienceCopy(
-                          msg(
-                            "Reorder queued message {value1} of {length} (drag, or press the arrow keys)",
-                            { value1: position + 1, length: items.length },
-                          ),
+                          msg`Reorder queued message ${{ value1: position + 1 }} of ${{ length: items.length }} (drag, or press the arrow keys)`,
                         )}
                         className="group/grip cursor-grab active:cursor-grabbing"
                         // Not `disabled`: that drops keyboard focus mid-move and breaks repeated arrow presses.
@@ -506,12 +503,12 @@ export function QueuedRunsControl({
                           label={
                             props.editBlockedReason ??
                             translateScienceCopy(
-                              msg("Edit in the composer{value1}", {
+                              msg`Edit in the composer${{
                                 value1:
                                   item.serverIndex === queued.length - 1 && props.editShortcutLabel
                                     ? ` (${props.editShortcutLabel})`
                                     : "",
-                              }),
+                              }}`,
                             )
                           }
                         >
@@ -643,9 +640,7 @@ function QueuedMessage(props: {
                       <button
                         key={thumbnail.id}
                         type="button"
-                        aria-label={translateScienceCopy(
-                          msg("Preview {name}", { name: thumbnail.name }),
-                        )}
+                        aria-label={translateScienceCopy(msg`Preview ${{ name: thumbnail.name }}`)}
                         disabled={!thumbnail.previewUrl}
                         className="size-4 overflow-hidden rounded border border-border/70 bg-background enabled:cursor-zoom-in"
                         onPointerDown={(event) => event.preventDefault()}
@@ -693,9 +688,7 @@ function QueuedMessage(props: {
                   <button
                     key={thumbnail.id}
                     type="button"
-                    aria-label={translateScienceCopy(
-                      msg("Preview {name}", { name: thumbnail.name }),
-                    )}
+                    aria-label={translateScienceCopy(msg`Preview ${{ name: thumbnail.name }}`)}
                     disabled={!thumbnail.previewUrl}
                     className="size-8 overflow-hidden rounded border border-border/70 bg-background enabled:cursor-zoom-in"
                     onPointerDown={(event) => event.preventDefault()}

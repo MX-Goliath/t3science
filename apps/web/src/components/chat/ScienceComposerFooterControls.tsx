@@ -71,7 +71,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
                   // Mirrors the effort chip's trailing pe-1 so both gaps around the bars match.
                   className="ps-1.5"
                   aria-label={translateScienceCopy(
-                    msg("Permissions: {label}", { label: runtimeModeOption.label }),
+                    msg`Permissions: ${{ label: runtimeModeOption.label }}`,
                   )}
                 />
               }

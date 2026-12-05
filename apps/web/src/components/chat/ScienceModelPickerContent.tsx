@@ -228,9 +228,7 @@ function ModelPickerProviderNotices({
                 }}
               >
                 {setupEntries.length > 1
-                  ? translateScienceCopy(
-                      msg("Set up {displayName}", { displayName: entry.displayName }),
-                    )
+                  ? translateScienceCopy(msg`Set up ${{ displayName: entry.displayName }}`)
                   : translateScienceCopy(msg("Open provider setup"))}
               </InlineButton>
             </div>
@@ -813,10 +811,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     const name = flatModels.find(
       (item) => item.slug === selectedSlug && item.instanceId === model.instanceId,
     )?.name;
-    announce(
-      translateScienceCopy(msg("Model: {value1}", { value1: name ?? selectedSlug })),
-      "model-picker",
-    );
+    announce(translateScienceCopy(msg`Model: ${{ value1: name ?? selectedSlug }}`), "model-picker");
   };
 
   const heightScale = props.isComposerOwned && !props.docked ? 1.3 : 1;

@@ -80,7 +80,7 @@ function WebChatRouteView() {
             <Button
               size="icon-xs"
               variant="ghost"
-              aria-label={translateScienceCopy(msg("Reload {label}", { label: definition.label }))}
+              aria-label={translateScienceCopy(msg`Reload ${{ label: definition.label }}`)}
               onClick={() => void bridge.refresh(WEB_CHAT_BROWSER_TAB_ID)}
             >
               <RefreshCwIcon className="size-3.5" />
@@ -94,7 +94,7 @@ function WebChatRouteView() {
             size="icon-xs"
             variant="ghost"
             aria-label={translateScienceCopy(
-              msg("Open {label} in default browser", { label: definition.label }),
+              msg`Open ${{ label: definition.label }} in default browser`,
             )}
             onClick={() => void window.desktopBridge?.openExternal(definition.url)}
           >

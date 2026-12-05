@@ -18,11 +18,7 @@ function UsageWindow(props: { window: ServerProviderUsageWindow; providerLabel: 
       className="flex-row items-center gap-1"
       accessible
       accessibilityLabel={translateScienceCopy(
-        msg("{label} {providerLabel} limit: {remaining}% remaining", {
-          label: props.window.label,
-          providerLabel: props.providerLabel,
-          remaining,
-        }),
+        msg`${{ label: props.window.label }} ${{ providerLabel: props.providerLabel }} limit: ${{ remaining }}% remaining`,
       )}
     >
       <Svg width={18} height={18} viewBox="0 0 18 18" style={{ transform: [{ rotate: "-90deg" }] }}>

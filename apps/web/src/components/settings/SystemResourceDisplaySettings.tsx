@@ -155,21 +155,21 @@ export function SystemResourceDisplaySettings({
           open.
         </T>
       </p>
-      {toggle("enabled", gt("Show system resources"))}
+      {toggle("enabled", gt`Show system resources`)}
       {settings.enabled ? (
         <>
-          {toggle("cpu", gt("CPU usage"))}
-          {toggle("cpuTemperature", gt("CPU temperature"))}
-          {toggle("cpuFrequency", gt("CPU frequency"))}
-          {toggle("cpuCoreCount", gt("CPU core count"))}
-          {toggle("memory", gt("RAM usage"))}
-          {toggle("gpu", gt("GPU usage"))}
-          {toggle("gpuTemperature", gt("GPU temperature"))}
-          {toggle("gpuMemory", gt("VRAM usage"))}
+          {toggle("cpu", gt`CPU usage`)}
+          {toggle("cpuTemperature", gt`CPU temperature`)}
+          {toggle("cpuFrequency", gt`CPU frequency`)}
+          {toggle("cpuCoreCount", gt`CPU core count`)}
+          {toggle("memory", gt`RAM usage`)}
+          {toggle("gpu", gt`GPU usage`)}
+          {toggle("gpuTemperature", gt`GPU temperature`)}
+          {toggle("gpuMemory", gt`VRAM usage`)}
           {inventory.data?.gpus.map((gpu) =>
             deviceToggle("hiddenGpuIds", gpu.id, `${gpu.name} (${gpu.id})`),
           )}
-          {toggle("disks", gt("Disk usage"))}
+          {toggle("disks", gt`Disk usage`)}
           {settings.disks && inventory.data ? (
             <div className="ms-2 border-s border-border/50 ps-2">
               {inventory.data.disks.length > 0 ? (
@@ -182,7 +182,7 @@ export function SystemResourceDisplaySettings({
                   ),
                 )
               ) : (
-                <p className="py-1 text-xs text-muted-foreground">{gt("No disks detected.")}</p>
+                <p className="py-1 text-xs text-muted-foreground">{gt`No disks detected.`}</p>
               )}
             </div>
           ) : null}
@@ -198,7 +198,7 @@ export function SystemResourceDisplaySettings({
           </div>
           {inventory.isPending && !inventory.data ? (
             <p role="status" className="mt-2 text-xs text-muted-foreground">
-              {gt("Reading system resources…")}
+              {gt`Reading system resources…`}
             </p>
           ) : null}
           {inventory.error ? (

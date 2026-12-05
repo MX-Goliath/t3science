@@ -88,10 +88,7 @@ export function DirectNotificationSettings() {
           <Text className="px-4 text-sm text-foreground-muted">
             {status?.enabled
               ? translateScienceCopy(
-                  msg("{connected} of {total} environments connected", {
-                    connected: status.connected,
-                    total: status.total,
-                  }),
+                  msg`${{ connected: status.connected }} of ${{ total: status.total }} environments connected`,
                 )
               : translateScienceCopy(msg("Starting background connection…"))}
             {"\n"}

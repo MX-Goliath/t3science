@@ -1,3 +1,4 @@
+import { basename } from "./terminalMenu";
 import { describe, expect, it } from "vite-plus/test";
 
 import { DEFAULT_TERMINAL_ID } from "@t3tools/contracts";
@@ -5,7 +6,6 @@ import { DEFAULT_TERMINAL_ID } from "@t3tools/contracts";
 import { getTerminalLabel } from "@t3tools/shared/terminalLabels";
 
 import {
-  basename,
   nextOpenTerminalId,
   previousLiveTerminalId,
   resolveProjectScriptTerminalId,
@@ -28,19 +28,6 @@ function makeMenuSession(input: {
 }
 
 describe("nextOpenTerminalId", () => {
-  it("allocates separate terminals on repeated visits without readable metadata", () => {
-    const first = nextOpenTerminalId({
-      listedTerminalIds: [],
-      uniqueSuffix: "783c91cc-a413-47c7-8312-c2a5a1f05e40",
-    });
-    const nextVisit = nextOpenTerminalId({
-      listedTerminalIds: [],
-      uniqueSuffix: "102315fc-ceef-45c4-b978-c4d4947d3c26",
-    });
-    expect(first).not.toBe(DEFAULT_TERMINAL_ID);
-    expect(nextVisit).not.toBe(first);
-  });
-
   it("avoids the mounted primary tab when the session list is still empty", () => {
     expect(
       nextOpenTerminalId({

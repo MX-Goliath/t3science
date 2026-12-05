@@ -24,7 +24,7 @@ import {
   PlayIcon,
   WrenchIcon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import React, { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import {
@@ -65,8 +65,8 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./u
 import { Switch } from "./ui/switch";
 import { Textarea } from "./ui/textarea";
 
-const SCRIPT_ICONS: Array<{ id: ProjectScriptIcon; label: string }> = [
-  { id: "play", label: msg("Play") },
+const SCRIPT_ICONS: Array<{ id: ProjectScriptIcon; label: string | Msg }> = [
+  { id: "play", label: msg({ context: "icon name, play symbol" })`Play` },
   { id: "test", label: msg("Test") },
   { id: "lint", label: msg("Lint") },
   { id: "configure", label: msg("Configure") },
@@ -278,7 +278,7 @@ export function ProjectScriptEditorDialog({
               onClick={() => {
                 if (!request?.scriptId) return;
                 if (!readEnvironmentScope(environmentId, editScope)) {
-                  setValidationError(gt("This connection cannot change project actions."));
+                  setValidationError(gt`This connection cannot change project actions.`);
                   return;
                 }
                 setDeleteConfirmOpen(false);
@@ -397,33 +397,33 @@ function ProjectScriptEditorForm({
     event.preventDefault();
     if (pendingSubmissionRef.current !== null) return;
     if (!readEnvironmentScope(environmentId, editScope)) {
-      setValidationError(gt("This connection cannot change project actions."));
+      setValidationError(gt`This connection cannot change project actions.`);
       return;
     }
     const changesKeybinding =
       (keybinding.trim() || null) !== (request.initial.keybinding?.trim() || null);
     const canChangeKeybinding = readEnvironmentScope(environmentId, AuthSettingsWriteScope);
     if (changesKeybinding && !canChangeKeybinding) {
-      setValidationError(gt("This connection cannot change keyboard shortcuts."));
+      setValidationError(gt`This connection cannot change keyboard shortcuts.`);
       return;
     }
     const trimmedName = name.trim();
     const trimmedCommand = command.trim();
     const trimmedPrompt = prompt.trim();
     if (trimmedName.length === 0) {
-      setValidationError(gt("Name is required."));
+      setValidationError(gt`Name is required.`);
       return;
     }
     if (kind === "command" && trimmedCommand.length === 0) {
-      setValidationError(gt("Command is required."));
+      setValidationError(gt`Command is required.`);
       return;
     }
     if (kind === "prompt" && trimmedPrompt.length === 0) {
-      setValidationError(gt("Prompt is required."));
+      setValidationError(gt`Prompt is required.`);
       return;
     }
     if (kind === "prompt" && modelSelection === null) {
-      setValidationError(gt("Choose a model for this prompt."));
+      setValidationError(gt`Choose a model for this prompt.`);
       return;
     }
 
@@ -462,7 +462,7 @@ function ProjectScriptEditorForm({
           kind === "command" && trimmedPreviewUrl.length > 0 ? autoOpenPreview : false,
       } satisfies NewProjectScriptInput;
     } catch (error) {
-      setValidationError(thrownErrorMessage(error, m) ?? gt("Failed to save action."));
+      setValidationError(thrownErrorMessage(error, m) ?? gt`Failed to save action.`);
       return;
     }
 
@@ -485,7 +485,7 @@ function ProjectScriptEditorForm({
         if (result._tag === "Failure") {
           if (!isAtomCommandInterrupted(result)) {
             const error = squashAtomCommandFailure(result);
-            setValidationError(thrownErrorMessage(error, m) ?? gt("Failed to save action."));
+            setValidationError(thrownErrorMessage(error, m) ?? gt`Failed to save action.`);
           }
         } else {
           close();
@@ -493,7 +493,7 @@ function ProjectScriptEditorForm({
       }
     } catch (error) {
       if (pendingSubmissionRef.current === submission) {
-        setValidationError(thrownErrorMessage(error, m) ?? gt("Failed to save action."));
+        setValidationError(thrownErrorMessage(error, m) ?? gt`Failed to save action.`);
       }
     }
     if (pendingSubmissionRef.current === submission) {
@@ -525,7 +525,7 @@ function ProjectScriptEditorForm({
                         type="button"
                         variant="outline"
                         className="size-9 shrink-0"
-                        aria-label={gt("Choose icon")}
+                        aria-label={gt`Choose icon`}
                       />
                     }
                   >
@@ -560,7 +560,7 @@ function ProjectScriptEditorForm({
                 <Input
                   id="script-name"
                   autoFocus
-                  placeholder={gt("Test", { $context: "example action name" })}
+                  placeholder={gt({ context: "example action name" })`Test`}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 />
@@ -582,7 +582,7 @@ function ProjectScriptEditorForm({
               >
                 <SelectTrigger id="script-kind">
                   <SelectValue>
-                    {kind === "prompt" ? gt("New chat prompt") : gt("Terminal command")}
+                    {kind === "prompt" ? gt`New chat prompt` : gt`Terminal command`}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectPopup>
@@ -603,7 +603,7 @@ function ProjectScriptEditorForm({
                 data-keybinding-capture=""
                 disabled={!canWriteSettings}
                 id="script-keybinding"
-                placeholder={gt("Press shortcut")}
+                placeholder={gt`Press shortcut`}
                 value={keybinding}
                 readOnly
                 onKeyDown={captureKeybinding}
@@ -634,9 +634,7 @@ function ProjectScriptEditorForm({
                   </Label>
                   <Textarea
                     id="script-prompt"
-                    placeholder={gt(
-                      "Review this project and suggest the next highest-impact improvement.",
-                    )}
+                    placeholder={gt`Review this project and suggest the next highest-impact improvement.`}
                     value={prompt}
                     onChange={(event) => setPrompt(event.target.value)}
                   />
@@ -659,7 +657,7 @@ function ProjectScriptEditorForm({
                         modelOptionsByInstance={modelPicker.modelOptionsByInstance}
 
                         triggerClassName="min-w-0 max-w-none flex-1"
-                        triggerAriaLabel={gt("Prompt model")}
+                        triggerAriaLabel={gt`Prompt model`}
                         onInstanceModelChange={(instanceId, model) =>
                           setModelSelection(createModelSelection(instanceId, model))
                         }

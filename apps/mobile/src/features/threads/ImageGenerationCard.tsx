@@ -12,7 +12,7 @@ const sweep = {
 export function ImageGenerationCard() {
   const gt = useGT();
   const reducedMotion = useReducedMotion();
-  const label = gt("Creating image…");
+  const label = gt`Creating image…`;
   return (
     <View
       accessible

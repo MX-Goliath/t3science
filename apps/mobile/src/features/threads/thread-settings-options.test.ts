@@ -1,3 +1,4 @@
+import { selectableChoices } from "./thread-settings-options";
 import {
   getPromptControlledTraits,
   getTraitSelectChange,
@@ -18,7 +19,6 @@ import {
 import {
   RUNTIME_MODE_CHOICES,
   resolveNewThreadRuntimeMode,
-  selectableChoices,
   withManagedRuntimeModeLimits,
 } from "./thread-settings-options";
 

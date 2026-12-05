@@ -23,16 +23,12 @@ export function formatContextWindowCompactionMessage(
 ): string {
   if (typeof autoCompactThreshold === "number" && autoCompactThreshold > 0) {
     return translateScienceCopy(
-      msg("Compacts automatically at about {value1} tokens.", {
-        value1: autoCompactThreshold.toLocaleString("en-US"),
-      }),
+      msg`Compacts automatically at about ${{ value1: autoCompactThreshold.toLocaleString("en-US") }} tokens.`,
     );
   }
   return modelDisplayName
     ? translateScienceCopy(
-        msg("Context for {modelDisplayName} compacts automatically when needed.", {
-          modelDisplayName,
-        }),
+        msg`Context for ${{ modelDisplayName }} compacts automatically when needed.`,
       )
     : translateScienceCopy(msg("Context compacts automatically when needed."));
 }

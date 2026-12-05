@@ -72,7 +72,7 @@ function ScienceRemoteStatus({
     environment.serverConfig?.environment.capabilities.systemResources !== true
   )
     return fallback;
-  const title = gt("Remote status");
+  const title = gt`Remote status`;
   return (
     <ThreadDetailsSection
       headingId="thread-details-resources-heading"
@@ -125,14 +125,14 @@ function ResourceReadings({
       {!snapshot || !snapshot.supported ? (
         <p className="px-2.5 py-1 text-xs text-muted-foreground">
           {failed
-            ? gt("Resources unavailable. Retrying…")
+            ? gt`Resources unavailable. Retrying…`
             : snapshot
-              ? gt("Resource monitoring is unavailable on this environment.")
-              : gt("Reading system resources…")}
+              ? gt`Resource monitoring is unavailable on this environment.`
+              : gt`Reading system resources…`}
         </p>
       ) : !hasReadings ? (
         <p className="px-2.5 py-1 text-xs text-muted-foreground">
-          {gt("No selected resources are available.")}
+          {gt`No selected resources are available.`}
         </p>
       ) : (
         <div className="grid grid-cols-[minmax(0,7rem)_minmax(2rem,1fr)_2.75rem] gap-x-2 text-xs">
@@ -142,20 +142,20 @@ function ResourceReadings({
               label="CPU"
               value={percent(snapshot.cpu.utilization)}
               color="text-sky-400"
-              tooltip={gt("CPU usage over the last minute")}
+              tooltip={gt`CPU usage over the last minute`}
             >
               <ResourceSparkline history={history} read={(sample) => sample.cpu.utilization} />
             </ResourceRow>
           ) : null}
           {settings.cpuTemperature ? (
             <ResourceDetail
-              label={gt("CPU temperature")}
+              label={gt`CPU temperature`}
               value={temperature(snapshot.cpu.temperatureCelsius)}
             />
           ) : null}
           {settings.cpuFrequency ? (
             <ResourceDetail
-              label={gt("CPU frequency")}
+              label={gt`CPU frequency`}
               value={
                 snapshot.cpu.frequencyMhz === null
                   ? "-"
@@ -164,7 +164,7 @@ function ResourceReadings({
             />
           ) : null}
           {settings.cpuCoreCount ? (
-            <ResourceDetail label={gt("CPU cores")} value={String(snapshot.cpu.coreCount)} />
+            <ResourceDetail label={gt`CPU cores`} value={String(snapshot.cpu.coreCount)} />
           ) : null}
           {settings.memory ? (
             <ResourceRow
@@ -189,7 +189,7 @@ function ResourceReadings({
                   label={gpuRows.length > 1 ? gpu.name : "GPU"}
                   value={percent(gpu.utilization)}
                   color="text-emerald-400"
-                  tooltip={`${gpu.name} (${gpu.id}) · ${gt("GPU usage over the last minute")}`}
+                  tooltip={`${gpu.name} (${gpu.id}) · ${gt`GPU usage over the last minute`}`}
                 >
                   <ResourceSparkline
                     history={history}
@@ -202,9 +202,7 @@ function ResourceReadings({
               {settings.gpuTemperature ? (
                 <ResourceDetail
                   label={
-                    gpuRows.length > 1
-                      ? gt("{name} temperature", { name: gpu.name })
-                      : gt("GPU temperature")
+                    gpuRows.length > 1 ? gt`${{ name: gpu.name }} temperature` : gt`GPU temperature`
                   }
                   value={temperature(gpu.temperatureCelsius)}
                 />
@@ -221,7 +219,7 @@ function ResourceReadings({
                       : null,
                   )}
                   color="text-amber-400"
-                  tooltip={`${gpu.name} (${gpu.id}) · ${gpu.memoryUsedBytes !== null && gpu.memoryTotalBytes !== null ? capacity(gpu.memoryUsedBytes, gpu.memoryTotalBytes) : gt("Unavailable")}`}
+                  tooltip={`${gpu.name} (${gpu.id}) · ${gpu.memoryUsedBytes !== null && gpu.memoryTotalBytes !== null ? capacity(gpu.memoryUsedBytes, gpu.memoryTotalBytes) : gt`Unavailable`}`}
                 >
                   <ResourceBar used={gpu.memoryUsedBytes} total={gpu.memoryTotalBytes} />
                 </ResourceRow>

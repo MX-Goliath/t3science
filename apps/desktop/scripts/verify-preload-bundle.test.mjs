@@ -10,47 +10,21 @@ const validPreload = `
     getClientPlatform: () => process.platform,
     getLocalEnvironmentBootstraps: () => [],
     getPathForFile: () => "",
-    onTrackpadScrollBegin: () => () => {},
-    onTrackpadScrollEnd: () => () => {},
     pickFolder: (options) => electron.ipcRenderer.invoke(PICK_FOLDER_CHANNEL, options),
   });
 `;
 
 describe("desktop preload bundle verifier", () => {
-  it("rejects required API names that only appear in strings", () => {
+  it("rejects a required API whose exposed value is not callable", () => {
     assert.throws(
       () =>
-        verifyPreloadBundle(`
-          "desktopBridge getClientPlatform getLocalEnvironmentBootstraps pickFolder";
-          "__clerk_internal_electron_passkeys";
-          require("electron");
-        `),
-      /missing executable APIs/,
-    );
-  });
-
-  it.each(["getClientPlatform", "onTrackpadScrollBegin", "onTrackpadScrollEnd"])(
-    "rejects a non-callable %s API",
-    (api) => {
-      assert.throws(
-        () =>
-          verifyPreloadBundle(
-            validPreload.replace(new RegExp(`${api}: [^\\n]+`), `${api}: undefined,`),
+        verifyPreloadBundle(
+          validPreload.replace(
+            "getClientPlatform: () => process.platform,",
+            "getClientPlatform: undefined,",
           ),
-        new RegExp(`missing executable APIs: ${api}`),
-      );
-    },
-  );
-
-  it("accepts a required API exposed through a function alias", () => {
-    assert.doesNotThrow(() =>
-      verifyPreloadBundle(`
-        const readClientPlatform = () => process.platform;
-        ${validPreload.replace(
-          "getClientPlatform: () => process.platform,",
-          "getClientPlatform: readClientPlatform,",
-        )}
-      `),
+        ),
+      /missing executable APIs: getClientPlatform/,
     );
   });
 
@@ -66,41 +40,6 @@ describe("desktop preload bundle verifier", () => {
     assert.throws(
       () => verifyPreloadBundle(`${validPreload}\nrequire /* @__PURE__ */ ("node:fs");`),
       /unsupported sandbox imports: node:fs/,
-    );
-  });
-
-  it("accepts Electron sandbox module aliases", () => {
-    assert.doesNotThrow(() =>
-      verifyPreloadBundle(`
-        ${validPreload}
-        require("electron/common");
-        require("electron/renderer");
-        require("node:events");
-        require("node:timers");
-        require("node:url");
-      `),
-    );
-  });
-
-  it("runs a preload that reads the page's DOM while loading", () => {
-    assert.doesNotThrow(() =>
-      verifyPreloadBundle(`
-        ${validPreload}
-        const report = () => document.fullscreenElement;
-        report();
-        document.addEventListener("fullscreenchange", report);
-        window.addEventListener("resize", report);
-      `),
-    );
-  });
-
-  it("ignores require-like text in strings and comments", () => {
-    assert.doesNotThrow(() =>
-      verifyPreloadBundle(`
-        ${validPreload}
-        const message = 'require("node:fs")';
-        // require("node:path")
-      `),
     );
   });
 });

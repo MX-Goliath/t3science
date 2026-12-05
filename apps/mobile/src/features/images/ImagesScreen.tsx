@@ -49,7 +49,7 @@ export function ImagesScreen(props: { workspace?: boolean }) {
       <View className="flex-1 items-center justify-center gap-4 px-6">
         <EmptyState
           title={translateScienceCopy(msg("Images is turned off"))}
-          detail={translateScienceCopy(msg("Enable Images in Settings → Navigation tabs."))}
+          detail={translateScienceCopy(msg("Enable Images in Settings → Science."))}
         />
         <Button
           label={translateScienceCopy(msg("Open settings"))}

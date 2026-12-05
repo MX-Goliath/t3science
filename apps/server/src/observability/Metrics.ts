@@ -16,12 +16,12 @@ export const rpcRequestDuration = Metric.timer("t3_rpc_request_duration", {
   description: "RPC request handling duration.",
 });
 
-export const orchestrationCommandsTotal = Metric.counter("t3_orchestration_commands_total", {
+const orchestrationCommandsTotal = Metric.counter("t3_orchestration_commands_total", {
   description: "Total orchestration commands dispatched, by outcome.",
   incremental: true,
 });
 
-export const orchestrationCommandDuration = Metric.timer("t3_orchestration_command_duration", {
+const orchestrationCommandDuration = Metric.timer("t3_orchestration_command_duration", {
   description: "Orchestration command handling duration, excluding thread dispatch lock wait.",
 });
 
@@ -37,17 +37,6 @@ export const orchestrationEffectQueueWait = Metric.timer("t3_orchestration_effec
   description:
     "Time from an orchestration effect's temporal availability until claim, including same-thread blocking.",
 });
-
-// A failed batch (transport errors and 408/429/500/502/503/504 after 3 retries) is dropped with
-// every push for the next 60 s, logged only at Debug. Incremental exports it as a monotonic counter.
-export const otlpExportAttemptFailuresTotal = Metric.counter(
-  "t3_otlp_export_attempt_failures_total",
-  {
-    description:
-      "Failed OTLP export attempts by signal and reason. Retries count too, so a dropped batch counts up to four.",
-    incremental: true,
-  },
-);
 
 export const providerSessionsTotal = Metric.counter("t3_provider_sessions_total", {
   description: "Total provider session lifecycle operations.",

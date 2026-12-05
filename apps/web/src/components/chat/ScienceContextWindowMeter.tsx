@@ -54,13 +54,9 @@ export function ContextWindowMeter(props: {
             className="size-7"
             aria-label={
               usage.maxTokens !== null && usedPercentage
-                ? translateScienceCopy(
-                    msg("Context window {usedPercentage} used", { usedPercentage }),
-                  )
+                ? translateScienceCopy(msg`Context window ${{ usedPercentage }} used`)
                 : translateScienceCopy(
-                    msg("Context window {value1} tokens used", {
-                      value1: formatContextWindowTokens(usage.usedTokens),
-                    }),
+                    msg`Context window ${{ value1: formatContextWindowTokens(usage.usedTokens) }} tokens used`,
                   )
             }
           >

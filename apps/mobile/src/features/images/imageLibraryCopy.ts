@@ -3,7 +3,7 @@ import { msg } from "gt-react-native";
 export function imageLibraryCopy() {
   const ru = Intl.DateTimeFormat().resolvedOptions().locale.startsWith("ru");
   return {
-    title: translateScienceCopy(msg("Images", { $context: "navigation tab, image gallery" })),
+    title: translateScienceCopy(msg({ context: "navigation tab, image gallery" })`Images`),
     mine: ru ? "Мои изображения" : "My images",
     describe: ru ? "Опишите изображение" : "Describe an image",
     changes: ru ? "Опишите изменения" : "Describe changes",

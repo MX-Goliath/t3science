@@ -130,9 +130,7 @@ export function ScienceManualModelCard(props: {
         type="button"
         onClick={props.onOpenModelPicker}
         className="flex min-w-0 items-center text-sm"
-        aria-label={translateScienceCopy(
-          msg("Change model: {modelLabel}", { modelLabel: props.modelLabel }),
-        )}
+        aria-label={translateScienceCopy(msg`Change model: ${{ modelLabel: props.modelLabel }}`)}
       >
         <ModelName>{props.modelLabel}</ModelName>
         <ChevronRightIcon className="size-3 shrink-0" />

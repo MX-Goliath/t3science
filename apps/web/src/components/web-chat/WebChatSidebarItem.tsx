@@ -25,7 +25,7 @@ export function WebChatSidebarItem() {
       <SidebarMenuButton
         isActive={pathname === WEB_CHAT_ROUTE}
         onClick={() => void navigate({ to: WEB_CHAT_ROUTE })}
-        aria-label={translateScienceCopy(msg("Open {label}", { label: definition.label }))}
+        aria-label={translateScienceCopy(msg`Open ${{ label: definition.label }}`)}
       >
         <WebChatProviderIcon provider={provider} className="size-4 shrink-0" />
         <span className="truncate">{definition.label}</span>

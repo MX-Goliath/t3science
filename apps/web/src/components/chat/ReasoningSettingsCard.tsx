@@ -74,10 +74,7 @@ export function ReasoningSettingsCard(props: {
                   data-speed-active={accelerated}
                   aria-pressed={accelerated}
                   aria-label={translateScienceCopy(
-                    msg("Speed: {value1}. Switch to {label}", {
-                      value1: currentSpeed?.label ?? "Default",
-                      label: nextSpeed.label,
-                    }),
+                    msg`Speed: ${{ value1: currentSpeed?.label ?? "Default" }}. Switch to ${{ label: nextSpeed.label }}`,
                   )}
                   onClick={() => props.onSpeedChange(nextSpeed.value)}
                 />
@@ -120,7 +117,7 @@ export function ReasoningSettingsCard(props: {
               type="button"
               onClick={props.onOpenModelPicker}
               aria-label={translateScienceCopy(
-                msg("Change model: {modelLabel}", { modelLabel: props.modelLabel }),
+                msg`Change model: ${{ modelLabel: props.modelLabel }}`,
               )}
               className="group/model flex max-w-full items-center rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >

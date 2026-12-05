@@ -87,9 +87,7 @@ export function ProjectConversationStorage(props: {
     <View>
       <SettingsSwitchRow
         label={translateScienceCopy(
-          msg("Save conversations · {environmentLabel}", {
-            environmentLabel: props.environmentLabel,
-          }),
+          msg`Save conversations · ${{ environmentLabel: props.environmentLabel }}`,
         )}
         subtitle={translateScienceCopy(
           msg(

@@ -6,6 +6,7 @@ import {
   overflowNavigationTabs,
   enabledNavigationTabs,
   featureHiddenNavigationTabs,
+  effectiveHiddenNavigationTabs,
   sharedSlotAbsentee,
   toggleNavigationTabVisibility,
   resolveSelectedNavigationTab,
@@ -94,7 +95,22 @@ describe("navigation tab order", () => {
     expect(resolveSelectedNavigationTab(undefined, ["threads"], "threads")).toBe("pullRequests");
     expect(resolveSelectedNavigationTab(undefined, ["threads"], "usage")).toBe("usage");
     expect(
-      resolveSelectedNavigationTab(undefined, NAVIGATION_TAB_ORDER, "threads"),
-    ).toBeUndefined();
+      visibleNavigationTabs(
+        undefined,
+        effectiveHiddenNavigationTabs(["issues", "pullRequests"], "threads", "issues"),
+      ),
+    ).toEqual(["threads", "usage"]);
+    expect(
+      visibleNavigationTabs(undefined, effectiveHiddenNavigationTabs([], "threads", "issues")),
+    ).toEqual(["threads", "issues", "usage"]);
   });
+});
+
+it("keeps the Images navigation preference across Science opt-in changes", () => {
+  const hidden = effectiveHiddenNavigationTabs(["images"], "threads", undefined, true);
+  expect(visibleNavigationTabs(undefined, hidden)).not.toContain("images");
+  const disabled = effectiveHiddenNavigationTabs(undefined, "images", undefined, false);
+  expect(visibleNavigationTabs(undefined, disabled)).not.toContain("images");
+  const enabled = effectiveHiddenNavigationTabs(undefined, "images", undefined, true);
+  expect(visibleNavigationTabs(undefined, enabled)).toContain("images");
 });

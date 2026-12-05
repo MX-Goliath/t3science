@@ -17,7 +17,7 @@ export function ImageGenerationCard() {
       />
       <img alt="" draggable={false} src={dotMask} className="absolute inset-0 size-full" />
       <span className="absolute inset-x-5 bottom-4 text-sm font-medium text-white/85">
-        {gt("Creating image…")}
+        {gt`Creating image…`}
       </span>
     </div>
   );

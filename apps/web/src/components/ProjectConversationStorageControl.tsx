@@ -88,10 +88,7 @@ export function useProjectConversationStorage(
         : translateScienceCopy(msg("Local conversation storage disabled")),
       description: result.value.enabled
         ? translateScienceCopy(
-            msg("{exportedThreadCount} conversation{value2} saved to .t3/conversations.", {
-              exportedThreadCount: result.value.exportedThreadCount,
-              value2: result.value.exportedThreadCount === 1 ? "" : "s",
-            }),
+            msg`${{ exportedThreadCount: result.value.exportedThreadCount }} conversation${{ value2: result.value.exportedThreadCount === 1 ? "" : "s" }} saved to .t3/conversations.`,
           )
         : translateScienceCopy(
             msg(

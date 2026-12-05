@@ -427,7 +427,7 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                 <View className="flex-row items-center">
                   <Menu
                     accessibilityLabel={translateScienceCopy(
-                      msg("Actions for queued message {value1}", { value1: index + 1 }),
+                      msg`Actions for queued message ${{ value1: index + 1 }}`,
                     )}
                     shouldOpenOnLongPress
                     style={{ flex: 1 }}
@@ -518,7 +518,7 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={translateScienceCopy(
-                        msg("Send now, queued message {value1}", { value1: index + 1 }),
+                        msg`Send now, queued message ${{ value1: index + 1 }}`,
                       )}
                       disabled={!controls.canSend}
                       onPress={() => void act(run.id, "steer")}
@@ -746,7 +746,7 @@ function QueueDragHandle(props: {
         collapsable={false}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={translateScienceCopy(msg("Reorder {title}", { title: props.title }))}
+        accessibilityLabel={translateScienceCopy(msg`Reorder ${{ title: props.title }}`)}
         accessibilityState={{ disabled: props.disabled }}
         accessibilityActions={[
           ...(props.canMoveUp

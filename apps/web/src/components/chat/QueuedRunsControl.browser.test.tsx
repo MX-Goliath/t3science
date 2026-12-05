@@ -1,5 +1,3 @@
-import { RegistryContext } from "@effect/atom-react";
-import type { EnvironmentThreadState } from "@t3tools/client-runtime/state/threads";
 import {
   CommandId,
   EnvironmentId,
@@ -14,11 +12,19 @@ import {
 } from "@t3tools/shared/composerContextReferences";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
+import { useState } from "react";
+import { userEvent } from "vite-plus/test/browser";
+import { fakeTimers } from "../../../test/render";
+import { SharedTooltipProvider } from "../ui/shared-tooltip";
+import { ToastProvider } from "../ui/toast";
+import { RegistryContext } from "@effect/atom-react";
+import type { EnvironmentThreadState } from "@t3tools/client-runtime/state/threads";
+import { RunId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, type Atom, AtomRegistry } from "effect/reactivity";
-import { createRef, Profiler, useState, type ComponentProps } from "react";
+import { createRef, Profiler, type ComponentProps } from "react";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { page } from "vite-plus/test/browser";
 
 const state = vi.hoisted(() => ({
   threadState: null as unknown as Atom.Writable<AsyncResult.AsyncResult<EnvironmentThreadState>>,
@@ -90,10 +96,8 @@ vi.mock(import("../../assets/assetUrls"), async (importOriginal) => ({
 import "~/index.css";
 import { EMPTY_ENVIRONMENT_THREAD_STATE } from "@t3tools/client-runtime/state/threads";
 
-import { act, fakeTimers, render as renderUi } from "../../../test/render";
+import { act, render as renderUi } from "../../../test/render";
 import { makeStreamingTimelineFixture, makeThreadProjectionFixture } from "../../test-fixtures";
-import { SharedTooltipProvider } from "../ui/shared-tooltip";
-import { ToastProvider } from "../ui/toast";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./QueuedRunsControl";
 import { QueuedRunsControl as ScienceQueuedRunsControl } from "./ScienceQueuedRunsControl";
 import { ExpandedImageDialog } from "./ExpandedImageDialog";
@@ -532,7 +536,7 @@ it.each([
     expect(page.getByText(reason).element()).toBeVisible();
 
     await userEvent.hover(removeButton);
-    await act(() => vi.advanceTimersByTime(1));
+    await act(() => vi.advanceTimersByTime(600));
     expect(page.getByText("Remove from queue").element()).toBeVisible();
     expect(page.getByText(reason).query()).toBeNull();
 
@@ -542,8 +546,49 @@ it.each([
       </SharedTooltipProvider>,
     );
     await userEvent.hover(editButton);
-    await act(() => vi.advanceTimersByTime(1));
+    await act(() => vi.advanceTimersByTime(600));
     expect(page.getByText("Edit in the composer").element()).toBeVisible();
     expect(page.getByText("Remove from queue").query()).toBeNull();
+  },
+);
+
+it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
+  "keeps the send shortcut without sending while editing the first queued message (%#)",
+  async (Queue) => {
+    setup();
+    const firstRunId = RunId.make("run:first");
+    const secondRunId = RunId.make("run:second");
+    state.workflow = {
+      activeRun: { id: "run:active" },
+      canPromoteToSteer: true,
+      queuedRuns: [
+        {
+          run: { id: firstRunId, userMessageId: "message:first" },
+          text: "First follow up",
+          attachments: [],
+          stopBlocksPromotion: false,
+        },
+        {
+          run: { id: secondRunId, userMessageId: "message:second" },
+          text: "Second follow up",
+          attachments: [],
+          stopBlocksPromotion: false,
+        },
+      ],
+    };
+    const ref = createRef<QueuedRunsControlHandle>();
+    await using screen = await renderUi(
+      <Queue {...baseProps} ref={ref} editingRunId={firstRunId} />,
+    );
+
+    await expect.element(page.getByText("First follow up", { exact: true })).toBeVisible();
+    expect(ref.current?.steerNext(false)).toBe(true);
+    expect(state.commandCalls).toBe(0);
+
+    await screen.rerender(<Queue {...baseProps} ref={ref} editingRunId={secondRunId} />);
+    await act(async () => {
+      expect(ref.current?.steerNext(false)).toBe(true);
+    });
+    expect(state.commandCalls).toBe(1);
   },
 );

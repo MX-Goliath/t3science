@@ -94,9 +94,7 @@ export function ProviderPetSettings({
               <SelectTrigger
                 size="sm"
                 className="w-36"
-                aria-label={translateScienceCopy(
-                  msg("Preview animation for {displayName}", { displayName }),
-                )}
+                aria-label={translateScienceCopy(msg`Preview animation for ${{ displayName }}`)}
               >
                 <SelectValue />
               </SelectTrigger>

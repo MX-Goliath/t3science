@@ -100,7 +100,7 @@ export function ScienceSettingsPanel() {
           return (
             <SettingsRow
               key={index}
-              title={translateScienceCopy(msg("Position {value1}", { value1: index + 1 }))}
+              title={translateScienceCopy(msg`Position ${{ value1: index + 1 }}`)}
               control={
                 <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-96">
                   <ProviderModelPicker

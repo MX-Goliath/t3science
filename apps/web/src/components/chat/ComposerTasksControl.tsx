@@ -132,12 +132,7 @@ export const ComposerTasksControl = memo(function ComposerTasksControl({
             aria-expanded={expanded}
             aria-controls={listId}
             aria-label={translateScienceCopy(
-              msg("{value1}: {completedSteps} of {totalSteps} complete. Current task: {step}", {
-                value1: expanded ? "Collapse tasks" : "Tasks",
-                completedSteps: progress.completedSteps,
-                totalSteps: progress.totalSteps,
-                step: progress.step,
-              }),
+              msg`${{ value1: expanded ? "Collapse tasks" : "Tasks" }}: ${{ completedSteps: progress.completedSteps }} of ${{ totalSteps: progress.totalSteps }} complete. Current task: ${{ step: progress.step }}`,
             )}
             data-composer-tasks-badge="true"
             onClick={() => setExpanded((value) => !value)}
@@ -150,10 +145,7 @@ export const ComposerTasksControl = memo(function ComposerTasksControl({
               <ComposerBanner.Children
                 render={<ul role="list" />}
                 aria-label={translateScienceCopy(
-                  msg("Task list. {completedSteps} of {totalSteps} complete.", {
-                    completedSteps: progress.completedSteps,
-                    totalSteps: progress.totalSteps,
-                  }),
+                  msg`Task list. ${{ completedSteps: progress.completedSteps }} of ${{ totalSteps: progress.totalSteps }} complete.`,
                 )}
                 data-composer-tasks-list="true"
                 id={listId}
