@@ -1,3 +1,4 @@
+import * as Schema from "effect/Schema";
 import * as Option from "effect/Option";
 import * as Layer from "effect/Layer";
 import * as PlatformError from "effect/PlatformError";
@@ -77,11 +78,14 @@ import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 
 // Keeps pnpm from auto-installing TypeScript, a types-only peer, into the app.
 
+const isBundleNotSelfContainedError = Schema.is(BundleNotSelfContainedError);
+
 function mockProcess(exitCode: number, stdout = "") {
   const encodedStdout = new TextEncoder().encode(stdout);
   return ChildProcessSpawner.makeHandle({
     pid: ChildProcessSpawner.ProcessId(1),
     exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(exitCode)),
+    exitStatus: Effect.succeed({ _tag: "Exited", code: ChildProcessSpawner.ExitCode(exitCode) }),
     isRunning: Effect.succeed(false),
     kill: () => Effect.void,
     unref: Effect.succeed(Effect.void),
@@ -1187,7 +1191,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
         assert.instanceOf(error, BundleNotSelfContainedError);
         assert.include(
-          error instanceof BundleNotSelfContainedError ? error.output : "",
+          isBundleNotSelfContainedError(error) ? error.output : "",
           "t3code-deliberately-missing-package",
         );
       }),

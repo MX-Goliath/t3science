@@ -3,6 +3,8 @@ import { Atom } from "effect/reactivity";
 
 import { serverEnvironment } from "./server";
 
+export const SCIENCE_SYSTEM_RESOURCES_AVAILABLE = false;
+
 const HISTORY_WINDOW_MS = 60_000;
 
 interface SystemResourceHistory {

@@ -1,4 +1,6 @@
 {
+  "20bcb51b72f81d18": "Trotzdem laden",
+  "ff043b6f11a3c75e": "Diese Datei ist zu groß für die Vorschau.",
   "1cddd78588e82fc5": "Chats",
   "b6bcd5a674924f68": "Pull Requests",
   "fa6d4078ba835d1f": "Issues",
@@ -328,6 +330,18 @@
   "79be67c8885af022": "Neu verbinden",
   "d3525873a1d4f72a": "Neuer Tab",
   "25ac3bfd75b701a9": ["Neues Gerät bei ", ["environment"], " angemeldet"],
+  "eafabd7f251f7a5b": [
+    "Neues Gerät bei ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Umgebung"],
+        "other": [["count"], " Umgebungen"]
+      }
+    ],
+    " angemeldet"
+  ],
   "dc169b011b0738a6": [
     ["device"],
     " hat sich über ",
@@ -346,6 +360,25 @@
     " sich über ",
     ["product"],
     " verbunden. Warst du das nicht, entferne sie in T3 Code auf diesem Computer unter Einstellungen → Zugriff."
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " hat sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne es in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Gerät hat"],
+        "other": [["count"], " Geräte haben"]
+      }
+    ],
+    " sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne sie in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
   ],
   "1b724aa461039271": "Ablehnen",
   "24cb27df6ff1c9fc": "Genehmigen",
@@ -451,13 +484,12 @@
     " Speichere die ZIP-Datei, um sie in einer anderen App zu öffnen."
   ],
   "7fcd2323ff2d0db8": "Sie ist möglicherweise unvollständig oder beschädigt. Speichere die ZIP-Datei, um sie in einer anderen App zu öffnen.",
-  "ff043b6f11a3c75e": "Diese Datei ist zu groß für die Vorschau.",
+  "c93f1b3dfbe58a92": "Zu groß zum Durchsuchen",
   "b401dc3c2f7e61bb": "Diese ZIP-Datei konnte nicht heruntergeladen werden",
   "8c18fd07bd45995d": "Prüfe die Verbindung zu dieser Umgebung und versuch es erneut.",
   "da7046455e7d4ecb": "ZIP-Datei wird geöffnet...",
   "ea130b171ebcb8cd": "Download abgebrochen",
   "bde787813659d239": "Die ZIP-Datei wurde nicht heruntergeladen. Versuch es erneut, um ihre Dateien aufzulisten.",
-  "20bcb51b72f81d18": "Trotzdem laden",
   "fecb660d5f347ef9": "ZIP speichern",
   "1b3dad9b33723237": [
     [
@@ -484,7 +516,6 @@
     ]
   ],
   "dacf5e91681c0bf1": "Zurück",
-  "c93f1b3dfbe58a92": "Zu groß zum Durchsuchen",
   "e484739922d1e141": [
     "Vorschauen enden bei ",
     ["size"],
@@ -554,6 +585,8 @@
     ]
   ],
   "1c4e9b198e796a3b": "Liste",
+  "ec7b0cdfbad3781b": "Letzte Suchanfragen",
+  "864ca44018ff0359": "Suchverlauf löschen",
   "9b5fb6b0463a9e37": "Umgebung",
   "51bac5d7ec223674": "Alle Umgebungen",
   "e5680bbaf9f83c44": "Projekt",
@@ -642,22 +675,37 @@
   ],
   "1f2a2df3d9d79339": [["section"], " (", ["count"], ")"],
   "d5b0e09ba936e07b": "In Arbeit",
-  "eb9aaa1c6dc69dd7": [["label"], " (", ["count"], ")"],
+  "9d9449dceadb1b2c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " weiteren anzeigen"],
+        "other": [["count"], " weitere anzeigen"]
+      }
+    ]
+  ],
   "9b51a3499fc09585": "Benutzerdefiniert…",
+  "9f6b439458af058c": "Wird verbunden",
+  "6709f3d2bb833134": "Verbindung wird wiederhergestellt",
+  "7ca97056e5a14fad": "Offline",
   "eaea9892f463184a": "Genehmigung",
   "6e1d559a3856612e": "Eingabe",
   "9c1bd163f5d267d7": "Anfrage",
+  "a7c7e020c4e22e3b": "Wird eingerichtet",
+  "a64bf8a49e0b84ca": "Arbeitet",
+  "9842880493c5d4b3": "Wartet",
   "9a8534c8e2ca9b28": "Limitiert",
+  "ceaaa8a697aee9fd": "Ziel",
   "52faf41995975ee3": "Fertig",
   "b5c3f1ccd2e94ddb": "Du:",
   "94b8ad6efba40687": "Agent:",
-  "ceaaa8a697aee9fd": "Ziel",
+  "3b5b5a99c61ce092": "Aufgeweckt",
   "1afc6188772d29dd": "Thread konnte nicht zurückgestellt werden",
   "feb74aaaa671c005": "Dieser Zeitpunkt ist bereits vorbei. Wähle einen anderen.",
   "ac0e7f48d9a9bd7e": "Zurückstellen",
   "b457763e63509c34": ["Wählen, wann ", ["title"], " zurückgestellt wird"],
   "ec4f6e28432c3506": "Zurückstellen bis",
-  "3b5b5a99c61ce092": "Aufgeweckt",
   "d49a2e7210b8429e": "Archivieren",
   "b824dc7196e552ef": [["title"], " archivieren"],
   "9a51a5f0242574c1": "Aufwecken",
@@ -857,6 +905,7 @@
   "255cee0e782b345c": "Neuer Thread in…",
   "a98430e73239726f": "Projekt hinzufügen",
   "534ca1f3a56c84db": "Einstellungen öffnen",
+  "0e3278a840d97202": "Thread-Zeilen",
   "03bc8a7318d5c286": "Umgebungen verwalten",
   "c1d65ff684515b18": "Geplante Aufgaben",
   "6c6f3fe0e66aed59": "Nutzung",
@@ -2124,7 +2173,6 @@
   "82d9625338708d43": "Einstellungen öffnen",
   "01b45ad6a6f25940": "Ungültiger QR-Code",
   "67fd501fd7aa6a46": "Der gescannte QR-Code wurde nicht erkannt.",
-  "9f6b439458af058c": "Wird verbunden",
   "43f4881f5172b3f8": "Zum Scannen tippen",
   "fe7ed9a799b19956": [
     "Scanne den Code von ",
@@ -2270,8 +2318,6 @@
     ["product"],
     ". Tunnel-Details werden automatisch aktualisiert."
   ],
-  "4511b9ef8154582f": "Bezeichnung",
-  "85ef3a0deeaf2ece": "Mein MacBook",
   "cecfa113874fcc15": "Verfügbar · Relay online",
   "f2435b5aff67d882": "Relay ist offline.",
   "8c90379238e33099": "Verfügbar · Relay-Status wird geprüft...",
@@ -2397,6 +2443,7 @@
   ],
   "63b1d0d5fac389c6": "Live-Aktivitäten nicht verfügbar",
   "afe11ecd36dac56f": "Updates zur Agentenaktivität konnten nicht aktiviert werden.",
+  "d54834c9ff78cc32": "Updates zur Agentenaktivität konnten nicht deaktiviert werden.",
   "8550992440d452e9": "Live-Updates der Agenten",
   "6d63f6013a39f986": "Laufende Agentenaktivität",
   "776b65760a83bf16": "Live-Aktivitäten-Updates",
@@ -2813,12 +2860,26 @@
   "11cb5459b77fda28": "code size",
   "561e086ad1cd4960": "zeilenumbruch",
   "77072a4b6cb262b4": "terminal size",
-  "0e3278a840d97202": "Thread-Zeilen",
   "66e03177c1329f70": "Thread-Liste",
+  "3e329da54aafd2e2": "anpassen",
+  "0e1cd5ee92d5ed0c": "Layout",
   "408d9b5a26f442ea": "row layout",
+  "35434155d8f79898": "seitenleiste",
+  "632bb9aa6f51568a": "Karte",
+  "67a361bd7daa857e": "Branch",
+  "b2be01ab9cd39f49": "worktree",
+  "b3fbb70881591bcc": "Projektname",
+  "e4a4479ddf39a081": "umgebung",
+  "49e19ccac406b144": "Rechner",
+  "9bc8966d1eed635d": "Pull Request",
+  "58482cb7c4347e82": "Issues",
+  "951f03c1893551ea": "Anbieter",
+  "b11b50911cfd025d": "Agenten",
+  "517bce632fda3004": "Subagenten",
+  "362e364a5e90281f": "spacer",
+  "543dbea675886ae9": "ausblenden",
   "4b115c9985529af1": "Zeilenhöhe",
   "a767e7723bf50c59": "density",
-  "362e364a5e90281f": "spacer",
   "b8bb7c3bbe8631d1": "Tableiste",
   "ee30bebc98b8ed97": "tab bar",
   "caca33642c7a381d": "tab-reihenfolge",
@@ -2864,7 +2925,6 @@
   "0be5e0749250664d": "agenten-credits",
   "2afe441fe47f1267": "standard-branch",
   "3a572375d74f0cb9": "automatisch pullen",
-  "b2be01ab9cd39f49": "worktree",
   "5db0520e5047df6e": "branch-benennung",
   "99bb2928628f0d6e": "branch-präfix",
   "e1bf0806ee9ffbe2": "submodule",
@@ -3016,16 +3076,17 @@
   "0406a08168fb1f93": "Mitte",
   "a115c2a37255cde3": "Unten",
   "8675caa4e8cd50ba": "Ausgeblendet",
-  "982f001ae8ae0e6c": "Dynamische Workflows zur mobilen App hinzufügen",
+  "21a55baa48b25330": "Workstation",
   "13bd2f6aaa42b18b": "Studio-Mac",
-  "a8c4fb20a2f35c12": "Den unzuverlässigen Deploy-Check reparieren",
-  "0a1c9427cbd01f9d": "Kurze Frage zur Seitenleiste",
+  "a5a2854d7f3271de": "Zufällig",
   "14860e8cd952d1ca": "Move left",
   "fd3cae74f96bbb15": "Move right",
   "5494c0c76b288c83": ["Move to ", ["line"]],
   "a5c5e9a93731c110": "Remove spacer",
   "6f46d1e4a4a928c3": "Hide",
   "a13bc493a12e15a3": "Vorschau",
+  "5ad5aa4104cfe16f": "Mehrere Umgebungen",
+  "0d53796ea75b937d": "Eine Umgebung",
   "c68cec0232ee1b47": "Layout",
   "3148c58704cd8838": "Tap any item to move it between lines, reorder it, or change its style.",
   "847b42ce4976b73a": "No hidden items",
@@ -3411,6 +3472,7 @@
   "6cd96f5df77bdddd": "unter dem Tempo",
   "0d005f86cce397b6": "Dieser Anbieter meldet derzeit keine Limits.",
   "809a44f7d19a7a67": "Nutzung verwalten",
+  "6742616f8bdf1698": ["Fork von ", ["title"]],
   "df92dd799e6892c1": "Fork konnte nicht bestätigt werden",
   "56ecc44609d48e5f": "Verbinde dich erneut und prüfe die Thread-Liste, bevor du es noch einmal versuchst.",
   "99cecd2c46bc6ed7": "Fork erstellt",
@@ -3743,6 +3805,7 @@
     ]
   ],
   "62f99ca5873199c0": [["open"], " offen · ", ["linked"], " verknüpft"],
+  "e24e37b097fc521a": ["In ", ["editor"], " öffnen"],
   "6e1ce29c65b7790b": [
     [
       "count",
@@ -6986,6 +7049,7 @@
   "064952735a6b1186": "Abstand",
   "671bbeb40c37e051": "Dynamische Workflows zur mobilen App hinzufügen",
   "2e109cbe2e177777": "Kurze Frage zur Seitenleiste",
+  "a8c4fb20a2f35c12": "Den unzuverlässigen Deploy-Check reparieren",
   "d55514f06c3526dd": "Die Einstellungsbereiche umbenennen",
   "5a71c832489d5820": "Den Build-Cache beschleunigen",
   "b069ded57ef01684": "Die Onboarding-Texte prüfen",
@@ -7197,7 +7261,6 @@
   "9e0bfb0117e752dd": "Die URL der Umgebung ist ungültig.",
   "78b74c9039fcde9a": "Nur gespeicherte Bearer-Umgebungen können bearbeitet werden.",
   "3aebd53b885b54da": "Die gespeicherten Bearer-Zugangsdaten sind nicht verfügbar.",
-  "91944040850cf263": "Die Bezeichnung der Umgebung darf nicht leer sein.",
   "b621c5f18bf15dbe": [
     "Aktualisiere T3 Code auf ",
     ["host"],
@@ -7208,7 +7271,6 @@
     " ist nicht mit einer kompatiblen T3-Code-Version zurückgekommen."
   ],
   "967e098b5f1cd486": "Verfügbar",
-  "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Verbinde...",
   "fc6c336587b4276a": "Wartet auf Genehmigung durch den Host",
   "ad23f0f364e5ddc1": ["Verbindung fehlgeschlagen. Verbinde neu... Grund: ", ["error"]],
@@ -7226,7 +7288,6 @@
     " aus, das bereits gespeichert ist. Füge sie stattdessen in den Einstellungen dieser Umgebung als Route hinzu."
   ],
   "dbd54874f8c4c135": "Die Routenreihenfolge muss jede gespeicherte Route genau einmal enthalten.",
-  "29c315e16c5b92cc": "T3 Connect-Umgebungen können hier nicht umbenannt werden.",
   "35ae3cbd471897be": ["Verbindungsprofil ", ["connectionId"], " ist keine Bearer-Verbindung."],
   "da5aa1c1c5cb3638": ["Verbindungsprofil ", ["connectionId"], " ist keine SSH-Verbindung."],
   "05d5d32d5a866e9e": "Tailscale HTTPS",
@@ -8143,7 +8204,6 @@
   "89e943b7b71b1bef": "Diese Verbindung hat keinen Zugriff auf Diagnose und Nutzung.",
   "9f57a1daf0a75a15": "Sitzungsverlauf und Anmeldung",
   "a8c1a1e41c6653b5": "Nutzungsdatenbank und Go-Schlüssel",
-  "a3bf51268bc1a6eb": "Gesprächsverlauf",
   "38d3b175ee996092": "Kontonutzung von Cursor",
   "991b6ef93df44316": "Sitzungsverlauf",
   "ffe2543835965fb9": [["provider"], " wird aktualisiert…"],
@@ -10307,11 +10367,8 @@
   "cf063d4a1ffd5c6e": "Durch diesen Kommentar wird die Nachricht zu lang zum Senden. Kürze ihn, um zu speichern und zu schließen.",
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vorschau",
-  "11d80d67a8861a8c": "Beta",
-  "e582cd9e42956609": "T3 Science",
   "72204cfcf2944f48": "Mobile Steuerung für deine laufenden Coding-Umgebungen",
-  "8884bbc710601cd7": "T3 Science, Threads",
-  "cb1ecd70742558b2": "Science",
+  "4dff75c6cde64b6e": "T3 Code, Threads",
   "fef8fba3d31d6e90": ["Hochladen von ", ["name"], " wiederholen"],
   "c487d01b5d9e8bf4": [["name"], " wird hochgeladen, ", ["percent"], " %"],
   "b7fc3c8b11777d62": [["name"], " öffnen"],
@@ -10392,7 +10449,6 @@
   "4d1054ac404cc03d": "Linux/WSL",
   "3dfb6a8ee0838fb4": "Desktop",
   "b787aa9ced655c64": "Laptop",
-  "71b683e177a1e511": "Steam Deck",
   "1dee05196915a0c0": "Mini-PC",
   "e72aa4c8d6e56a06": "Workstation",
   "f24e1d71b62d1ed7": "Medienaktionen",
@@ -10426,7 +10482,6 @@
   "cca98c0d56cffc58": "Die Datei konnte nicht geöffnet werden. Prüfe die Verbindung und versuch es erneut.",
   "4d258e6c91caf3af": "Der Anhang konnte nicht heruntergeladen werden. Prüfe die Verbindung und versuch es erneut.",
   "9767cd85f2cdc1fd": "Der Anhang konnte nicht zum Teilen vorbereitet werden.",
-  "b0a1dc7cdfcb3222": "Die Anhangsunterstützung des Servers wird noch geladen.",
   "58bba35acd5e6ed1": ["Nicht unterstützter Bildtyp für „", ["name"], "“."],
   "351268d8c7a203d7": "Diese Verbindung kann keine Anhänge hochladen.",
   "8f4c4946ba647529": ["Hochladen von '", ["name"], "' fehlgeschlagen (", ["status"], ")."],
@@ -10448,7 +10503,6 @@
   "0040c138248ec6f9": "Ein eingefügtes Bild konnte nicht gelesen werden.",
   "d4abb271b3db1c3c": "Dieser Anhang ist nicht mehr verfügbar. Hänge die Datei erneut an.",
   "e86433b0366d0b28": "Details",
-  "148de8bb37097478": "T3 Science",
   "d7bdf02787f3c1b2": [
     "Die Richtlinie deiner Organisation erlaubt den Anbieter ",
     ["label"],
@@ -10882,7 +10936,6 @@
   "25ea9413fd563724": "Kopplung mit der Umgebung fehlgeschlagen.",
   "ba2b444c4aebc6ec": "Diese Verbindung kann den Branch des Threads nicht aktualisieren.",
   "9ca21d8f7622f31a": "Anhänge sind nicht bereit",
-  "42e35a6d1296e101": "Zu viele Anhänge",
   "e8e508394f9ae7ab": "Warte, bis die Uploads abgeschlossen sind, oder wiederhole fehlgeschlagene Uploads.",
   "7f900c33fec31cf9": [
     [
@@ -10907,6 +10960,7 @@
   "ee73f305272c8fa9": "Die eingereihte Nachricht konnte nicht gespeichert werden",
   "023ea5007bca3f66": "Warte, bis die Änderungen am Entwurf abgeschlossen sind, bevor du speicherst.",
   "452f59906fb9d03b": "Nachricht hinzufügen",
+  "42e35a6d1296e101": "Zu viele Anhänge",
   "84c79b5ed7054100": "Nachricht in der Warteschlange nicht aktualisiert",
   "d73ffe0a484114e2": [
     "Eine eingereihte Nachricht kann nicht in einen Nebenchat verschoben werden. Entferne ",
@@ -10920,8 +10974,6 @@
   "13e193600720c760": "Nebenchat nicht gestartet",
   "41eefa9664feb838": "Eine Nebenfrage stellen",
   "a2d531704cf91055": ["Gib die Frage nach ", ["command"], " ein und sende sie dann."],
-  "9c20eba02880b2de": "Feedback cannot be scheduled",
-  "b2a04d5e113f45f1": "Send feedback now or schedule a regular message.",
   "52149553c01146a9": ["Starte zuerst einen ", ["provider"], "-Thread"],
   "bae08e8a0a01c39a": "Sende eine Nachricht, bevor du Feedback gibst.",
   "b5b36c15ab6a86c1": "Die eingereihte Nachricht konnte nicht gespeichert werden.",
@@ -10988,29 +11040,23 @@
   "9d90749256c2e447": ["Browser öffnen, ", ["title"]],
   "701803815df46b6e": "Öffnet den Browser-Tab im Vollbild",
   "bdfd50409fc94532": "Schwebende Vorschau schließen",
-  "f4158281194eb92a": "Web chat",
-  "ed52150185538a38": "Back in web chat",
-  "808d7502b21e009c": "Reload web chat",
-  "1c21434beb27300b": "Chat provider",
-  "761d0e2892542a1b": "Could not load",
-  "e22a9f42f41913d2": "Check your Internet connection, then reload or open the site in your browser.",
   "50a3f1ad686cf15d": "In diesem Thread geöffnete Browser-Tabs ansehen und steuern",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Ein Tab geöffnet",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " Tabs geöffnet"
-        ]
+        ],
+        "singular": "Ein Tab geöffnet"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "bb42e5259b4a0da4": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über T3 Code > Diagnose ändern.",
   "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
@@ -11053,37 +11099,6 @@
   "607d719bf7cd6933": [["environment"], " aktivieren"],
   "a35685d9ad9de747": "Verknüpfte Cloud-Umgebungen werden geladen.",
   "91ca3ba7b2f9d6b6": "Keine weiteren verknüpften Cloud-Umgebungen.",
-  "eafabd7f251f7a5b": [
-    "Neues Gerät bei ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Umgebung"],
-        "other": [["count"], " Umgebungen"]
-      }
-    ],
-    " angemeldet"
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " hat sich über ",
-    ["product"],
-    " verbunden. Warst du das nicht, entferne es in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Gerät hat"],
-        "other": [["count"], " Geräte haben"]
-      }
-    ],
-    " sich über ",
-    ["product"],
-    " verbunden. Warst du das nicht, entferne sie in T3 Code auf jedem Computer unter Einstellungen → Zugriff."
-  ],
   "30da3cd3e5597bc9": "Was du versuchen kannst",
   "561f8e3097bf9636": ["Details für ", ["environment"], " einklappen"],
   "e3bd74271920fc48": ["Details für ", ["environment"], " ausklappen"],
@@ -11159,9 +11174,9 @@
   "28494052dfb4647a": [
     "Tippe auf ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     ", um eine hinzuzufügen."
   ],
@@ -11176,7 +11191,6 @@
   "db1e3734340dd332": "Berechtigung für Pull-Request-Routing konnte nicht gespeichert werden",
   "f7b7925a1f069786": "Versuch es erneut, bevor du diese Ansicht verlässt.",
   "126e9cbfa92cec84": "Wähle Umgebungen, denen du vertraust, um PR-Daten zu teilen und den Versionskontrollzugriff der jeweils anderen zu nutzen. Aktiviere es in beiden Umgebungen. Gilt nur für diesen Client.",
-  "6709f3d2bb833134": "Verbindung wird wiederhergestellt",
   "98ea6718b81be04d": ["Die Berechtigungen für ", ["environment"], " haben sich geändert"],
   "84e3d9146dd3e79f": "Diese Verbindung verwendet noch die alten Berechtigungen, daher sind einige Aktionen möglicherweise nicht mehr verfügbar. Kopple erneut über einen neuen Link mit den benötigten Berechtigungen.",
   "c3aeaa45820bf6e8": "Verstanden",
@@ -11188,21 +11202,21 @@
   "a373590cbd15c434": "Verbindung zum Gerät wird hergestellt...",
   "67f0f24add51966c": "In diesem Thread geöffnete Geräte ansehen und steuern",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Ein Gerät geöffnet",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " Geräte geöffnet"
-        ]
+        ],
+        "singular": "Ein Gerät geöffnet"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Absturzprotokoll nicht verfügbar",
   "7464b878a45eda77": "Aufzeichnungen über Abstürze beim Start werden nur in Store- und TestFlight-Builds gespeichert.",
@@ -11215,7 +11229,6 @@
   ],
   "93eb8ae0bf209025": "Absturzprotokoll wird gelesen…",
   "4429ccae147b2b2f": "Füge den Bericht in ein GitHub-Issue ein. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
-  "b1dd78cf9df47ac1": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Science team. Each launch also sends startup timings. Reports carry a random ID for this install.",
   "1dd993097b000338": "Diff konnte nicht angezeigt werden",
   "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
   "6303d25312581389": "Diff erneut laden",
@@ -11292,8 +11305,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "von ",
@@ -11301,10 +11312,11 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
-  "4dff75c6cde64b6e": "T3 Code, Threads",
   "da26d922c7e1895b": ["Stopp für ", ["name"], " erzwingen"],
   "c4664e872a13bbbb": "Threads nach Umgebung filtern",
   "52df2c66071357de": "Threads nach Projekt filtern",
@@ -11316,12 +11328,6 @@
   "002002033d8524aa": ["„", ["title"], "“ wird entfernt."],
   "1abf6226cbbaa6cb": "Verwerfen",
   "12a912f709be37d3": "Die ausstehende Aufgabe konnte nicht entfernt werden.",
-  "ec7b0cdfbad3781b": "Letzte Suchanfragen",
-  "864ca44018ff0359": "Suchverlauf löschen",
-  "4188ef53a7b02ef1": "Bilder",
-  "45ed5ad4b9f15178": "Images is turned off",
-  "c66b288e6845ab48": "Aktiviere Bilder unter Einstellungen → Science.",
-  "a58fd86979ca2cfb": "Bilder",
   "6a66deb361123960": "Kommentar wird gepostet",
   "75a44bdd14d5f8f2": "Kommentieren",
   "77a81425efc4d055": "Sichtbarkeit des Kommentars",
@@ -11712,62 +11718,62 @@
   "61f42539358d6835": ["Commit ", ["sha"], " ansehen, ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat genehmigt",
       "i": 3,
-      "c": " hat genehmigt"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat Änderungen angefordert",
       "i": 3,
-      "c": " hat Änderungen angefordert"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat kommentiert",
       "i": 3,
-      "c": " hat kommentiert"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat eine Diskussion gestartet",
       "i": 3,
-      "c": " hat eine Diskussion gestartet"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Übersicht",
@@ -11894,19 +11900,6 @@
   "b42f1e77c4462130": "Alle, die ihn zum Diktieren verwenden, verlieren den Zugriff.",
   "ecfde332cd778baf": "Schlüssel entfernen",
   "a2f4d7c36423bbe5": "Kein Transkriptionsmodell passt.",
-  "9f4a9992af20d9f6": "Direct notifications",
-  "8e4fdcc5590d7aff": "Background notifications",
-  "a93a2655f0a7b6e0": "Connect directly to paired servers. No T3 Connect or Firebase required.",
-  "c1c3b34ed0fd7600": [["connected"], " of ", ["total"], " environments connected"],
-  "5221050daec7bb57": "Starting background connection…",
-  "6f3a0ce3f25eb75c": "Battery settings",
-  "29aa0af534c47f40": "Android notification settings",
-  "fdc551fbe499e69b": "Open Android Settings, select T3 Science, then enable Live Updates in Notifications.",
-  "a45912246e5aa859": "Allow notifications for T3 Science in Android Settings.",
-  "0957c3fe9097262b": "Could not enable notifications. Check this app's Android notification settings.",
-  "3c52eb68f0879100": "Install a newer Android build to enable direct notifications.",
-  "db257ee44f511ac9": "Uses enabled direct connections, including LAN, Tailscale and bearer-authenticated tunnels. A persistent notification keeps the service visible.",
-  "47b4bdecaf59b158": "For delivery while the phone sleeps, allow unrestricted battery use. Android or your phone manufacturer may still delay delivery. Force-stopping the app stops notifications until you reopen it.",
   "13ae98076a9970ef": [["route"], " entfernen?"],
   "78901263cee625c0": "Deine Berechtigungen",
   "d1df54e97a50d299": [["scope"], ": Erlaubt"],
@@ -12007,7 +12000,6 @@
   "4f64e3b547e31a00": [["tab"], " nach unten verschieben"],
   "ef321515d35aa916": "Installiere einen neueren App-Build, um Benachrichtigungen zu aktivieren",
   "a4003c18149ab034": "Agenten-Benachrichtigungen sind auf dieser Plattform nicht verfügbar.",
-  "359ac5c4e4a92e1f": "Notifications require T3 Connect in this app build.",
   "5446e5374cd0f737": "Open-Source-Lizenzen durchsuchen",
   "4a80e125de9c47ab": "Paketsuche leeren",
   "3b9f6d1b64931317": "Öffnet die Projekt-Website",
@@ -12023,7 +12015,6 @@
   "ece74a6a5db59887": ["„", ["project"], "“ konnte nicht entfernt werden"],
   "631cdfb02e12bd33": "Projekt wiederherstellen",
   "ae211d5b43d0bd29": "Blendet das Projekt in der Projektauswahl aus. Threads und Dateien bleiben erhalten.",
-  "de8b23d61d4d7d8f": "Conversation storage",
   "fbc4eeaff3065c7c": "Gefahrenzone",
   "728196a992e71c49": "Dieses Projekt überall entfernen",
   "d58cd2a76b084587": "Löscht die Checkout-Einträge des ausgewählten Rechners und ihre Threads. Andere Rechner und Dateien auf der Festplatte bleiben unberührt.",
@@ -12120,8 +12111,6 @@
       "v": "v"
     }
   ],
-  "96202422d962bd38": "As text arrives",
-  "72e60f2999b54ce0": "Stream text before paragraphs and code blocks finish.",
   "9a37cdfacc43fef7": [["subtitle"], " ", ["reason"]],
   "3df28e6504fad0c4": "Verwende den Filter oben, um eine verbundene Umgebung auszuwählen.",
   "5debd2174f396089": "Ausgewählte Projekt-Checkouts verwenden unterschiedliche Werte",
@@ -12136,10 +12125,7 @@
     " verwaltet und können hier nicht geändert werden."
   ],
   "ce2136b36f87b655": "Verbinde diese Umgebung, um ihre Einstellungen zu ändern.",
-  "21a55baa48b25330": "Workstation",
-  "a5a2854d7f3271de": "Zufällig",
-  "5ad5aa4104cfe16f": "Mehrere Umgebungen",
-  "0d53796ea75b937d": "Eine Umgebung",
+  "982f001ae8ae0e6c": "Dynamische Workflows zur mobilen App hinzufügen",
   "1b3952af39e1aec8": "Anordnung",
   "68e78f511158f38e": "Halte ein Element gedrückt, um es in eine andere Zeile oder zu „Ausgeblendet“ zu ziehen. Tippe auf den Titel, Branch oder Umgebung, um die Darstellung zu ändern. Der Status eines Threads, etwa „Arbeitet“ oder „Fertig“, erscheint anstelle der Zeit. Ist die Zeit ausgeblendet, bleibt der Status am Ende der oberen Zeile.",
   "6229a06c98d4204f": "Gleiche Höhe",
@@ -12153,6 +12139,8 @@
   "0a70d902051d79b2": "Modellsuche leeren",
   "e72fc91d7b66d8a9": "Keine passenden Modelle",
   "855412abbed9880e": "Keine Transkriptionsmodelle",
+  "45ec8af7ad5160ba": "Transkriptionsmodelle konnten nicht geladen werden",
+  "7ee572efc5170f66": [["environment"], " hat seine Modellliste nicht zurückgegeben."],
   "bdd86981622f76e5": "Versuch einen anderen Namen oder eine andere Sprache.",
   "53a5d4ef64195bf9": [["environment"], " hat keine Modelle zum Auflisten."],
   "dc16fc958b82f0b8": [
@@ -12175,9 +12163,6 @@
   "1c86fec6cd534e04": [["item"], " nach hinten verschieben"],
   "7a9aecbb0df4bf6b": [["item"], " nach ", ["line"], " verschieben"],
   "2c1b72057929c0eb": [["item"], " entfernen"],
-  "dc5e0ad5d7eb3095": "Science",
-  "300c3ccb960f5559": "Enable all Science composer controls, queue and scheduled sends on this device. Turning it off restores the standard interface and pauses scheduled messages.",
-  "ccf64e31635ace17": "Browse and edit images in the Images section. Saved on this device.",
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
   "a39859173ceced06": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
@@ -12202,12 +12187,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",
@@ -12234,33 +12219,18 @@
   "fd51ab16d2e59566": "befehle bearbeitungen suchen",
   "e80fbd234b8cb902": "arbeitsprotokoll",
   "3f9292c8eec80d91": "nur endgültige antworten",
-  "3e329da54aafd2e2": "anpassen",
-  "0e1cd5ee92d5ed0c": "Layout",
-  "35434155d8f79898": "seitenleiste",
-  "632bb9aa6f51568a": "Karte",
-  "67a361bd7daa857e": "Branch",
-  "b3fbb70881591bcc": "Projektname",
-  "e4a4479ddf39a081": "umgebung",
-  "49e19ccac406b144": "Rechner",
-  "9bc8966d1eed635d": "Pull Request",
-  "58482cb7c4347e82": "Issues",
-  "951f03c1893551ea": "Anbieter",
-  "b11b50911cfd025d": "Agenten",
-  "517bce632fda3004": "Subagenten",
-  "543dbea675886ae9": "ausblenden",
   "6bf89f76f3c14957": "tabs",
   "7dfe676a6cb0b4da": "neu anordnen",
   "de082c52595ec918": "tabs ausblenden",
-  "2143e313bcd5d87c": "image gallery",
   "b4c6180d93ec8095": "transkribieren auf",
   "72040d29ddaad9b9": "dieses gerät",
   "9af34f01e4a7048c": "audioeingang",
   "5e1c8b8b6c8dc95c": "bevorzugtes mikrofon",
   "344f18b7e0c9de55": "mikrofonreihenfolge",
   "854d61dc6458ad00": "bluetooth",
-  "e6613692719a9c63": "conversation storage",
-  "c6e9ffcc4882a7ca": "portable",
-  "0c8e7fa3bd32bd77": "export conversations",
+  "4caa6ffee1092bb4": "vorlesen",
+  "546215171deda60b": "sprachausgabe",
+  "2146c98fa97a90de": "sprachanbieter",
   "dc845cca193227bc": "angeheftete projekte",
   "4152826c1131416d": "übersetzung",
   "ecda66e1e997fa4d": "englisch",
@@ -12350,7 +12320,6 @@
   "3cf5edff32d8b019": "Nutzungslimits ausblenden",
   "3b83ac2c1d6ca9ae": "Nutzungslimits",
   "bf0454a93bc145ac": "Wähle ein Datum und eine Uhrzeit in der Zukunft.",
-  "487cb8e319034ca3": "Zurückstellen",
   "77c421d90fa5745b": "Art des Zurückstellens",
   "66f7a4348b77956c": "Dauer",
   "409315b93a11c682": "Einheit der Dauer",
@@ -12377,20 +12346,10 @@
   "8ecb601325fea12b": [["title"], " öffnen"],
   "d9209e3f3cade31a": [["title"], " neu laden"],
   "12f0890f800baa7a": "Seite nicht verfügbar",
-  "dd71a89864326f15": "Bild wird erstellt…",
-  "865a64bfff44da51": "Gib eine HTTPS-URL, eine HTTP-URL mit privater IP-Adresse oder eine Tailscale-Adresse ein.",
   "481373fbd4042755": "Nur eine Sitzung, die hier den Zugriff verwaltet, kann darauf antworten.",
   "a5df4321e1820773": "Agenten hier können dort dann Threads starten, ihnen Nachrichten senden und auf sie warten. Sie erscheint unter „Autorisierte Clients“ in „Freigabe & Zugriff“ dieses Rechners und kann dort widerrufen werden.",
   "9cab5bd6475291cf": "Diese Adresse prüfen",
   "03ce9bea5f88ddbd": "Diese App kann nicht bestätigen, dass es einer deiner Rechner ist. Der eingefügte Kopplungscode wird dorthin gesendet.",
-  "97e91704e93e8b62": [
-    "This app has no address for ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " that another machine can reach. Enter its HTTPS URL, an HTTP URL with a private IP, or a Tailscale address."
-  ],
   "b45e9badadee2740": [
     "Diese Umgebung ist bereits mit ",
     {
@@ -12485,7 +12444,6 @@
     },
     " wurde geschlossen"
   ],
-  "9d09a11ff4697af5": "Expand",
   "7989f0baf0758d24": [
     "Die App ",
     {
@@ -12620,20 +12578,18 @@
   "14e81fc5c0d311d9": "Benutzereingabe einklappen",
   "4a498d0b15b91d52": "Benutzereingabe erforderlich",
   "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
     "d": {
       "b": {
         "one": {
-          "t": "C2",
-          "i": 2,
           "c": [
             {
               "i": 3,
               "v": "v"
             },
             " Frage"
-          ]
+          ],
+          "i": 2,
+          "t": "C2"
         },
         "other": [
           {
@@ -12644,7 +12600,9 @@
         ]
       },
       "t": "p"
-    }
+    },
+    "i": 1,
+    "t": "Plural"
   },
   "a5ab121035166e53": "Fülle die ausstehenden Antworten aus",
   "545e67cafc32dc6b": "Diese Verbindung kann keine Antworten absenden.",
@@ -12670,25 +12628,7 @@
     },
     " · Läuft eigenständig"
   ],
-  "4a79edd3caead7a4": [["label"], " ", ["providerLabel"], " limit: ", ["remaining"], "% remaining"],
   "3c7d6219554ab7dc": "Zu viele Anhänge.",
-  "6e1634a38725f942": "Could not change scheduled message",
-  "8f964e62d212d014": "Cancel scheduled send",
-  "0a52632c9e3f438c": "Scheduled message actions",
-  "798f10aa462eb756": "Scheduled ·",
-  "5d10a3131a8d5949": "Automatisierung",
-  "3d585ba8da22bbd9": "Sent by T3 Science",
-  "660cc8dae49b790d": "Eingereihte Nachricht konnte nicht gesendet werden",
-  "c431b210e5178ca6": ["Actions for queued message ", ["value1"]],
-  "88fd7892a67d9bac": "Öffnet diese Nachricht zum Bearbeiten im Eingabefeld",
-  "acbc44f504986047": ["Send now, queued message ", ["value1"]],
-  "5fd3e9d8430ef53c": "Eingereiht",
-  "9f8dd2a1ed8088ef": [["title"], " neu anordnen"],
-  "2ef0a0cae25e2ffd": "Warteschlange pausiert",
-  "62180f6d3648fd2f": "Keine wartenden Nachrichten in dieser Warteschlange.",
-  "4daf5c5d03e6ca77": "Wird bearbeitet",
-  "d506b798402041ab": "Jetzt senden",
-  "111a44209dc6e701": "Entfernen",
   "7a107d22578ec4fd": ["Referenz für ", ["label"], " in ", ["source"]],
   "6de8e51516a62beb": ["Workflow ", ["label"], " wird gestoppt"],
   "008cfd4cecc13fd4": ["Workflow ", ["label"], " stoppen"],
@@ -12701,6 +12641,7 @@
     ["label"]
   ],
   "4c0433f2ec281a32": "Keine Agenten in dieser Runde.",
+  "9f8dd2a1ed8088ef": [["title"], " neu anordnen"],
   "dc00611d101531f3": "„Nach oben“ und „Nach unten“ ordnen innerhalb dieses Bereichs neu. Andere Aktionen verschieben zwischen Bereichen.",
   "667bf02685203ecc": "Threads anordnen schließen",
   "7f26d39b2e4645a9": "Wird geladen",
@@ -12708,8 +12649,6 @@
   "aa485acaeb072b16": "Ziehen zum Neuanordnen, Anheften oder Erledigen. Änderungen werden beim Loslassen gespeichert.",
   "f23bdd9e60895d3b": ["Subagent ", ["label"], " öffnen"],
   "c3ae82e703d6e80b": "Im Hintergrund läuft nichts.",
-  "d861b4112c881476": "Schedule send…",
-  "3ba146b881c48ed0": "Send at a chosen date and time",
   "67fcf7c0cfe9aba4": "Nutzungslimits nicht verfügbar",
   "a4e5eb542d6e1711": "Eingefügter Text wird angehängt",
   "84f52e0e6608a31c": [
@@ -12726,12 +12665,8 @@
   "7ad36fe589384935": "Behält den vollständigen Verlauf",
   "7761fa9716fb211b": "Der eingefügte Text ist zu groß für diese Nachricht",
   "9b670a4e1fb62e4a": "Entferne etwas Text oder einen Anhang und füge dann erneut ein.",
-  "c1899370994a56c8": "Anbieter",
   "3731005840e1f431": "Agent stoppen",
   "80391d61ed9e0839": "Thread fortsetzen",
-  "f20f4c94d5921ee1": "Schedule send",
-  "4129c2d942d2470a": "Sends from this phone when T3 Science is running and connected. If the app is closed, it sends after you reopen it.",
-  "52e452daee895624": "Zeitplan",
   "c19358bac32e58e8": "Diese Verbindung kann diese Aufgabe nicht steuern. Du kannst deinen Entwurf weiterhin bearbeiten.",
   "9c285087ff3b7120": "Aufgabe bearbeiten",
   "2269639b96d04225": "Aufgabe konnte nicht gestartet werden",
@@ -12787,7 +12722,6 @@
   "c37f986818531665": "Ausstehende Nachricht bearbeiten",
   "de5331276861cb54": "Nachricht kopieren",
   "afe99176d9110617": "Ab dieser Antwort forken",
-  "6742616f8bdf1698": ["Fork von ", ["title"]],
   "5280dada1f877583": "Antwort teilen",
   "da64789fe051c23a": "Datei",
   "bd1803359fc85c16": "Der Anhang konnte nicht geöffnet werden.",
@@ -12818,8 +12752,8 @@
   "ded43a280aed9f20": "Thread öffnen",
   "5097fdc4275cdf52": "Automatisierung",
   "7635dd64bbbe10ec": "Automatisierung öffnen",
-  "bcd227788ec86359": "No project actions",
-  "d33fbaf59c79e079": "This project has no saved actions yet",
+  "36e611becc48c0fc": "Keine Projektskripte",
+  "e4cc0c9d2dab4b7a": "Dieses Projekt hat noch keine gespeicherten Skripte",
   "ff14af278ec777a8": ["Nachricht von ", ["guestName"], " verwerfen"],
   "8f08cbfce09b2162": ["Nachricht von ", ["guestName"], " senden"],
   "fc276e57fc0e5c99": "Link konnte nicht geteilt werden",
@@ -12831,7 +12765,6 @@
   "a87c05459518cd4a": "Auf diesem Gerät wartet noch eine Nachricht auf den Versand. Sende oder verwirf sie zuerst.",
   "7fa8a4d836b4d075": "Dieser Rechner hat keine verknüpften Rechner. Verknüpfe einen in den Einstellungen der Desktop- oder Web-App.",
   "195408eb265c7db4": "Dateien schließen",
-  "e24e37b097fc521a": ["In ", ["editor"], " öffnen"],
   "895fa5806e9d7771": ["Audio · ", ["size"]],
   "b25c8e5689b78802": "Audio",
   "86fd51626c947328": "Audio pausieren",
@@ -12844,8 +12777,14 @@
   "5576fbfe6ee82d77": "Threads werden geladen…",
   "234faf7d865dd9e7": "Thread-Nachrichten konnten nicht durchsucht werden",
   "de4527462589ccca": ["Keine Threads in ", ["project"]],
+  "660cc8dae49b790d": "Eingereihte Nachricht konnte nicht gesendet werden",
+  "5d10a3131a8d5949": "Automatisierung",
   "4fb2612d7b539d95": "Warteschlange konnte nicht fortgesetzt werden",
+  "88fd7892a67d9bac": "Öffnet diese Nachricht zum Bearbeiten im Eingabefeld",
   "b5e9dcc6e500bf20": ["Jetzt senden, eingereihte Nachricht ", ["number"]],
+  "2ef0a0cae25e2ffd": "Warteschlange pausiert",
+  "62180f6d3648fd2f": "Keine wartenden Nachrichten in dieser Warteschlange.",
+  "d506b798402041ab": "Jetzt senden",
   "93588122692ad0be": "Thread wird geöffnet…",
   "9950fe1527269349": "Umgebung nicht hinzugefügt",
   "1ff116090cdf42cb": "Füge sie hinzu, um diesen Thread zu öffnen.",
@@ -12892,6 +12831,7 @@
   "92482884b20a2264": "Thread-Einstellungen abbrechen",
   "686ff5c5493e3e5b": "Modellfilter",
   "056a7d2d40da10d3": "Nur Favoriten",
+  "c1899370994a56c8": "Anbieter",
   "3810eda57e4cf9bb": "Veraltete Modelle anzeigen",
   "6981a79a41fb2188": "Speichern",
   "58ca2fa0558f5710": "Fertig",
@@ -12978,6 +12918,7 @@
   "0e1985c09057bc8d": [["environmentLabel"], " ist nicht verbunden"],
   "62ded9fcbceb5b7b": [["name"], " (Gast)"],
   "e89422a28c0fd585": "Die geteilten Inhalte sind nicht mehr im Posteingang.",
+  "b0a1dc7cdfcb3222": "Die Anhangsunterstützung des Servers wird noch geladen.",
   "d8a3d4a23e206230": [
     [
       "count",
@@ -13003,9 +12944,6 @@
   "fcbb0fb807f28ffe": "Anbieterkonto anzeigen",
   "ee1504893044fff8": "Thread maximieren",
   "97ef817cf428fd96": "Thread schließen",
-  "a7c7e020c4e22e3b": "Wird eingerichtet",
-  "a64bf8a49e0b84ca": "Arbeitet",
-  "9842880493c5d4b3": "Wartet",
   "d6b473a058bd2034": [
     [
       "count",
@@ -13044,16 +12982,6 @@
   "09c38219cc596953": "Klappt die erledigten Threads aus.",
   "e7de49df44a55333": "Verwerfen",
   "4eee0e126aaba815": "Aufgeweckt-Hinweis schließen",
-  "9d9449dceadb1b2c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " weiteren anzeigen"],
-        "other": [["count"], " weitere anzeigen"]
-      }
-    ]
-  ],
   "2901319785f41e37": [["title"], " verwerfen"],
   "6ca37631ec036fbf": "Öffnet den Entwurf im Eingabefeld für neue Aufgaben. Nach links wischen zum Verwerfen.",
   "2e185af8a72e4ed3": "Wird gesendet, sobald die Umgebung wieder verbunden ist. Öffnet die Aufgabe zum Bearbeiten. Nach links wischen zum Löschen.",
@@ -13141,7 +13069,6 @@
   "c28d4acb59f3bc45": "Nachrichten zum Senden eingereiht",
   "c222cb94d9e147e5": "Titel wird neu generiert",
   "2dc9aa6d357cd5bd": "Eingereihte Nachricht entfernen",
-  "17c580eddc1ee245": "The task could not be started.",
   "8354df41546ca2a0": [
     [
       "term",
@@ -13271,15 +13198,15 @@
     "noch",
     " ",
     {
-      "t": "Text",
-      "i": 1,
       "c": [
         {
           "i": 2,
           "v": "v"
         },
         " %"
-      ]
+      ],
+      "i": 1,
+      "t": "Text"
     }
   ],
   "ef6f24ec951d5f6b": [
@@ -13517,12 +13444,6 @@
   "60edca873aeab5aa": "Diese Datenbanken belegen noch Speicher, der durch die Verlaufsbereinigung frei wurde. Führe den Befehl auf jedem Rechner aus, um ihn zurückzugewinnen. Dabei wird der Hintergrunddienst neu gestartet. Beende zuerst die Desktop-App, falls sie die Umgebung hostet.",
   "4bc26e3e2f357d11": [["size"], " GiB"],
   "288deff2475e5b17": ["Issue-Tracker · ", ["environment"]],
-  "cf7b4ae9bda6801f": "Could not update conversation storage",
-  "700f29046e40ed21": "Save conversations in the project?",
-  "4b0ba793e66a1e8d": "Existing conversations and attachments will be copied to .t3/conversations on this environment. Conversation text can contain sensitive data.",
-  "4a28b56ab348075e": "Enable",
-  "3b672f6d9af4eb0b": ["Save conversations · ", ["environmentLabel"]],
-  "b83e12af35e289a7": "Keep portable conversations in .t3/conversations inside this checkout. Turning this off keeps existing exports.",
   "3c6e7b02cb4c62de": "Prompt",
   "640ef61ba6165793": [["item"], " neu anordnen"],
   "cad1b4daa85f3b10": "Umgebungen und Projekte der Einstellungen filtern",
@@ -13640,5 +13561,477 @@
   "1ab119761e56e578": "Legt helle und dunkle Darstellung fest",
   "24acaf6376f08666": ["Design ", ["theme"]],
   "fc81bc22e1922b68": ["Darstellung ", ["mode"]],
-  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt."
+  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt.",
+  "206e7ded56e57bd0": "In Fotos gesichert",
+  "3ddbe29369a0f958": "Video ist zu groß, um es als Datei zu teilen",
+  "83eb023509d8d7e6": "Videos über 50 MB können nicht direkt geteilt werden. Sichere es stattdessen in Fotos oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
+  "9c628cb3fde9da73": "Videos über 50 MB können nicht direkt geteilt werden. Speichere es stattdessen auf deinem Gerät oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
+  "c8e72948aaef7156": "Gesichert",
+  "d7607321ec3bd1a8": "Sichern",
+  "5963543c7c6a2c47": "Haptik",
+  "b5db608b982cf547": "Haptik beim Streaming",
+  "83b0225b2d79b155": "Vibrieren, während Antworten gestreamt werden.",
+  "d10ff70f121a7296": "Haptik",
+  "b81bb062c27f461b": "Haptik beim Streaming",
+  "a1c25237e923958d": "Vibration",
+  "0a118e17be80ac33": "vibrieren",
+  "f86e7e678621647e": "Rechner konnte nicht hinzugefügt werden",
+  "8b883c038d6b98a6": "Rechner konnte nicht abgelehnt werden",
+  "c8b8bfa02ce2575d": "Rechner, die beitreten möchten",
+  "9a4c4e1a10272353": [
+    "Gemeldet: ",
+    ["platform"],
+    " ",
+    ["arch"],
+    ", ",
+    ["product"],
+    " ",
+    ["version"]
+  ],
+  "e126665a344fb619": ["Gesehen aus ", ["observed"]],
+  "ae12614ead202764": ["Angefragt ", ["time"]],
+  "7edc09b5a4d33940": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
+  "e302302d2510a1fc": "Warten auf die Verbindung des Rechners",
+  "b62ac288a6997417": "Der Schlüssel dieser Anfrage passt nicht. Lehne sie ab.",
+  "f574e91662aef3a8": "Ablehnen",
+  "01a419e11bbdf6df": "Rechner hinzufügen",
+  "60b223a4ed49fb07": "Der Schlüssel dieses Rechners hat sich geändert. Aktualisiere und vergleiche den Code erneut.",
+  "93cd1976850fed52": ["Relay hat die Rechneranfrage abgelehnt (", ["reason"], ")."],
+  "2bd26446508bc312": "Diese Rechneranfrage existiert nicht mehr.",
+  "c68e969fff89a16e": "Diese Rechneranfrage wurde bereits bearbeitet.",
+  "6fc38d4f0413a5d5": "Für diese Adresse warten zu viele Rechner.",
+  "ee5ae0984a30bebf": "Zeitüberschreitung beim Laden der Rechneranfragen.",
+  "d9496b9763a7f3b3": "Zeitüberschreitung beim Hinzufügen des Rechners.",
+  "54466884913fc9fd": "Zeitüberschreitung beim Ablehnen des Rechners.",
+  "3fee85a44fb6e14e": "Rechneranfragen konnten nicht geladen werden.",
+  "56aab9a5adf8bd92": "Rechneranfragen konnten nicht geladen werden:",
+  "64d07c90396d11ae": "Der Rechner konnte nicht hinzugefügt werden.",
+  "d94081fe7365f85b": "Der Rechner konnte nicht hinzugefügt werden:",
+  "a91876ba6f77c9da": "Der Rechner konnte nicht abgelehnt werden.",
+  "9d4f6d521e23b390": "Der Rechner konnte nicht abgelehnt werden:",
+  "92ec6fee3f2afee1": "Melde dich bei T3 Connect an, bevor du einen Rechner hinzufügst oder ablehnst.",
+  "53d86c6c1d6bd54c": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
+  "ed5a32eddd489a9d": "Warten auf die Verbindung des Rechners",
+  "60886391b6fa0380": "Der Schlüssel dieser Anfrage passt nicht. Lehne sie ab.",
+  "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
+  "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
+  "af6b4f3907152a1f": "Hält zusammengehörige Threads eines Rechners in der Thread-Liste zusammen, auch mit Threads aus anderen Projekten und von anderen Rechnern. Seine Agenten können Gruppen lesen und ändern. Schalte es für jeden Rechner ein. Gruppen erstellst und bearbeitest du im Web oder auf dem Desktop.",
+  "2f50aa20dc2b1bf0": "Thread-Gruppen",
+  "d8869422c5aa73ba": "schlichte Seitenleiste",
+  "389e6062b31e2e28": "nach Projekt gruppieren",
+  "d9de4536f5f3e2f0": "Projektordner",
+  "84efc629c189806a": [["project"], ", braucht dich"],
+  "0b27c2ea7684e0ce": [["project"], ", fehlgeschlagen"],
+  "14f5d6a341385b4b": [["project"], ", fertig"],
+  "330909a8f9f827e3": [["project"], ", arbeitet"],
+  "ef49c6f22f633457": "Angeheftet",
+  "aeb972e11dbabcdc": "Andere Umgebungen",
+  "58781dc210c29b9b": "Anheften",
+  "7e5ae6b7615b70f6": "Angeheftete Umgebungen stehen in der Umgebungsauswahl oben.",
+  "5ad6230195833b32": [["environment"], " loslösen"],
+  "d386d27d93fd803a": [["environment"], " anheften"],
+  "3f48a92617b7e6ce": "Angeheftet",
+  "f505b62311ba6476": "Andere Umgebungen",
+  "3b4b7b3a42fdd919": [["title"], " loslösen"],
+  "d026e4c5624bd14c": [["title"], " anheften"],
+  "efe351f7ec99eea8": "Diese Antwort konnte nicht vorgelesen werden.",
+  "15dd6ee655517763": "Wiedergabe konnte nicht fortgesetzt werden.",
+  "a64fc1719e73c34e": "Ab hier vorlesen",
+  "96596a9c1cf43dcc": "Vorlesen fehlgeschlagen",
+  "728880184d08afe6": [["speed"], "×"],
+  "e8390228d598643b": "Vorlesen",
+  "968670dbddfefcad": "Sprache wird vorbereitet",
+  "945aec5c9eb93728": "Vorlesen pausieren",
+  "a5f0bcfda41e0b8c": "Vorlesen fortsetzen",
+  "ee5965c6551e270b": "Zur aktuellen Stelle",
+  "da71f3e542e592d1": "Vorlesen wird vorbereitet",
+  "93efe2d31392f93f": "Pausiert",
+  "1651b2b4470b3502": "Wird vorgelesen",
+  "49c5e715b09877f2": ["Wiedergabegeschwindigkeit: ", ["speed"], "×"],
+  "60170ec8d73e9796": "Wiedergabegeschwindigkeit",
+  "88e63f144acff25e": "Vorlesen beenden",
+  "912fdb97fe4427d7": "Sprachausgabe abbrechen",
+  "09b131a81b2a523b": "Die Anmeldung bei OpenRouter konnte nicht gestartet werden. Versuche es erneut.",
+  "02157f2744ed96c4": "OpenRouter hat diese Anmeldung nicht akzeptiert. Melde dich erneut an.",
+  "293d38ac52586556": "OpenRouter ist nicht erreichbar. Versuche es erneut.",
+  "e395a22746810e5d": "Diese OpenRouter-Anmeldung ist abgelaufen. Melde dich erneut an.",
+  "f4abbd30baa9742f": "OpenRouter hat diesen Code nicht akzeptiert. Melde dich erneut an.",
+  "3b93e2367d454a12": "Code von OpenRouter",
+  "f7fb3d2fbe739eec": "Abschließen",
+  "efe494823426a7f9": "Erneut anmelden",
+  "fa06965dfd9ea0d0": "Mit OpenRouter anmelden",
+  "afbadb4e8f9cf280": "Schließe die Anmeldung bei OpenRouter ab und komm dann hierher zurück.",
+  "394673f8222519ae": "oder füge einen API-Schlüssel ein",
+  "e26f668651d90a25": "Sprachmodelle konnten nicht geladen werden. Prüfen Sie die Verbindung zur Umgebung und die Einrichtung des Sprachservers.",
+  "d36051f565e7adbe": "Das Modell konnte nicht heruntergeladen werden. Prüfen Sie die Verbindung und den Speicherplatz der Umgebung.",
+  "0a75e07822f0a9dc": "Das Modell konnte nicht geändert werden. Versuchen Sie es erneut.",
+  "60558c23fb38674e": [
+    ["environment"],
+    " hat keinen ",
+    ["company"],
+    "-API-Schlüssel. Fügen Sie unter „Sprach-API-Schlüssel“ einen hinzu."
+  ],
+  "8bdac2b9db9ce1c8": [
+    ["environment"],
+    " hat keinen ",
+    ["company"],
+    "-API-Schlüssel. Bitten Sie dort eine Administratorin oder einen Administrator, einen hinzuzufügen."
+  ],
+  "06b1ecea7b15828d": ["Antworten mit ", ["name"], " vorlesen?"],
+  "df21c22cb39ef294": [
+    "Antworten, die Sie abspielen, werden über ",
+    ["environment"],
+    " an ",
+    ["company"],
+    " gesendet, abgerechnet über dessen API-Schlüssel. Der Schlüssel wird mit dem Diktat geteilt."
+  ],
+  "2c4482a559531ded": "Der API-Schlüssel konnte nicht entfernt werden.",
+  "086ef2384b10a2f5": "Gehostete Anbieter erhalten den Antworttext über Ihre ausgewählte Umgebung, rechnen über die API ab und teilen Schlüssel mit dem Diktat. Ein lokales Modell läuft in dieser Umgebung. Die Wiedergabe endet, wenn Sie den Thread verlassen.",
+  "261386581f512a13": "Sprachanbieter",
+  "38a217dd7e45602f": "Nicht verfügbare Umgebung",
+  "dae732e30148d98c": "Aus",
+  "16686b85fec51704": "Systemstimmen",
+  "1b2183fa95a0b204": [["provider"], " über ", ["environment"]],
+  "53e6bb4bce806746": "nicht verfügbare Umgebung",
+  "b4ce3aedbbaf7da7": "Modell",
+  "0bd010593ad7eac7": "Modell auswählen",
+  "19e2a9ff13a49122": "Stimme",
+  "3a00471c7a24c9ca": "Standard",
+  "b971c34c2a6001c1": "Geschwindigkeit",
+  "ba2f91d150210d07": "Wiedergabe im Hintergrund",
+  "06159fe223ae0433": "Codeblöcke überspringen",
+  "95be9183d2878d55": "Vorschau beenden",
+  "92d17671e6a4dff8": "Vorschau abspielen",
+  "184c28e16922152d": "Das ist T3 Code. Die Antwort Ihres Agenten kann jetzt vorgelesen werden.",
+  "8ed56457c94b3078": "Läuft in der ausgewählten Umgebung, sodass Antworten vorgelesen werden, ohne sie zu verlassen.",
+  "635dac88b4f0e978": ["Download von ", ["name"], " abbrechen"],
+  "f3df412f1662e110": [["percent"], " % heruntergeladen"],
+  "693ea2b78c273b2a": "Installiert",
+  "71c234bec79ffadf": "Wort-Timing",
+  "3c7e71927fd34fac": "Folgt jedem gesprochenen Wort genau und beginnt das Vorlesen direkt bei dem Wort, das du auswählst. Ohne Wort-Timing wird die Hervorhebung geschätzt. Das Modell ist nur für die nicht-kommerzielle Nutzung bestimmt.",
+  "6824eba4ad58e35a": "Download des Wort-Timings abbrechen",
+  "6914a3bab90407f8": "Wort-Timing-Modell löschen",
+  "b505803356e13d70": "Wort-Timing-Modell herunterladen",
+  "c35628263e6e2ba7": "Sprach-API-Schlüssel",
+  "c44bc64b55144f60": "Leer lassen, um den bereits für das Diktat gespeicherten Schlüssel weiter zu verwenden.",
+  "1aa522c85e766100": "API-Schlüssel zum Vorlesen",
+  "c15ce71d3ff93003": "Der API-Schlüssel konnte nicht gespeichert werden.",
+  "0f1e41a02b11074e": "Geteilten API-Schlüssel entfernen",
+  "822380c2ff0a8309": [["company"], "-Schlüssel entfernen?"],
+  "2f23198e53411826": [
+    "Alle, die ",
+    ["company"],
+    " auf ",
+    ["environment"],
+    " für Diktat oder Vorlesen nutzen, verlieren den Zugriff."
+  ],
+  "3676d2dcea905d5c": "In einer Umgebung",
+  "b41f90384de12038": ["Cloud über ", ["environment"]],
+  "5022f68899d7f68b": "Sprachmodelle suchen",
+  "191adbb054026bc0": "Vorlese-Stimme",
+  "95392c8b9041ca83": "Standardstimme",
+  "97f5396b2104de65": "Stimmen suchen",
+  "419f24b0e03a8fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Alle ", ["count"], " Stimmen anzeigen"],
+        "other": ["Alle ", ["count"], " Stimmen anzeigen"]
+      }
+    ]
+  ],
+  "172bd168010e1783": "Kein Sprachmodell passt.",
+  "15cf1e5f6faf65ee": "Keine Stimme passt.",
+  "2a2fa55f8a6965af": "Zielvorgabe",
+  "a49ef781dc54ea85": "Ziel kopieren",
+  "8a4854e7c82b6069": "Zeigt die Zielvorgabe und die Nutzung an",
+  "48be2e3b88eaa9d1": "Auswählen",
+  "eef86042b35e9374": "Threads auswählen",
+  "e881e0167d419c25": [["title"], " (ausgewählt)"],
+  "d94129ffe0e9924e": [["title"], " (nicht ausgewählt)"],
+  "4155b76a259950e4": ["Erledigen (", ["count"], ")"],
+  "6b3182e820b112bf": ["Erledigt aufheben (", ["count"], ")"],
+  "9880288bddc83b5a": ["Archivieren (", ["count"], ")"],
+  "09c559484f1464e3": ["Zurückstellen (", ["count"], ")"],
+  "28fac855eaafbc19": ["Aufwecken (", ["count"], ")"],
+  "cf2eb95127c7b368": ["Anheften (", ["count"], ")"],
+  "b94750dcbef2bb4d": ["Loslösen (", ["count"], ")"],
+  "d5c00487eb087c4c": ["Titel neu erzeugen (", ["count"], ")"],
+  "d16419640330f989": "Titel neu erzeugen",
+  "0dd9c50df357f591": ["Als ungelesen markieren (", ["count"], ")"],
+  "fc5b2a4b55f5fcc0": ["Löschen (", ["count"], ")"],
+  "8738fbeb3a1cf5db": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ausgewählt"],
+        "other": [["count"], " ausgewählt"]
+      }
+    ]
+  ],
+  "80573729671bc914": "Auswahl abbrechen",
+  "f47d10ffa0b3695e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht erledigt werden"],
+        "other": [["count"], " Threads konnten nicht erledigt werden"]
+      }
+    ]
+  ],
+  "039627a71a320b43": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Erledigt-Status von ", ["count"], " Thread konnte nicht aufgehoben werden"],
+        "other": ["Erledigt-Status von ", ["count"], " Threads konnte nicht aufgehoben werden"]
+      }
+    ]
+  ],
+  "0d201fedf15c35be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht zurückgestellt werden"],
+        "other": [["count"], " Threads konnten nicht zurückgestellt werden"]
+      }
+    ]
+  ],
+  "767a48d6d8f93ee5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht aufgeweckt werden"],
+        "other": [["count"], " Threads konnten nicht aufgeweckt werden"]
+      }
+    ]
+  ],
+  "589c51f650ba0b4d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht angeheftet werden"],
+        "other": [["count"], " Threads konnten nicht angeheftet werden"]
+      }
+    ]
+  ],
+  "0ed2ab439be022b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht losgelöst werden"],
+        "other": [["count"], " Threads konnten nicht losgelöst werden"]
+      }
+    ]
+  ],
+  "a7d31a790bc73175": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Titel konnte nicht neu erzeugt werden"],
+        "other": [["count"], " Titel konnten nicht neu erzeugt werden"]
+      }
+    ]
+  ],
+  "892bb98d33e1ccf2": "Der Thread konnte nicht als ungelesen markiert werden.",
+  "4c0c891c91aca1dd": "Thread konnte nicht als ungelesen markiert werden",
+  "a34a4a636f193311": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht als ungelesen markiert werden"],
+        "other": [["count"], " Threads konnten nicht als ungelesen markiert werden"]
+      }
+    ]
+  ],
+  "34967004640915a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht archiviert werden"],
+        "other": [["count"], " Threads konnten nicht archiviert werden"]
+      }
+    ]
+  ],
+  "67b15904fced4288": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread löschen?"],
+        "other": [["count"], " Threads löschen?"]
+      }
+    ]
+  ],
+  "46d17a7af9b7dd41": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Dieser ",
+          ["count"],
+          " Thread wird dauerhaft gelöscht, einschließlich des Terminalverlaufs."
+        ],
+        "other": [
+          "Diese ",
+          ["count"],
+          " Threads werden dauerhaft gelöscht, einschließlich ihres Terminalverlaufs."
+        ]
+      }
+    ]
+  ],
+  "5fb8231d1d42c797": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht gelöscht werden"],
+        "other": [["count"], " Threads konnten nicht gelöscht werden"]
+      }
+    ]
+  ],
+  "2e7823c3a1ea0564": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread erledigt"],
+        "other": [["count"], " Threads erledigt"]
+      }
+    ]
+  ],
+  "665b0fefb5dad10b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread zurückgestellt"],
+        "other": [["count"], " Threads zurückgestellt"]
+      }
+    ]
+  ],
+  "30592e2c1fb19357": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread losgelöst"],
+        "other": [["count"], " Threads losgelöst"]
+      }
+    ]
+  ],
+  "aee6ee218f9a6d73": "Hebt die Auswahl dieses Threads auf.",
+  "7e2ae05570ad9a39": "Wählt diesen Thread aus.",
+  "56ef974c72b05473": "Foto aufnehmen",
+  "b3e9819921187846": "Die Kamera konnte nicht geöffnet werden.",
+  "ee904ce2d9eb12e8": "Dieses Bild konnte nicht geladen werden.",
+  "3b4425712658dc07": "Erlaube T3 Code in den Einstellungen, Fotos hinzuzufügen.",
+  "9cbfb8fc9be6b579": ["Pull Requests ", ["references"], " werden beobachtet"],
+  "8aa9ad39cfb09049": "Das Relay begrenzt Agentenaktivitäts-Updates von dieser Umgebung.",
+  "a00650204a67f954": "Nur eine Adresse, die T3 Connect gefunden hat, kann direkt gekoppelt werden.",
+  "3706b4712aa54731": "Verbinde dich mit dieser Umgebung, bevor du direkt koppelst.",
+  "19ec7f443ee94399": "Aktualisiere T3 Code in dieser Umgebung, um direkt zu koppeln.",
+  "2f27f3ecb9bf8c15": ["Die Umgebung konnte keinen Kopplungscode ausstellen: ", ["cause"]],
+  "fdf05ae83a79abfe": "Diese Umgebung ist nicht mehr gespeichert.",
+  "515cd49a93147b17": "Dieses Gerät konnte die Kopplungsanfrage nicht signieren.",
+  "e0714695efb14842": "automatisch gefunden",
+  "ef47854ab3206640": "Wird gekoppelt…",
+  "38d7dab5d4d934bd": "Direkt koppeln",
+  "4d46008614db6682": "Verbinde dich über T3 Connect mit dieser Umgebung, bevor du direkt koppelst.",
+  "392aee0f679754d8": "Du hast dich während der Kopplung von T3 Connect abgemeldet.",
+  "7277ba8fdbec9bf4": "direkt gekoppelt",
+  "e5b172ccc7d67441": "Direkt gekoppelt",
+  "58e50732a57c3e94": "Wird entfernt, wenn du dich von T3 Connect abmeldest oder das Konto wechselst.",
+  "5a6ecd53c23f1ef1": [["address"], " · direkt gekoppelt"],
+  "d26940b4c84bc412": "Direkte Kopplung fehlgeschlagen",
+  "cf60d69dc03bf548": "Diese Route wurde während der Kopplung geändert oder entfernt.",
+  "e582cd9e42956609": "T3 Science",
+  "8884bbc710601cd7": "T3 Science, Threads",
+  "cb1ecd70742558b2": "Science",
+  "71b683e177a1e511": "Steam Deck",
+  "148de8bb37097478": "T3 Science",
+  "9c20eba02880b2de": "Feedback cannot be scheduled",
+  "b2a04d5e113f45f1": "Send feedback now or schedule a regular message.",
+  "f4158281194eb92a": "Web chat",
+  "ed52150185538a38": "Back in web chat",
+  "808d7502b21e009c": "Reload web chat",
+  "1c21434beb27300b": "Chat provider",
+  "761d0e2892542a1b": "Could not load",
+  "e22a9f42f41913d2": "Check your Internet connection, then reload or open the site in your browser.",
+  "b1dd78cf9df47ac1": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Science team. Each launch also sends startup timings. Reports carry a random ID for this install.",
+  "4188ef53a7b02ef1": "Bilder",
+  "45ed5ad4b9f15178": "Images is turned off",
+  "c66b288e6845ab48": "Aktiviere Bilder unter Einstellungen → Science.",
+  "a58fd86979ca2cfb": "Bilder",
+  "9f4a9992af20d9f6": "Direct notifications",
+  "8e4fdcc5590d7aff": "Background notifications",
+  "a93a2655f0a7b6e0": "Connect directly to paired servers. No T3 Connect or Firebase required.",
+  "c1c3b34ed0fd7600": [["connected"], " of ", ["total"], " environments connected"],
+  "5221050daec7bb57": "Starting background connection…",
+  "6f3a0ce3f25eb75c": "Battery settings",
+  "29aa0af534c47f40": "Android notification settings",
+  "fdc551fbe499e69b": "Open Android Settings, select T3 Science, then enable Live Updates in Notifications.",
+  "a45912246e5aa859": "Allow notifications for T3 Science in Android Settings.",
+  "0957c3fe9097262b": "Could not enable notifications. Check this app's Android notification settings.",
+  "3c52eb68f0879100": "Install a newer Android build to enable direct notifications.",
+  "db257ee44f511ac9": "Uses enabled direct connections, including LAN, Tailscale and bearer-authenticated tunnels. A persistent notification keeps the service visible.",
+  "47b4bdecaf59b158": "For delivery while the phone sleeps, allow unrestricted battery use. Android or your phone manufacturer may still delay delivery. Force-stopping the app stops notifications until you reopen it.",
+  "359ac5c4e4a92e1f": "Notifications require T3 Connect in this app build.",
+  "de8b23d61d4d7d8f": "Conversation storage",
+  "96202422d962bd38": "As text arrives",
+  "72e60f2999b54ce0": "Stream text before paragraphs and code blocks finish.",
+  "dc5e0ad5d7eb3095": "Science",
+  "300c3ccb960f5559": "Enable all Science composer controls, queue and scheduled sends on this device. Turning it off restores the standard interface and pauses scheduled messages.",
+  "ccf64e31635ace17": "Browse and edit images in the Images section. Saved on this device.",
+  "2143e313bcd5d87c": "image gallery",
+  "e6613692719a9c63": "conversation storage",
+  "c6e9ffcc4882a7ca": "portable",
+  "0c8e7fa3bd32bd77": "export conversations",
+  "487cb8e319034ca3": "Zurückstellen",
+  "dd71a89864326f15": "Bild wird erstellt…",
+  "865a64bfff44da51": "Gib eine HTTPS-URL, eine HTTP-URL mit privater IP-Adresse oder eine Tailscale-Adresse ein.",
+  "97e91704e93e8b62": [
+    "This app has no address for ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " that another machine can reach. Enter its HTTPS URL, an HTTP URL with a private IP, or a Tailscale address."
+  ],
+  "9d09a11ff4697af5": "Expand",
+  "4a79edd3caead7a4": [["label"], " ", ["providerLabel"], " limit: ", ["remaining"], "% remaining"],
+  "6e1634a38725f942": "Could not change scheduled message",
+  "8f964e62d212d014": "Cancel scheduled send",
+  "0a52632c9e3f438c": "Scheduled message actions",
+  "798f10aa462eb756": "Scheduled ·",
+  "3d585ba8da22bbd9": "Sent by T3 Science",
+  "c431b210e5178ca6": ["Actions for queued message ", ["value1"]],
+  "acbc44f504986047": ["Send now, queued message ", ["value1"]],
+  "5fd3e9d8430ef53c": "Eingereiht",
+  "4daf5c5d03e6ca77": "Wird bearbeitet",
+  "111a44209dc6e701": "Entfernen",
+  "d861b4112c881476": "Schedule send…",
+  "3ba146b881c48ed0": "Send at a chosen date and time",
+  "f20f4c94d5921ee1": "Schedule send",
+  "4129c2d942d2470a": "Sends from this phone when T3 Science is running and connected. If the app is closed, it sends after you reopen it.",
+  "52e452daee895624": "Zeitplan",
+  "17c580eddc1ee245": "The task could not be started.",
+  "cf7b4ae9bda6801f": "Could not update conversation storage",
+  "700f29046e40ed21": "Save conversations in the project?",
+  "4b0ba793e66a1e8d": "Existing conversations and attachments will be copied to .t3/conversations on this environment. Conversation text can contain sensitive data.",
+  "4a28b56ab348075e": "Enable",
+  "3b672f6d9af4eb0b": ["Save conversations · ", ["environmentLabel"]],
+  "b83e12af35e289a7": "Keep portable conversations in .t3/conversations inside this checkout. Turning this off keeps existing exports."
 }

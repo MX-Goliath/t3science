@@ -1,5 +1,5 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
-import { T } from "gt-react";
+import { T, useGT } from "gt-react";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
@@ -19,10 +19,14 @@ import {
 import type {
   ChatAttachment as ContractChatAttachment,
   EnvironmentId,
+  KeybindingShortcut,
   MessageId,
   RunId,
   ThreadId,
 } from "@t3tools/contracts";
+import { isSlashCommand } from "@t3tools/shared/composerTrigger";
+import { parseGoalCommand } from "@t3tools/contracts";
+import { trimMessageText } from "@t3tools/shared/model";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
 import { Link } from "@tanstack/react-router";
 import {
@@ -45,7 +49,9 @@ import { useEnvironment } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
 import { cn } from "~/lib/utils";
+import { formatShortcutKeyParts, formatShortcutLabel } from "../../keybindings";
 import { Button, InlineButton } from "../ui/button";
+import { Kbd, KbdGroup } from "../ui/kbd";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { QueuedMessageText } from "./QueuedMessageText";
@@ -88,7 +94,7 @@ export function QueuedRunsControl({
   ...props
 }: {
   readonly ref?: Ref<QueuedRunsControlHandle>;
-  readonly steerShortcutLabel?: string | null;
+  readonly steerShortcut?: KeybindingShortcut | null;
   readonly editShortcutLabel?: string | null;
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
@@ -105,6 +111,9 @@ export function QueuedRunsControl({
   readonly onOpenThread: (threadId: ThreadId, environmentId?: EnvironmentId) => void;
   readonly onImageExpand: (preview: ExpandedImagePreview) => void;
 }) {
+  const gt = useGT();
+  const steerLabel = props.steerShortcut ? formatShortcutLabel(props.steerShortcut) : null;
+  const steerKeyParts = props.steerShortcut ? formatShortcutKeyParts(props.steerShortcut) : null;
   const projection = useQuietThreadProjection(
     scopeThreadRef(props.environmentId, props.threadId),
   )?.projection;
@@ -133,13 +142,12 @@ export function QueuedRunsControl({
   const queued = workflow?.queuedRuns ?? [];
   const activeRun = workflow?.activeRun ?? null;
   const canReorder = workflow?.canReorder === true;
-  // A fresh message starts its own turn: it may skip compaction, but not steer into a turn.
-  const canSendRun = (freshContext: boolean, stopBlocksPromotion = false) =>
+  const canSendRun = (startsOwnTurn: boolean, stopBlocksPromotion = false) =>
     !props.workspaceMissing &&
     (workflow?.canSendNow === true ||
       (workflow?.canPromoteToSteer === true &&
         !stopBlocksPromotion &&
-        (!freshContext || workflow.promoteSkipsCompaction === true)));
+        (!startsOwnTurn || workflow.promoteSkipsCompaction === true)));
 
   const queuedImageUrlById = new Map(
     queuedImageAttachmentUrls.flatMap((url, index) => {
@@ -152,12 +160,15 @@ export function QueuedRunsControl({
   );
   const items = [
     ...queued.map(
-      ({ run, text, attachments, context, message, stopBlocksPromotion }, serverIndex) => ({
+      (
+        { run, text, attachments, context, message, startsOwnTurn, stopBlocksPromotion },
+        serverIndex,
+      ) => ({
         key: run.id,
         message,
         runId: run.id,
         messageId: run.userMessageId,
-        freshContext: run.freshContext === true,
+        startsOwnTurn,
         stopBlocksPromotion,
         serverIndex,
         text,
@@ -180,7 +191,7 @@ export function QueuedRunsControl({
       message: undefined,
       runId: null,
       messageId: null,
-      freshContext: false,
+      startsOwnTurn: false,
       stopBlocksPromotion: false,
       serverIndex: null,
       text: message.text,
@@ -214,7 +225,7 @@ export function QueuedRunsControl({
     const queuedItem = queued.find(({ run }) => run.id === queuedRunId);
     if (
       !queuedItem ||
-      !canSendRun(queuedItem.run.freshContext === true, queuedItem.stopBlocksPromotion) ||
+      !canSendRun(queuedItem.startsOwnTurn, queuedItem.stopBlocksPromotion) ||
       steerInFlightRef.current
     )
       return;
@@ -249,10 +260,10 @@ export function QueuedRunsControl({
   useImperativeHandle(ref, () => ({
     steerNext(repeat) {
       const next = queued[0];
-      if (!next || !canSendRun(next.run.freshContext === true)) return false;
+      if (!next) return optimisticQueued.length > 0;
       if (
         next.run.id === props.editingRunId ||
-        !canSendRun(next.run.freshContext === true, next.stopBlocksPromotion)
+        !canSendRun(next.startsOwnTurn, next.stopBlocksPromotion)
       )
         return true;
       if (!repeat && busyRunId === null) void sendQueuedMessage(next.run.id);
@@ -336,12 +347,36 @@ export function QueuedRunsControl({
             {items.map((item, position) => {
               const previewText = isAttachmentOnlyBootstrapPrompt(item.text)
                 ? ""
-                : composerFileLinksToPlainText(
-                    replaceComposerContextReferences(item.text, (reference) => reference.label),
-                  ).trim();
+                : trimMessageText(
+                    composerFileLinksToPlainText(
+                      replaceComposerContextReferences(item.text, (reference) => reference.label),
+                    ),
+                  );
               const rowRunId = item.runId;
               const rowServerIndex = item.serverIndex;
               const isEditing = rowRunId !== null && rowRunId === props.editingRunId;
+              const sentText = {
+                text: item.message?.text ?? item.text,
+                attachments: item.attachments,
+              };
+              const movesCommandFirst =
+                isSlashCommand(sentText) && parseGoalCommand(sentText) === null;
+              const shortcut = rowServerIndex === 0 ? steerLabel : null;
+              const sendTooltip = shortcut
+                ? workflow?.canSendNow
+                  ? gt`Start a turn with this message (${{ shortcut }})`
+                  : workflow?.promoteSkipsCompaction
+                    ? gt`Skip compaction and send this message (${{ shortcut }})`
+                    : movesCommandFirst
+                      ? gt`Move this command to the front of the queue (${{ shortcut }})`
+                      : gt`Send into the current turn (${{ shortcut }})`
+                : workflow?.canSendNow
+                  ? gt`Start a turn with this message`
+                  : workflow?.promoteSkipsCompaction
+                    ? gt`Skip compaction and send this message`
+                    : movesCommandFirst
+                      ? gt`Move this command to the front of the queue`
+                      : gt`Send into the current turn`;
               const rowDraggable =
                 rowRunId !== null && rowServerIndex !== null && canReorder && busyRunId === null;
               return (
@@ -452,7 +487,7 @@ export function QueuedRunsControl({
                     onOpenThread={props.onOpenThread}
                     onImageExpand={props.onImageExpand}
                   >
-                    {canSendRun(item.freshContext, item.stopBlocksPromotion) && !isEditing ? (
+                    {canSendRun(item.startsOwnTurn, item.stopBlocksPromotion) && !isEditing ? (
                       <>
                         <Tooltip>
                           <TooltipTrigger render={<span className="flex shrink-0" />}>
@@ -468,11 +503,20 @@ export function QueuedRunsControl({
                             >
                               <ArrowUpIcon />
                               <T>Send now</T>
+                              {rowServerIndex === 0 && steerKeyParts ? (
+                                <span aria-hidden className="inline-flex pointer-coarse:hidden">
+                                  <KbdGroup>
+                                    {steerKeyParts.map((part, index) => (
+                                      <Kbd key={index === steerKeyParts.length - 1 ? "key" : part}>
+                                        {part === "Enter" ? "\u21b5" : part}
+                                      </Kbd>
+                                    ))}
+                                  </KbdGroup>
+                                </span>
+                              ) : null}
                             </Button>
                           </TooltipTrigger>
-                          <TooltipPopup>
-                            {`${workflow?.canSendNow ? "Start a turn with this message" : workflow?.promoteSkipsCompaction ? "Skip compaction and send this message" : "Send into the current turn"}${item.serverIndex === 0 && props.steerShortcutLabel ? ` (${props.steerShortcutLabel})` : ""}`}
-                          </TooltipPopup>
+                          <TooltipPopup>{sendTooltip}</TooltipPopup>
                         </Tooltip>
                       </>
                     ) : null}

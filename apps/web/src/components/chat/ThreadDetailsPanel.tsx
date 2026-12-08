@@ -53,6 +53,7 @@ import {
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
 import { Menu, MenuPopup } from "../ui/menu";
+import { SCIENCE_SYSTEM_RESOURCES_AVAILABLE } from "../../state/systemResources";
 import { ThreadDetailsSystemResources } from "./ThreadDetailsSystemResources";
 
 interface ThreadDetailsPanelProps extends Pick<
@@ -204,8 +205,12 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             (folderIsRepo || (!tracksFolders && taskFolder === null)) &&
             (visible.gitActions || (visible.changes && folderIsRepo)),
           // Also for a project that tracks nothing: a thread can change a submodule.
-          repositories: offersGit && density !== "essential" && visible.gitActions,
+          repositories: offersGit && density !== "essential" && visible.repositories,
         };
+        const machineLoad =
+          open && visible.machineLoad ? (
+            <ThreadDetailsMachineLoad environmentId={props.environmentId} />
+          ) : null;
         const blocks: Record<ThreadDetailsBlockId, ReactNode> = {
           environment: show.environment ? (
             <BranchToolbar
@@ -323,16 +328,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             visible.context && props.usage.contextWindow ? (
               <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
-          machineLoad: open ? (
-            <ThreadDetailsSystemResources
-              environmentId={props.environmentId}
-              fallback={
-                visible.machineLoad ? (
-                  <ThreadDetailsMachineLoad environmentId={props.environmentId} />
-                ) : null
-              }
-            />
-          ) : null,
+          machineLoad:
+            open && SCIENCE_SYSTEM_RESOURCES_AVAILABLE ? (
+              <ThreadDetailsSystemResources
+                environmentId={props.environmentId}
+                fallback={machineLoad}
+              />
+            ) : (
+              machineLoad
+            ),
         };
         return (
           <>

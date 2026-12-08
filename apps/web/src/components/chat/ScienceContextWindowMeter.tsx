@@ -2,6 +2,7 @@ import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
 import { Button } from "../ui/button";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import {
@@ -11,14 +12,14 @@ import {
 import { Minimize2Icon } from "lucide-react";
 import { composerFloatingLayerProps } from "./composerEventScope";
 
-function formatPercentage(value: number | null): string | null {
+function formatPercentage(value: number | null, locale: string | undefined): string | null {
   if (value === null || !Number.isFinite(value)) {
     return null;
   }
-  if (value < 10) {
-    return `${value.toFixed(1).replace(/\.0$/, "")}%`;
-  }
-  return `${Math.round(value)}%`;
+  return new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: value < 10 ? 1 : 0,
+  }).format(value / 100);
 }
 
 export function ContextWindowMeter(props: {
@@ -29,7 +30,9 @@ export function ContextWindowMeter(props: {
   compactDisabledReason?: string | null | undefined;
 }) {
   const { usage, modelDisplayName, onCompact, compactDisabled, compactDisabledReason } = props;
-  const usedPercentage = formatPercentage(usage.usedPercentage);
+  const formattingLocale = useFormattingLocale();
+  const usedTokens = formatContextWindowTokens(usage.usedTokens, formattingLocale);
+  const usedPercentage = formatPercentage(usage.usedPercentage, formattingLocale);
   const normalizedPercentage = Math.max(0, Math.min(100, usage.usedPercentage ?? 0));
   const radius = 9.75;
   const circumference = 2 * Math.PI * radius;
@@ -55,9 +58,7 @@ export function ContextWindowMeter(props: {
             aria-label={
               usage.maxTokens !== null && usedPercentage
                 ? translateScienceCopy(msg`Context window ${{ usedPercentage }} used`)
-                : translateScienceCopy(
-                    msg`Context window ${{ value1: formatContextWindowTokens(usage.usedTokens) }} tokens used`,
-                  )
+                : translateScienceCopy(msg`Context window ${{ value1: usedTokens }} tokens used`)
             }
           >
             <span className="relative flex size-5 items-center justify-center">
@@ -110,14 +111,12 @@ export function ContextWindowMeter(props: {
                 <span>{usedPercentage}</span>
                 <span className="mx-1">·</span>
                 <span>
-                  {formatContextWindowTokens(usage.usedTokens)}/
-                  {formatContextWindowTokens(usage.maxTokens ?? null)}
+                  {usedTokens}/
+                  {formatContextWindowTokens(usage.maxTokens ?? null, formattingLocale)}
                 </span>
               </div>
             ) : (
-              <div className="text-secondary-label text-2xs tabular-nums">
-                {formatContextWindowTokens(usage.usedTokens)}
-              </div>
+              <div className="text-secondary-label text-2xs tabular-nums">{usedTokens}</div>
             )}
           </div>
           {usage.maxTokens !== null ? (
@@ -141,7 +140,7 @@ export function ContextWindowMeter(props: {
                 <T>Total processed</T>
               </span>
               <span className="font-medium tabular-nums text-secondary-label">
-                {formatContextWindowTokens(totalProcessedTokens)}
+                {formatContextWindowTokens(totalProcessedTokens, formattingLocale)}
               </span>
             </div>
           ) : null}

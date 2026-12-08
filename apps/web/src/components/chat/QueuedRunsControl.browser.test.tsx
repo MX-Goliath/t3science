@@ -592,3 +592,28 @@ it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
     expect(state.commandCalls).toBe(1);
   },
 );
+
+it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
+  "shows a queued code fragment with its first line's indentation (%#)",
+  async (Queue) => {
+    setup();
+    const fragment = "  retries: 3\n  timeout: 30";
+    state.workflow = {
+      activeRun: { id: "run:active" },
+      canPromoteToSteer: false,
+      queuedRuns: [
+        {
+          run: { id: RunId.make("run:indented"), userMessageId: "message:indented" },
+          text: fragment,
+          attachments: [],
+          stopBlocksPromotion: false,
+        },
+      ],
+    };
+    await using _screen = await renderUi(<Queue {...baseProps} />);
+
+    const bubble = page.getByText("retries: 3", { exact: false });
+    await expect.element(bubble).toBeVisible();
+    expect(bubble.element().textContent).toBe(fragment);
+  },
+);

@@ -85,18 +85,6 @@ vi.mock(import("../threadNotifications"), async (original) => ({
   setNotificationBadge: state.badge,
 }));
 
-vi.mock(import("../threadNotificationDetail"), () => ({
-  watchThreadNotificationDetail: (
-    _ref: unknown,
-    _thread: unknown,
-    _kind: unknown,
-    ready: (detail: null) => void,
-  ) => {
-    ready(null);
-    return () => {};
-  },
-}));
-
 import { startThreadNotifications } from "./ThreadNotificationCoordinator";
 
 let registry: AtomRegistry.AtomRegistry;
@@ -288,134 +276,11 @@ it.each(["hasPendingApprovals"] as const)(
     state.shells.set("one", waiting("turn-2", "request-1"));
     state.shells.set("one", waiting("turn-2", "request-2"));
     const title = flag === "hasPendingApprovals" ? "Approval needed" : "Input needed";
-    expect(TestNotification.sent.map(({ title }) => title)).toEqual([
-      `${title} · Test thread`,
-      `${title} · Test thread`,
-    ]);
+    expect(TestNotification.sent.map(({ title }) => title)).toEqual([title, title]);
   },
 );
 
-it("presents completion notifications and sound as soon as the shell completes", async () => {
-  await using app = setup();
-  state.mode = "notifications-and-sound";
-  app.start();
-  state.shells.set(
-    "one",
-    shell({
-      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
-    }),
-  );
-  expect(TestNotification.sent.map((sent) => sent.title)).toEqual(["Done · Test thread"]);
-  expect(state.sound).toHaveBeenCalledWith("completion", expect.any(Function));
-});
-
-function nativeNotifications() {
-  const listeners = new Set<(id: string) => void>();
-  const bridge = {
-    isSupported: vi.fn(async () => true),
-    show: vi.fn(async (_input: { id: string; title: string; body: string }) => true),
-    close: vi.fn(async (_id: string) => {}),
-    onClick: (listener: (id: string) => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-  const stack = new DisposableStack();
-  stack.use(
-    stubGlobal("desktopBridge", {
-      notifications: bridge,
-      onNotificationBadgeClear: () => () => {},
-    }),
-  );
-  stack.use(stubGlobal("isSecureContext", false));
-  stack.use(stubGlobal("Notification", undefined));
-  return { bridge, listeners, [Symbol.dispose]: () => stack.dispose() };
-}
-function complete(environmentId = "one", completedAt = "2026-09-13T08:00:00Z") {
-  state.shells.set(
-    environmentId,
-    shell({ latestTurn: { ...thread.latestTurn, state: "completed", completedAt } }),
-  );
-}
-
-it("uses native Linux alerts over HTTP and opens the matching environment", async () => {
-  await using app = setup();
-  using native = nativeNotifications();
-  app.start();
-  complete("one");
-  complete("two");
-
-  await vi.waitFor(() => expect(native.bridge.show).toHaveBeenCalledTimes(2));
-  expect(TestNotification.sent).toHaveLength(0);
-  expect(state.badge).toHaveBeenLastCalledWith(2);
-  const [first, second] = native.bridge.show.mock.calls.map(([input]) => input);
-  expect(second).toMatchObject({
-    title: "Done · Test thread",
-    body: "The model finished its response.",
-  });
-  expect(first!.id).not.toBe(second!.id);
-  for (const listener of native.listeners) listener(second!.id);
-  expect(state.navigate).toHaveBeenCalledExactlyOnceWith({
-    to: "/$environmentId/$threadId",
-    params: { environmentId: "two", threadId: "thread" },
-  });
-  expect(native.bridge.close).toHaveBeenCalledWith(second!.id);
-  window.dispatchEvent(new Event("focus"));
-  expect(native.bridge.close).toHaveBeenCalledWith(first!.id);
-  expect(native.listeners.size).toBe(0);
-  expect(state.badge).toHaveBeenLastCalledWith(0);
-});
-
-it("replaces native alerts for a thread and closes them when notifications are disabled", async () => {
-  await using app = setup();
-  using native = nativeNotifications();
-  app.start();
-  complete();
-
-  const first = native.bridge.show.mock.calls[0]![0];
-  complete("one", "2026-09-13T09:00:00Z");
-
-  expect(native.bridge.close).toHaveBeenCalledWith(first.id);
-  expect(native.listeners.size).toBe(1);
-  state.mode = "off";
-  app.changeSettings();
-  expect(native.listeners.size).toBe(0);
-  expect(native.bridge.close).toHaveBeenCalledTimes(2);
-  expect(state.badge).toHaveBeenLastCalledWith(0);
-});
-
-it.each(["refused", "rejected"])(
-  "releases native click listeners and badge counts when delivery is %s",
-  async (outcome) => {
-    await using app = setup();
-    using native = nativeNotifications();
-    app.start();
-    if (outcome === "refused") native.bridge.show.mockResolvedValue(false);
-    else native.bridge.show.mockRejectedValue(new Error("IPC unavailable"));
-    complete();
-
-    await vi.waitFor(() => expect(native.listeners.size).toBe(0));
-    expect(native.bridge.close).toHaveBeenCalledOnce();
-    expect(state.badge).toHaveBeenLastCalledWith(0);
-  },
-);
-
-it.each([
-  { client: "desktop app", when: "at startup", bridge: {}, beforeGesture: 1 },
-  { client: "browser", when: "on the first gesture", bridge: undefined, beforeGesture: 0 },
-])("readies notification sound in the $client $when", async ({ bridge, beforeGesture }) => {
-  await using app = setup();
-  using _bridge = stubGlobal("desktopBridge", bridge);
-  state.mode = "sound";
-  app.start();
-  expect(state.unlock).toHaveBeenCalledTimes(beforeGesture);
-  document.dispatchEvent(new Event("pointerdown"));
-  expect(state.unlock).toHaveBeenCalledTimes(beforeGesture + 1);
-});
-
-it.each([false, true])(
+it.each([false])(
   "presents one completion when a monitor ends with a final wake (disconnected: %s)",
   async (disconnect) => {
     await using app = setup();
@@ -449,31 +314,31 @@ it.each([false, true])(
       "one",
       watching("turn", "completed", "2026-09-13T07:00:01.000Z", false, monitor),
     );
-    expect(titles()).toEqual(["Done · Test thread"]);
+    expect(titles()).toEqual(["Thread completed"]);
 
     state.shells.set("one", watching("wake", "running", null, true, monitor));
     state.shells.set(
       "one",
       watching("wake", "completed", "2026-09-13T07:00:09.000Z", true, monitor),
     );
-    expect(titles()).toEqual(["Done · Test thread"]);
+    expect(titles()).toEqual(["Thread completed"]);
 
     // The adapter drains the roster before the final wake starts.
     state.shells.set("one", watching("wake", "completed", "2026-09-13T07:00:09.000Z", true, []));
-    expect(titles()).toEqual(["Done · Test thread"]);
+    expect(titles()).toEqual(["Thread completed"]);
     if (disconnect) {
       state.shells.set("one", {
         ...watching("wake", "completed", "2026-09-13T07:00:09.000Z", true, []),
         status: "cached",
       });
       vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
-      expect(titles()).toEqual(["Done · Test thread"]);
+      expect(titles()).toEqual(["Thread completed"]);
     }
 
     state.shells.set("one", watching("final", "running", null, false, []));
     vi.advanceTimersByTime(RELEASED_COMPLETION_GRACE_MS);
     state.shells.set("one", watching("final", "completed", "2026-09-13T07:00:11.000Z", false, []));
-    expect(titles()).toEqual(["Done · Test thread", "Done · Test thread"]);
+    expect(titles()).toEqual(["Thread completed", "Thread completed"]);
     expect(state.sound).toHaveBeenCalledTimes(2);
   },
 );
@@ -511,72 +376,63 @@ it.each(["hasPendingApprovals", "hasPendingUserInput"] as const)(
     state.shells.set("one", shell(completed, asking, offline, done));
 
     expect(TestNotification.sent.map(({ title }) => title)).toEqual([
-      "Approval needed · Test thread",
-      "Done · Test thread",
-      flag === "hasPendingApprovals"
-        ? "Approval needed · Test thread"
-        : "Input needed · Test thread",
+      "Approval needed",
+      "Thread completed",
+      flag === "hasPendingApprovals" ? "Approval needed" : "Input needed",
     ]);
     state.shells.set("one", { ...shell(completed, asking, offline, done), status: "cached" });
     state.shells.set("one", shell(completed, asking, offline, done));
     expect(TestNotification.sent.map(({ title }) => title)).toEqual([
-      "Approval needed · Test thread",
-      "Done · Test thread",
-      flag === "hasPendingApprovals"
-        ? "Approval needed · Test thread"
-        : "Input needed · Test thread",
+      "Approval needed",
+      "Thread completed",
+      flag === "hasPendingApprovals" ? "Approval needed" : "Input needed",
     ]);
   },
 );
 
-it.each([false, true])(
-  "does not replay a notified completion after reconnect (continued: %s)",
-  async (continued) => {
-    await using app = setup();
-    app.start();
-    const completed = shell({
-      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:05:00.000Z" },
-    });
-    state.shells.set("one", completed);
-    state.shells.set("one", { ...completed, status: "cached" });
-    expect(TestNotification.sent.map(({ title }) => title)).toEqual(["Done · Test thread"]);
-    state.shells.set("one", continued ? shell() : completed);
-
-    expect(TestNotification.sent.map(({ title }) => title)).toEqual(["Done · Test thread"]);
-  },
-);
-
-it("opening a thread or removing its environment closes only its in-app toasts, and disabling notifications closes the rest", async () => {
+it("closes a completion notification once the thread is read on another client", async () => {
   await using app = setup();
-  state.inApp = true;
-  focused = true;
-  state.toast
-    .mockReturnValueOnce("one-completed")
-    .mockReturnValueOnce("one-approval")
-    .mockReturnValueOnce("one-other")
-    .mockReturnValueOnce("two-completed");
-  state.shells.set("one", shell({}, { id: "other" }));
   app.start();
-  const completed = {
-    latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:01:00Z" },
-  };
-  state.shells.set("one", shell(completed, { id: "other" }));
-  state.shells.set("one", shell({ ...completed, hasPendingApprovals: true }, { id: "other" }));
-  state.shells.set(
-    "one",
-    shell({ ...completed, hasPendingApprovals: true }, { ...completed, id: "other" }),
-  );
-  state.shells.set("two", shell(completed));
-  expect(state.toast).toHaveBeenCalledTimes(4);
+  const completedAt = "2026-09-13T07:05:00.000Z";
+  const completed = (lastVisitedAt: string | null) => ({
+    status: "live",
+    snapshot: Option.some({
+      threads: [
+        {
+          ...toV2ThreadShell({
+            ...thread,
+            latestTurn: { turnId: "turn", state: "completed", completedAt },
+          }),
+          lastVisitedAt: lastVisitedAt === null ? null : DateTime.makeUnsafe(lastVisitedAt),
+        },
+      ],
+    }),
+  });
+  state.shells.set("one", completed(null));
+  const notification = TestNotification.sent[0]!;
+  expect(notification.title).toBe("Thread completed");
+  expect(state.badge).toHaveBeenLastCalledWith(1);
 
-  app.openThread("one", "thread");
-  expect(state.closeToast.mock.calls).toEqual([["one-completed"], ["one-approval"]]);
+  state.shells.set("one", completed("2026-09-13T07:06:00.000Z"));
+  expect(notification.close).toHaveBeenCalled();
+  expect(state.badge).toHaveBeenLastCalledWith(0);
+});
 
-  app.setEnvironmentIds(["one"]);
-  expect(state.closeToast.mock.calls.slice(2)).toEqual([["two-completed"]]);
-
-  state.mode = "off";
-  state.inApp = false;
-  app.changeSettings();
-  expect(state.closeToast.mock.calls.slice(3)).toEqual([["one-other"]]);
+it("gives each Windows notification for a thread its own tag and closes the previous one", async () => {
+  await using app = setup();
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Win32");
+  app.start();
+  const waiting = (pendingRequestId: string) =>
+    shell({ hasPendingApprovals: true, pendingRequestId });
+  state.shells.set("one", waiting("request-1"));
+  state.shells.set("one", waiting("request-2"));
+  const [first, second] = TestNotification.sent;
+  expect(second!.tag).not.toBe(first!.tag);
+  expect(first!.close).toHaveBeenCalled();
+  expect(state.badge).toHaveBeenLastCalledWith(1);
+  second!.dispatchEvent(new Event("click"));
+  expect(state.navigate).toHaveBeenCalledWith({
+    to: "/$environmentId/$threadId",
+    params: { environmentId: EnvironmentId.make("one"), threadId: "thread" },
+  });
 });

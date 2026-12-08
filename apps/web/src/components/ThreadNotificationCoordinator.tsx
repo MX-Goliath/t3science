@@ -1,4 +1,3 @@
-import { m as translateScienceCopy } from "~/i18n/messages";
 import { msg } from "gt-react";
 import { m } from "../i18n/messages";
 import {
@@ -22,8 +21,7 @@ import {
 } from "lucide-react";
 
 import { getClientSettings, subscribeClientSettings } from "../hooks/useSettings";
-import { threadNotificationContent } from "../threadNotificationContent";
-import { watchThreadNotificationDetail } from "../threadNotificationDetail";
+import { isWindowsPlatform } from "../lib/utils";
 import { environmentSummaries } from "../state/presentation";
 import { environmentShell } from "../state/shell";
 import { environmentThreadShells } from "../state/threads";
@@ -76,24 +74,41 @@ export function startThreadNotifications(
 ): () => void {
   const pending = new Map<
     string,
-    { environmentId: EnvironmentId; threadId: ThreadId; notification: ThreadNotification }
+    {
+      environmentId: EnvironmentId;
+      threadId: ThreadId;
+      notification: ThreadNotification;
+      visitedAtMs: number;
+    }
   >();
-  const loading = new Map<string, { key: string; cancel: () => void }>();
   const watched = new Map<EnvironmentId, WatchedEnvironment>();
+  let notificationSequence = 0;
 
+  const visitedAtMs = (thread: EnvironmentThreadShell) =>
+    thread.lastVisitedAt ? Date.parse(thread.lastVisitedAt) : Number.NEGATIVE_INFINITY;
   const trackNotification = (
     environmentId: EnvironmentId,
-    threadId: ThreadId,
+    thread: EnvironmentThreadShell,
     notification: ThreadNotification,
   ) => {
-    pending.get(notification.tag)?.notification.close();
-    pending.set(notification.tag, { environmentId, threadId, notification });
+    const tag = threadNotificationTag(environmentId, thread.id);
+    pending.get(tag)?.notification.close();
+    pending.set(tag, {
+      environmentId,
+      threadId: thread.id,
+      notification,
+      visitedAtMs: visitedAtMs(thread),
+    });
     setNotificationBadge(pending.size);
-    return () => {
-      if (pending.get(notification.tag)?.notification !== notification) return;
-      pending.delete(notification.tag);
-      setNotificationBadge(pending.size);
-    };
+  };
+  // Visits are only recorded while a window is focused, so a later visit means another client read it.
+  const closeVisitedPending = (environmentId: EnvironmentId, thread: EnvironmentThreadShell) => {
+    const tag = threadNotificationTag(environmentId, thread.id);
+    const entry = pending.get(tag);
+    if (entry === undefined || !(visitedAtMs(thread) > entry.visitedAtMs)) return;
+    entry.notification.close();
+    pending.delete(tag);
+    setNotificationBadge(pending.size);
   };
   // Toast ids by thread key, so hiding or opening a thread, or removing its environment, closes them.
   const openToasts = new Map<string, Array<ToastId>>();
@@ -138,8 +153,6 @@ export function startThreadNotifications(
     if (count !== pending.size) setNotificationBadge(pending.size);
   };
   const clearPending = () => {
-    for (const request of loading.values()) request.cancel();
-    loading.clear();
     for (const { notification } of pending.values()) notification.close();
     pending.clear();
     setNotificationBadge(0);
@@ -169,13 +182,11 @@ export function startThreadNotifications(
             : status === "failed"
               ? m(msg("Thread failed"))
               : status === "request"
-                ? "Guest request"
-                : "Input needed";
-    const isActive = () => document.visibilityState === "visible" && document.hasFocus();
-    if (!isActive() && hasNotificationSound(mode)) {
-      void playNotificationSound(
-        kind,
-        () => !isActive() && hasNotificationSound(getClientSettings().notificationMode),
+                ? m(msg("Guest request"))
+                : m(msg("Input needed"));
+    if (hasNotificationSound(mode)) {
+      void playNotificationSound(kind, () =>
+        hasNotificationSound(getClientSettings().notificationMode),
       );
     }
     if (
@@ -219,67 +230,40 @@ export function startThreadNotifications(
       openToasts.set(toastKey, [...(openToasts.get(toastKey) ?? []), toastId]);
       return;
     }
-    if (!hasDesktopNotifications(mode) || isActive()) return;
-    const notificationKind =
-      kind === "completion"
-        ? "done"
-        : status === "failed"
-          ? "error"
-          : status === "approval"
-            ? "approval"
-            : status === "limited"
-              ? "limited"
-              : "input";
+    if (
+      !hasDesktopNotifications(mode) ||
+      (document.visibilityState === "visible" && document.hasFocus())
+    )
+      return;
+    const windows = isWindowsPlatform(navigator.platform);
     const tag = threadNotificationTag(environmentId, thread.id);
-    loading.get(tag)?.cancel();
-    const request = {
-      key: `${thread.latestRun?.runId ?? ""}:${state.attention}:${state.completedAt}`,
-      cancel: () => {},
-    };
-    loading.set(tag, request);
-    const deliver: Parameters<typeof watchThreadNotificationDetail>[3] = (detail) => {
-      if (loading.get(tag) !== request) return;
-      loading.delete(tag);
-      if (isActive() || !hasDesktopNotifications(getClientSettings().notificationMode)) return;
-      const content =
-        status === "request"
-          ? {
-              title: translateScienceCopy(msg`Guest request · ${{ title: thread.title }}`),
-              body: "A guest is waiting for permission to join this thread.",
-            }
-          : threadNotificationContent(thread, notificationKind, detail);
-      try {
-        let removeNotification: (() => void) | undefined;
-        const notification = showThreadNotification(
-          content.title,
-          content.body,
-          tag,
-          () => {
-            notification?.close();
-            window.focus();
-            void window.desktopBridge?.revealWindow?.().catch(() => undefined);
-            void router.navigate({
-              to: "/$environmentId/$threadId",
-              params: { environmentId, threadId: thread.id },
-            });
-          },
-          () => removeNotification?.(),
-          { requireInteraction: kind === "completion" },
-        );
-        if (notification)
-          removeNotification = trackNotification(environmentId, thread.id, notification);
-      } catch {
-        // Some browsers expose Notification but reject desktop presentation.
-      }
-    };
-    if (status === "request") deliver(null);
-    else
-      request.cancel = watchThreadNotificationDetail(
-        { environmentId, threadId: thread.id },
-        thread,
-        notificationKind,
-        deliver,
+    try {
+      const notification = showThreadNotification(
+        title,
+        thread.title,
+        // Windows closes a toast with a reused tag before its click fires.
+        windows ? `${tag}-${(notificationSequence += 1)}` : tag,
+        () => {
+          notification?.close();
+          window.focus();
+          void window.desktopBridge?.revealWindow().catch(() => undefined);
+          void router.navigate({
+            to: "/$environmentId/$threadId",
+            params: { environmentId, threadId: thread.id },
+          });
+        },
+        () => {
+          if (notification && pending.get(tag)?.notification === notification) {
+            pending.delete(tag);
+            setNotificationBadge(pending.size);
+          }
+        },
+        { requireInteraction: kind === "completion" && windows },
       );
+      if (notification) trackNotification(environmentId, thread, notification);
+    } catch {
+      // Some browsers expose Notification but reject desktop presentation.
+    }
   };
 
   const observeThreads = (
@@ -347,24 +331,9 @@ export function startThreadNotifications(
         completedAt: settled ? completedAt : null,
         backgroundWake: rawThread.latestRunBackgroundWake === true,
       };
-      const tag = threadNotificationTag(environmentId, thread.id);
-      const request = loading.get(tag);
-      if (
-        request &&
-        (thread.archivedAt !== null ||
-          request.key !== `${thread.latestRun?.runId ?? ""}:${attention}:${state.completedAt}`)
-      ) {
-        request.cancel();
-        loading.delete(tag);
-      }
       next.set(thread.id, state);
       changed.push([prior, state]);
-    }
-    for (const threadId of previous.keys()) {
-      if (next.has(threadId)) continue;
-      const tag = threadNotificationTag(environmentId, threadId);
-      loading.get(tag)?.cancel();
-      loading.delete(tag);
+      closeVisitedPending(environmentId, thread);
     }
     entry.reconnecting = false;
     entry.previous = next;
@@ -422,11 +391,6 @@ export function startThreadNotifications(
       unsubscribeRequests();
       unsubscribeDelegated();
       entry.gate.clear();
-      for (const threadId of entry.previous.keys()) {
-        const tag = threadNotificationTag(environmentId, threadId);
-        loading.get(tag)?.cancel();
-        loading.delete(tag);
-      }
     };
     return entry;
   };
@@ -521,7 +485,6 @@ export function startThreadNotifications(
     for (const entry of watched.values()) entry.unsubscribe();
     watched.clear();
     stopModeListeners();
-    clearPending();
     closeToasts(() => true);
   };
 }

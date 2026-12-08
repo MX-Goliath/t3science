@@ -1015,7 +1015,7 @@ export const AcpRegistryDriver: ProviderDriver<AcpRegistrySettings, AcpRegistryD
       : undefined;
     const refreshUsage = kimiSnapshot
       ? Deferred.await(kimiSnapshot).pipe(
-          Effect.flatMap((managed) => managed.refreshUsage ?? Effect.void),
+          Effect.flatMap((managed) => managed.refreshUsage?.() ?? Effect.void),
           Effect.ignore,
         )
       : undefined;
