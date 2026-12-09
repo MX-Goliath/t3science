@@ -1147,7 +1147,6 @@ export type SidebarV2TopStatusKind =
   | "woke"
   | "working";
 
-export { sortInboxThreadsByReturn } from "@t3tools/client-runtime/state/thread-inbox";
 export { pinOrderKeyBetween };
 export { sortPinnedThreadsByOrderKey as sortPinnedThreadsForSidebar } from "@t3tools/client-runtime/state/thread-sort";
 
