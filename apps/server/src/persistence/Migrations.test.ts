@@ -17,7 +17,7 @@ import {
 } from "@t3tools/shared/databaseMigrationLog";
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
-import { migrationManifest, runMigrations } from "./Migrations.ts";
+import { hasPendingMigrations, migrationManifest, runMigrations } from "./Migrations.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
 const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
@@ -107,6 +107,39 @@ describe("runMigrations", () => {
       yield* sql`PRAGMA query_only = ON`;
       assert.deepStrictEqual(yield* runMigrations(), []);
       assert.deepStrictEqual(yield* history, migrationManifest);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
+  it.effect("upgrades the PersonalBots collision and preserves its data", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations({ toMigrationInclusive: 131 });
+      yield* sql`
+        INSERT INTO effect_sql_migrations (migration_id, name) VALUES (132, 'PersonalBots')
+      `;
+      yield* sql`
+        CREATE TABLE personal_bot_documents (
+          bot_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, revision INTEGER NOT NULL,
+          PRIMARY KEY (bot_id, kind)
+        ) WITHOUT ROWID
+      `;
+      yield* sql`INSERT INTO personal_bot_documents VALUES ('bot-1', 'memory', 'saved memory', 1)`;
+
+      assert.deepStrictEqual(yield* runMigrations({ toMigrationInclusive: 131 }), []);
+      assert.deepStrictEqual(
+        yield* runMigrations(),
+        migrationManifest.filter(([id]) => id >= 132),
+      );
+      assert.deepStrictEqual(yield* history, migrationManifest);
+      assert.deepStrictEqual(
+        yield* sql`SELECT name FROM sqlite_schema WHERE name = 'idx_orch_command_receipts_sequence'`,
+        [],
+      );
+      assert.deepStrictEqual(yield* sql`SELECT text FROM personal_bot_documents`, [
+        { text: "saved memory" },
+      ]);
+      assert.isFalse(yield* hasPendingMigrations());
+      assert.deepStrictEqual(yield* runMigrations(), []);
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 

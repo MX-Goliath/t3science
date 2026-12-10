@@ -67,6 +67,12 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
       expect(preflight().status).toBe("ready");
       expect(databaseMigrationHead(databasePath)).toBe(BUILD_MIGRATION_HEAD);
 
+      db.exec("UPDATE effect_sql_migrations SET name = 'PersonalBots' WHERE migration_id = 132");
+      expect(preflight().status).toBe("ready");
+      expect(
+        db.prepare("SELECT name FROM effect_sql_migrations WHERE migration_id = 132").get(),
+      ).toMatchObject({ name: "PersonalBots" });
+
       db.prepare("UPDATE effect_sql_migrations SET name = ? WHERE migration_id = ?").run(
         "ForkMigration",
         BUILD_MIGRATION_HEAD,
