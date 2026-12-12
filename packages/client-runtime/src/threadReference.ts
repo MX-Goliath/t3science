@@ -75,10 +75,9 @@ export function resolveThreadReferenceCopyTarget(
     : threadChipCopyTarget(input.threadRef, input.title, input.hostedAppUrl, resolve);
 }
 
-export function networkThreadCopyTarget(
-  target: ThreadReferenceCopyTarget,
-  baseUrls: ReadonlyArray<string>,
-): ThreadReferenceCopyTarget {
+export function networkThreadCopyTarget<
+  T extends Pick<ThreadReferenceCopyTarget, "value" | "fragment"> & { readonly kind: string },
+>(target: T, baseUrls: ReadonlyArray<string>): T {
   if (target.kind !== "thread") return target;
   const record = target.fragment?.records.find((record) => record.kind === "thread");
   const origins = baseUrls.flatMap((value) => {

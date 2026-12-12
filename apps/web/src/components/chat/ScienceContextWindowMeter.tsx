@@ -1,5 +1,5 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
-import { T, msg } from "gt-react";
+import { T, msg, useGT } from "gt-react";
 import { Button } from "../ui/button";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
@@ -30,6 +30,7 @@ export function ContextWindowMeter(props: {
   compactDisabledReason?: string | null | undefined;
 }) {
   const { usage, modelDisplayName, onCompact, compactDisabled, compactDisabledReason } = props;
+  const gt = useGT();
   const formattingLocale = useFormattingLocale();
   const usedTokens = formatContextWindowTokens(usage.usedTokens, formattingLocale);
   const usedPercentage = formatPercentage(usage.usedPercentage, formattingLocale);
@@ -132,6 +133,18 @@ export function ContextWindowMeter(props: {
                 className="h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none"
                 style={{ width: `${normalizedPercentage}%`, backgroundColor: usageColor }}
               />
+            </div>
+          ) : null}
+          {usage.inputTokens != null ? (
+            <div className="text-secondary-label text-2xs tabular-nums">
+              {usage.cachedInputTokens != null && usage.cachedInputTokens > 0
+                ? gt`Input: ${{ tokens: usage.inputTokens.toLocaleString(formattingLocale) }}, ${{ cached: usage.cachedInputTokens.toLocaleString(formattingLocale) }} cached`
+                : gt`Input: ${{ tokens: usage.inputTokens.toLocaleString(formattingLocale) }}`}
+            </div>
+          ) : null}
+          {usage.outputTokens != null ? (
+            <div className="text-secondary-label text-2xs tabular-nums">
+              {gt`Output: ${{ tokens: usage.outputTokens.toLocaleString(formattingLocale) }}`}
             </div>
           ) : null}
           {showTotalProcessed ? (

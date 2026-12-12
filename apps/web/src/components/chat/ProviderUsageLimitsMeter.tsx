@@ -1,3 +1,4 @@
+import { useClientSettings } from "../../hooks/useSettings";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
 import type {
@@ -7,7 +8,7 @@ import type {
   ServerProviderUsageLimits,
   ServerProviderUsageWindow,
 } from "@t3tools/contracts";
-import { remainingPercent } from "@t3tools/shared/usageLimits";
+import { remainingPercent, usageLimitDisplayPercent } from "@t3tools/shared/usageLimits";
 import { resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
 import { useEffect, useState } from "react";
 
@@ -44,7 +45,9 @@ function UsageWindow(props: {
   useEffect(() => {
     if (redeem.status) toastManager.add({ type: "info", title: redeem.status });
   }, [redeem.status]);
+  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const remaining = remainingPercent(props.window);
+  const displayed = usageLimitDisplayPercent(remaining, showUsed);
   const radius = 7.5;
   const circumference = 2 * Math.PI * radius;
   const resetTime = props.window.resetsAt
@@ -68,7 +71,9 @@ function UsageWindow(props: {
             type="button"
             className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1 text-2xs text-muted-foreground tabular-nums outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             aria-label={translateScienceCopy(
-              msg`${{ label: props.window.label }} ${{ providerLabel: props.providerLabel }} limit: ${{ remaining }}% remaining`,
+              showUsed
+                ? msg`${{ label: props.window.label }} ${{ providerLabel: props.providerLabel }} limit: ${{ used: displayed }}% used`
+                : msg`${{ label: props.window.label }} ${{ providerLabel: props.providerLabel }} limit: ${{ remaining }}% remaining`,
             )}
           />
         }
@@ -92,11 +97,11 @@ function UsageWindow(props: {
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - remaining / 100)}
+            strokeDashoffset={circumference * (1 - displayed / 100)}
           />
         </svg>
         <span>{props.window.label}</span>
-        <span className="font-medium text-foreground">{remaining}%</span>
+        <span className="font-medium text-foreground">{displayed}%</span>
       </PopoverTrigger>
       <PopoverPopup
         side="top"
@@ -106,8 +111,14 @@ function UsageWindow(props: {
       >
         <div className="flex flex-col gap-0.5 text-xs">
           <span>
-            {remaining}
-            <T>% remaining</T>
+            {showUsed ? (
+              translateScienceCopy(msg`${{ used: displayed }}% used`)
+            ) : (
+              <>
+                {remaining}
+                <T>% remaining</T>
+              </>
+            )}
           </span>
           {resetTime ? (
             <span className="text-secondary-label">

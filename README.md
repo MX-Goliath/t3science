@@ -38,6 +38,8 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 > - Pi: install [Pi](https://pi.dev) and configure a model by running `pi`
 > - fx: install [fx](https://fx.sh) and run `fx login` on the machine running the T3 Code server ([setup guide](./docs/user/providers-fx.md))
 
+If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+
 ### Command line
 
 This installs the `t3` command. Run `t3` to start the server and open the web app.

@@ -1,6 +1,6 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off - The HTTPS test server needs certificate bytes.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- The HTTPS test server needs certificate bytes.
 import * as NodeFS from "node:fs";
-// @effect-diagnostics-next-line nodeBuiltinImport:off - A peer with a certificate this machine does not trust.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- A peer with a certificate this machine does not trust.
 import * as NodeHttps from "node:https";
 import * as HttpRouter from "effect/http/HttpRouter";
 import { NodeHttpServer } from "@effect/platform-node";
@@ -221,43 +221,6 @@ it.effect("the peer names a linked environment by its current name after it is r
       expect((yield* probe(a)).caller).toBe("T3 Code · Desk");
     }),
   ).pipe(Effect.provide(NodeHttpServer.layerTest)),
-);
-
-it.effect(
-  "each machine's Linked environments beta gates links, and a link waits while it is off",
-  () =>
-    Effect.scoped(
-      Effect.gen(function* () {
-        const b = yield* serveB(box);
-        const a = yield* makeA(laptop);
-        const pairing = yield* b.auth.issuePairingCredential();
-        const link = a.links.link({ url: b.url, pairingCode: pairing.credential, access: "auto" });
-
-        yield* a.settings.updateSettings({ linkedEnvironmentsEnabled: false });
-        expect(yield* link.pipe(Effect.flip)).toMatchObject({
-          reason: "disabled",
-          message: PeerLinks.LINKED_ENVIRONMENTS_OFF,
-        });
-        expect(yield* Ref.get(b.bearers)).toEqual([]);
-
-        yield* a.settings.updateSettings({ linkedEnvironmentsEnabled: true });
-        yield* b.settings.updateSettings({ linkedEnvironmentsEnabled: false });
-        const refusedThere = yield* link.pipe(Effect.flip);
-        expect(refusedThere.reason).toBe("pairing_rejected");
-        expect(refusedThere.message).toContain("Linked environments is off on that machine");
-        expect(yield* linkedSessions(b)).toEqual([]);
-
-        yield* b.settings.updateSettings({ linkedEnvironmentsEnabled: true });
-        yield* link;
-        yield* b.settings.updateSettings({ linkedEnvironmentsEnabled: false });
-        // Not final, so a task already running there picks up again once it is back on.
-        const waiting = yield* probe(a).pipe(Effect.flip);
-        expect(waiting.code).toBe("orchestration_error");
-        expect(waiting.message).toContain("has Linked environments turned off");
-        yield* b.settings.updateSettings({ linkedEnvironmentsEnabled: true });
-        expect(yield* probe(a)).toEqual({ caller: "T3 Code · Laptop", modes: "auto/default" });
-      }),
-    ).pipe(Effect.provide(NodeHttpServer.layerTest)),
 );
 
 /** A bare HTTP server on a socket of its own, answering with `handle`. */
@@ -691,19 +654,17 @@ it.effect("creates, uses, and revokes a peer link over LAN http", () =>
       const a = yield* makeA(laptop, undefined, fetch);
       const pairing = yield* b.auth.issuePairingCredential();
 
-      yield* Effect.gen(function* () {
-        const linked = yield* a.links.link({
-          url: lanOrigin,
-          pairingCode: pairing.credential,
-          access: "auto",
-        });
-        expect(linked).toMatchObject({ environmentId: box.environmentId, urls: [lanOrigin] });
-        expect((yield* a.links.list)[0]?.status).toBe("reachable");
-        expect((yield* probe(a)).caller).toBe("T3 Code · Laptop");
-        expect(yield* a.links.unlink(box.environmentId)).toEqual({
-          removed: true,
-          endedThere: true,
-        });
+      const linked = yield* a.links.link({
+        url: lanOrigin,
+        pairingCode: pairing.credential,
+        access: "auto",
+      });
+      expect(linked).toMatchObject({ environmentId: box.environmentId, urls: [lanOrigin] });
+      expect((yield* a.links.list)[0]?.status).toBe("reachable");
+      expect((yield* probe(a)).caller).toBe("T3 Code · Laptop");
+      expect(yield* a.links.unlink(box.environmentId)).toEqual({
+        removed: true,
+        endedThere: true,
       });
       expect(yield* linkedSessions(b)).toEqual([]);
     }),

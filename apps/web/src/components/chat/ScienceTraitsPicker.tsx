@@ -1,3 +1,4 @@
+import { useOwnerWindow } from "../../lib/ownerWindow";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
 import {
@@ -706,6 +707,7 @@ export const TraitsPicker = memo(function TraitsPicker({
     onOpenChange?.(next);
   };
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const view = useOwnerWindow();
   const openingModelPickerRef = useRef(false);
   const {
     visibleDescriptors,
@@ -803,7 +805,7 @@ export const TraitsPicker = memo(function TraitsPicker({
         if (open && isComposerOwned && !trigger?.dataset.openToPermissions) {
           const popupId = trigger?.getAttribute("aria-controls");
           if (popupId) {
-            document
+            view.document
               .getElementById(popupId)
               ?.querySelector<HTMLInputElement>('input[type="range"]:not(:disabled)')
               ?.focus({ preventScroll: true });
@@ -968,13 +970,13 @@ export const TraitsPicker = memo(function TraitsPicker({
                     };
                     if (
                       !isComposerOwned ||
-                      !document.startViewTransition ||
-                      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                      !view.document.startViewTransition ||
+                      view.matchMedia("(prefers-reduced-motion: reduce)").matches
                     ) {
                       openPicker();
                       return;
                     }
-                    void document
+                    void view.document
                       .startViewTransition({
                         types: ["composer-model-picker"],
                         update: () => flushSync(openPicker),
