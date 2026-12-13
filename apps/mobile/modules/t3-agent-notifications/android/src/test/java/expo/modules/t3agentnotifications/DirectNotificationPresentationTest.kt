@@ -37,8 +37,15 @@ class DirectNotificationPresentationTest {
       directConnectionPresentation(2, 2, listOf(work, input, approval)).path
     )
     assertEquals("Offline", directConnectionPresentation(0, 2, emptyList()).chip)
+    assertEquals("Connect", directConnectionPresentation(0, 1, emptyList(), connecting = true).chip)
     assertEquals("No host", directConnectionPresentation(0, 0, emptyList()).chip)
-    assertEquals("9+ work", directConnectionPresentation(1, 1, List(12) { work }).chip)
+    val many = directConnectionPresentation(1, 1, List(12) { work })
+    assertEquals("9+ work", many.chip)
+    assertEquals("Working 12 · 1 of 1 environments connected", many.text)
+    assertEquals(
+      "Answer · Working 1 · 2 of 2 environments connected",
+      directConnectionPresentation(2, 2, listOf(work, input)).text
+    )
   }
 
   @Test

@@ -88,6 +88,10 @@ class DirectNotificationStateTest {
       assertTrue(state.accept(update(hidden)).isEmpty())
     }
     assertTrue(state.accept(update(thread(status = "failed"), "archive")).isEmpty())
+    state.accept(update(thread()))
+    state.accept(update(thread(), "archive"))
+    state.accept(update(thread("step").put("lineage", JSONObject().put("workflowStep", true))))
+    assertTrue(state.activeThreads().isEmpty())
   }
 
   @Test
@@ -108,6 +112,17 @@ class DirectNotificationStateTest {
     }
     val state = DirectNotificationState()
     state.accept(snapshot(thread()))
+    val monitor = JSONObject().put("kind", "monitor").put("taskId", "login")
+    val wake = thread(status = "completed").put("latestRunBackgroundWake", true)
+      .put("pendingBackgroundTasks", JSONArray().put(monitor))
+    assertTrue(state.accept(update(wake)).isEmpty())
+    assertEquals("running", state.activeThreads().single().second.phase)
+    monitor.put("needsUserAction", true)
+    assertEquals("waiting_for_input", state.accept(update(wake)).single().second.phase)
+    assertTrue(state.accept(update(wake)).isEmpty())
+    monitor.put("needsUserAction", false)
+    assertTrue(state.accept(update(wake)).isEmpty())
+    assertEquals("running", state.activeThreads().single().second.phase)
     assertTrue(
       state.accept(
         update(thread(status = "completed").put("activityRunStatus", "running"))

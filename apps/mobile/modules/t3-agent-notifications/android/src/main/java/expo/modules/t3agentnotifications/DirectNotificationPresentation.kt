@@ -18,9 +18,11 @@ internal data class DirectConnectionPresentation(
 internal fun directConnectionPresentation(
   connected: Int,
   total: Int,
-  activities: List<DirectActivity>
+  activities: List<DirectActivity>,
+  connecting: Boolean = false
 ): DirectConnectionPresentation {
   val hero = activities.minByOrNull(::activityPriority)
+  val running = activities.count { it.phase == "running" }
   val connections = "$connected of $total environments connected"
   val chip = when {
     hero?.phase == "waiting_for_approval" -> "Approve"
@@ -28,14 +30,26 @@ internal fun directConnectionPresentation(
     activities.size > 1 -> "${if (activities.size > 9) "9+" else activities.size} work"
     hero != null -> "Working"
     total == 0 -> "No host"
+    connected == 0 && connecting -> "Connect"
     connected == 0 -> "Offline"
     else -> "Online"
   }
-  val title = hero?.title?.ifBlank { "Agent activity" } ?: connectionTitle(connected, total)
+  val title = hero?.title?.ifBlank { "Agent activity" } ?: when {
+    total == 0 -> "No direct connections enabled"
+    connected == 0 && connecting -> "Connecting to your environments"
+    connected == 0 -> "Reconnecting to your environments"
+    else -> "Connected to your environments"
+  }
+  val text = when {
+    hero == null -> connections
+    hero.phase != "running" && running > 0 -> "$chip · Working $running · $connections"
+    running > 1 -> "Working $running · $connections"
+    else -> "$chip · $connections"
+  }
   return DirectConnectionPresentation(
     chip,
     title,
-    if (hero == null) connections else "$chip · $connections",
+    text,
     connections,
     hero?.path ?: "/"
   )
@@ -45,12 +59,6 @@ private fun activityPriority(activity: DirectActivity): Int = when (activity.pha
   "waiting_for_approval" -> 0
   "waiting_for_input" -> 1
   else -> 2
-}
-
-private fun connectionTitle(connected: Int, total: Int): String = when {
-  total == 0 -> "No direct connections enabled"
-  connected == 0 -> "Reconnecting to your environments"
-  else -> "Connected to your environments"
 }
 
 internal fun directConnectionNotification(

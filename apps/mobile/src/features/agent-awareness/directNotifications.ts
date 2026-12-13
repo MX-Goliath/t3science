@@ -1,10 +1,9 @@
 import { requireOptionalNativeModule } from "expo";
 import Constants from "expo-constants";
 import { AppState, Platform } from "react-native";
-import { CredentialStore } from "@t3tools/client-runtime/connection";
 import { ORCHESTRATION_PROTOCOL_VERSION, ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
-import * as Option from "effect/Option";
+import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import { AsyncResult, Atom } from "effect/reactivity";
 
@@ -12,7 +11,8 @@ import { connectionAtomRuntime } from "../../connection/runtime";
 import { environmentCatalog } from "../../connection/catalog";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { mobilePreferencesAtom } from "../../state/preferences";
-import { directNotificationRoutes } from "./directNotificationConnections";
+import { loadStoredDpopProofKeyPair } from "../cloud/dpop";
+import { directNotificationConnections } from "./directNotificationConnections";
 
 interface DirectNotificationsNative {
   configureDirectNotifications(configuration: string | null): Promise<void>;
@@ -66,31 +66,23 @@ const configurationAtom = connectionAtomRuntime
     if (preferences.value.directNotificationsEnabled !== true) return Effect.succeed(null);
     const catalog = get(environmentCatalog.catalogValueAtom);
     if (!catalog.isReady) return Effect.never;
-    const routes = directNotificationRoutes(catalog.entries.values());
     return Effect.gen(function* () {
-      const credentials = yield* CredentialStore.ConnectionCredentialStore;
-      const connections = [];
-      for (const route of routes) {
-        const saved = yield* credentials.get(route.connectionId);
-        if (
-          Option.isNone(saved) ||
-          saved.value._tag !== "BearerConnectionCredential" ||
-          saved.value.token.trim() === ""
-        )
-          continue;
-        const { connectionId: _connectionId, ...connection } = route;
-        connections.push({
-          ...connection,
-          bearerToken: saved.value.token,
+      const routes = yield* directNotificationConnections(catalog.entries.values());
+      // The service reconnects after boot without JS. Only reuse the key that paired these hosts.
+      const key = routes.some((route) => "dpopToken" in route)
+        ? yield* loadStoredDpopProofKeyPair().pipe(Effect.orElseSucceed(() => null))
+        : null;
+      const scheme = Constants.expoConfig?.scheme;
+      const configuration = yield* encodeConfiguration({
+        scheme: (Array.isArray(scheme) ? scheme[0] : scheme) ?? "t3science",
+        dpopKey: key?.privateJwk,
+        connections: routes.map((route) => ({
+          ...route,
           protocol: String(ORCHESTRATION_PROTOCOL_VERSION),
           subscribeMethod: ORCHESTRATION_V2_WS_METHODS.subscribeShell,
-        });
-      }
-      const scheme = Constants.expoConfig?.scheme;
-      return yield* encodeConfiguration({
-        scheme: (Array.isArray(scheme) ? scheme[0] : scheme) ?? "t3science",
-        connections,
+        })),
       });
+      return Redacted.make(configuration);
     });
   })
   .pipe(Atom.keepAlive);
@@ -101,13 +93,12 @@ export function installDirectNotifications(): () => void {
   let applied: string | null | undefined;
   let queue = Promise.resolve();
   const update = () => {
-    if (AppState.currentState !== "active") return;
-    const configuration = appAtomRegistry.get(configurationAtom);
-    if (!AsyncResult.isSuccess(configuration)) return;
-    const value = configuration.value;
-    if (value === applied) return;
     queue = queue.then(async () => {
-      if (disposed || value === applied) return;
+      if (disposed) return;
+      const configuration = appAtomRegistry.get(configurationAtom);
+      if (!AsyncResult.isSuccess(configuration) || configuration.waiting) return;
+      const value = configuration.value === null ? null : Redacted.value(configuration.value);
+      if (value === applied || (value !== null && AppState.currentState !== "active")) return;
       try {
         await native!.configureDirectNotifications(value);
         applied = value;
@@ -123,7 +114,9 @@ export function installDirectNotifications(): () => void {
   };
   const unsubscribe = appAtomRegistry.subscribe(configurationAtom, update, { immediate: true });
   const subscription = AppState.addEventListener("change", (state) => {
-    if (state === "active") applied = undefined;
+    if (state !== "active") return;
+    applied = undefined;
+    appAtomRegistry.refresh(configurationAtom);
     update();
   });
   return () => {
