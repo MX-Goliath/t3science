@@ -204,8 +204,8 @@ export function QueuedRunsControl({
   ];
 
   const move = async (runId: RunId, beforeRunId: RunId | null) => {
-    setBusyRunId(runId);
     if (!canReorder || busyRunId !== null) return;
+    setBusyRunId(runId);
     const result = await reorder({
       environmentId: props.environmentId,
       input: { threadId: props.threadId, runId, beforeRunId },

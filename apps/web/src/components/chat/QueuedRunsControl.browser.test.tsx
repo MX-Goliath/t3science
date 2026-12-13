@@ -105,7 +105,7 @@ import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 
 function setup() {
   state.workflow = null;
-  state.commandResult = undefined;
+  state.commandResult = AsyncResult.success(undefined);
   state.commandCalls = 0;
 }
 
@@ -365,6 +365,7 @@ it("keeps keyboard focus when reordering in the scrollable queue", async () => {
   const grip = screen.getByRole("button", { name: /Reorder queued message 2 of 4/ });
   await userEvent.click(grip);
   await userEvent.keyboard("{ArrowDown}");
+  expect(state.commandCalls).toBe(1);
 
   await expect.element(screen.getByText("third", { exact: true })).toBeVisible();
   await expect.element(screen.getByText("fourth", { exact: true })).toBeVisible();
@@ -375,6 +376,8 @@ it("keeps keyboard focus when reordering in the scrollable queue", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Send now", exact: true }).nth(3))
     .toBeVisible();
+  await screen.rerender(<ScienceQueuedRunsControl {...baseProps} canOperateThread={false} />);
+  await expect.element(grip).not.toBeInTheDocument();
 });
 
 it("does not re-render while assistant text streams into the thread", async () => {
