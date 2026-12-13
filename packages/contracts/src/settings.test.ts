@@ -9,7 +9,7 @@ import {
   ProviderInstanceId,
 } from "./providerInstance.ts";
 import {
-  ClientSettingsPatch,
+  type ClientSettingsPatch,
   ClientSettingsSchema,
   ClaudeSettings,
   DEFAULT_SERVER_SETTINGS,
@@ -23,7 +23,6 @@ import {
 } from "./settings.ts";
 
 const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
-const decodeClientSettingsPatch = Schema.decodeUnknownSync(ClientSettingsPatch);
 const encodeClientSettings = Schema.encodeSync(ClientSettingsSchema);
 const decodeServerSettings = Schema.decodeUnknownSync(ServerSettings);
 const encodeProviderInstanceEnvironment = Schema.encodeSync(ProviderInstanceEnvironment);
@@ -330,7 +329,6 @@ it.each([
 ] as const)("defaults %s off and preserves an explicit opt-in", (key) => {
   expect(decodeClientSettings({})[key]).toBe(false);
   expect(decodeClientSettings({ [key]: true })[key]).toBe(true);
-  expect(decodeClientSettingsPatch({ [key]: true })[key]).toBe(true);
 });
 
 describe("ClientSettings web chat", () => {
@@ -343,9 +341,7 @@ describe("ClientSettings web chat", () => {
   it.each(["chatgpt", "claude", "grok", "perplexity"] as const)(
     "accepts the supported provider: %s",
     (provider) => {
-      expect(decodeClientSettingsPatch({ webChatProvider: provider }).webChatProvider).toBe(
-        provider,
-      );
+      expect(decodeClientSettings({ webChatProvider: provider }).webChatProvider).toBe(provider);
     },
   );
 
@@ -354,7 +350,7 @@ describe("ClientSettings web chat", () => {
   });
 
   it("rejects an unsupported provider", () => {
-    expect(() => decodeClientSettingsPatch({ webChatProvider: "other" })).toThrow();
+    expect(() => decodeClientSettings({ webChatProvider: "other" })).toThrow();
   });
 });
 
@@ -393,16 +389,19 @@ describe("Science model presets", () => {
         })),
       }).scienceModelPresets,
     ).toEqual(scienceModelPresets);
-    const patch = { scienceModelPresetsEnabled: true, scienceModelPresets };
-    expect(decodeClientSettingsPatch(patch)).toEqual(patch);
+    const patch = {
+      scienceModelPresetsEnabled: true,
+      scienceModelPresets,
+    } satisfies ClientSettingsPatch;
+    expect(decodeClientSettings(patch)).toMatchObject(patch);
     expect(
       decodeClientSettings(encodeClientSettings({ ...defaults, ...patch })).scienceModelPresets,
     ).toEqual(scienceModelPresets);
     expect(() =>
-      decodeClientSettingsPatch({ scienceModelPresets: scienceModelPresets.slice(1) }),
+      decodeClientSettings({ scienceModelPresets: scienceModelPresets.slice(1) }),
     ).toThrow();
     expect(() =>
-      decodeClientSettingsPatch({
+      decodeClientSettings({
         scienceModelPresets: [...scienceModelPresets, scienceModelPresets[0]],
       }),
     ).toThrow();

@@ -10,14 +10,41 @@ const receiptIndexMigration = [
   "DropCommandReceiptSequenceIndex",
 ] as const;
 
-export function reconciledPersonalBotsHistory(
+const legacyNames = new Set([
+  "ProjectionThreadMessageModelSelection",
+  "RepairProjectionThreadTitleState",
+  "ReconcileForkSchema",
+]);
+
+// Preflight must see the same V2 ledger as startup, without touching the database.
+export function reconciledForkHistory(
   history: ReadonlyArray<{ readonly id: number; readonly name: string }>,
+  throughId: number,
 ) {
-  return history.map((row) =>
-    row.id === personalBotsMigration.id && row.name === personalBotsMigration.name
-      ? { id: row.id, name: receiptIndexMigration[1] }
-      : row,
-  );
+  const personalBots =
+    throughId >= personalBotsMigration.id &&
+    history.some(
+      ({ id, name }) => id === personalBotsMigration.id && name === personalBotsMigration.name,
+    );
+  if (
+    !personalBots &&
+    !history.some(
+      ({ id, name }) =>
+        legacyNames.has(name) || (id === 57 && name === "ScienceMessageModelSelection"),
+    )
+  )
+    return history;
+  return history
+    .filter(
+      ({ id, name }) =>
+        !(id === 55 && name === "ReconcileForkSchema") &&
+        !(id === 57 && name === "ScienceMessageModelSelection"),
+    )
+    .map((row) =>
+      personalBots && row.id === personalBotsMigration.id && row.name === personalBotsMigration.name
+        ? { id: row.id, name: receiptIndexMigration[1] }
+        : row,
+    );
 }
 
 // PersonalBots shipped under the same id. Apply upstream's migration and replace the ledger
@@ -62,12 +89,7 @@ export const reconcileForkMigrationHistory = Effect.fn("reconcileForkMigrationHi
     )
       ? yield* reconcilePersonalBotsMigration()
       : [];
-  const forkNames = new Set([
-    "ProjectionThreadMessageModelSelection",
-    "RepairProjectionThreadTitleState",
-    "ReconcileForkSchema",
-  ]);
-  if (!history.some((row) => forkNames.has(row.name))) return reconciled;
+  if (!history.some((row) => legacyNames.has(row.name))) return reconciled;
   yield* sql.withTransaction(
     Effect.gen(function* () {
       yield* sql`CREATE TABLE IF NOT EXISTS t3science_legacy_migration_history AS SELECT * FROM effect_sql_migrations`;

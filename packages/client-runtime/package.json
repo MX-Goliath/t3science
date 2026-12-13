@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./assets/image-generation/*.png": "./assets/image-generation/*.png",
+    "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./welcome-motion": "./src/welcomeMotion.ts",
     "./navigation-entries": {

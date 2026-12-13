@@ -17,10 +17,15 @@ import {
 } from "@t3tools/shared/databaseMigrationLog";
 import * as DatabaseMigrationProgress from "./DatabaseMigrationProgress.ts";
 
-import { hasPendingMigrations, migrationManifest, runMigrations } from "./Migrations.ts";
+import {
+  BUILD_MIGRATION_HEAD,
+  checkMigrations,
+  migrationManifest,
+  runMigrations,
+} from "./Migrations.ts";
 
 const v2Migrations = migrationManifest.filter(([id]) => id >= 55);
-const newerMigrationId = Math.max(...migrationManifest.map(([id]) => id)) + 1;
+const newerMigrationId = BUILD_MIGRATION_HEAD + 1;
 
 const history = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -39,6 +44,39 @@ const v2TableCount = Effect.gen(function* () {
 });
 
 describe("runMigrations", () => {
+  it.effect("upgrades the PersonalBots collision and preserves its data", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations({ toMigrationInclusive: 131 });
+      yield* sql`
+        INSERT INTO effect_sql_migrations (migration_id, name) VALUES (132, 'PersonalBots')
+      `;
+      yield* sql`
+        CREATE TABLE personal_bot_documents (
+          bot_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, revision INTEGER NOT NULL,
+          PRIMARY KEY (bot_id, kind)
+        ) WITHOUT ROWID
+      `;
+      yield* sql`INSERT INTO personal_bot_documents VALUES ('bot-1', 'memory', 'saved memory', 1)`;
+
+      assert.deepStrictEqual(yield* runMigrations({ toMigrationInclusive: 131 }), []);
+      assert.deepStrictEqual(
+        yield* runMigrations(),
+        migrationManifest.filter(([id]) => id >= 132),
+      );
+      assert.deepStrictEqual(yield* history, migrationManifest);
+      assert.deepStrictEqual(
+        yield* sql`SELECT name FROM sqlite_schema WHERE name = 'idx_orch_command_receipts_sequence'`,
+        [],
+      );
+      assert.deepStrictEqual(yield* sql`SELECT text FROM personal_bot_documents`, [
+        { text: "saved memory" },
+      ]);
+      assert.isFalse((yield* checkMigrations()).fork);
+      assert.deepStrictEqual(yield* runMigrations(), []);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect("refuses to start when another migration took a V2 id", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -110,39 +148,6 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect("upgrades the PersonalBots collision and preserves its data", () =>
-    Effect.gen(function* () {
-      const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 131 });
-      yield* sql`
-        INSERT INTO effect_sql_migrations (migration_id, name) VALUES (132, 'PersonalBots')
-      `;
-      yield* sql`
-        CREATE TABLE personal_bot_documents (
-          bot_id TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, revision INTEGER NOT NULL,
-          PRIMARY KEY (bot_id, kind)
-        ) WITHOUT ROWID
-      `;
-      yield* sql`INSERT INTO personal_bot_documents VALUES ('bot-1', 'memory', 'saved memory', 1)`;
-
-      assert.deepStrictEqual(yield* runMigrations({ toMigrationInclusive: 131 }), []);
-      assert.deepStrictEqual(
-        yield* runMigrations(),
-        migrationManifest.filter(([id]) => id >= 132),
-      );
-      assert.deepStrictEqual(yield* history, migrationManifest);
-      assert.deepStrictEqual(
-        yield* sql`SELECT name FROM sqlite_schema WHERE name = 'idx_orch_command_receipts_sequence'`,
-        [],
-      );
-      assert.deepStrictEqual(yield* sql`SELECT text FROM personal_bot_documents`, [
-        { text: "saved memory" },
-      ]);
-      assert.isFalse(yield* hasPendingMigrations());
-      assert.deepStrictEqual(yield* runMigrations(), []);
-    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
-  );
-
   it.effect("keeps the migrations that finished before a later one failed", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -165,16 +170,19 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
-  it.effect("still starts after a newer build recorded a later V2 migration", () =>
+  it.effect("rejects unknown migrations but permits a lower partial target", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
       yield* runMigrations();
+      assert.deepStrictEqual(yield* runMigrations({ toMigrationInclusive: 55 }), []);
       yield* sql`
         INSERT INTO effect_sql_migrations (migration_id, name)
         VALUES (${newerMigrationId}, 'NewerV2Migration')
       `;
 
-      assert.deepStrictEqual(yield* runMigrations(), []);
+      const failure = yield* Effect.flip(runMigrations());
+      assert.equal(failure._tag, "MigrationError");
+      assert.include(failure.message, `${newerMigrationId}_NewerV2Migration`);
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
