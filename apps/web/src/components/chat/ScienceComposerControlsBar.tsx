@@ -3,6 +3,8 @@ import { msg } from "gt-react";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { useComposerDraftStore } from "../../composerDraftStore";
+import { usePreviousEffort } from "./ReasoningSettingsCard";
+import { hasPersistentEffort } from "./reasoningAppearance";
 import { scienceModelEffortLabel } from "./scienceModelPresets";
 import { TraitsPicker } from "./ScienceTraitsPicker";
 import { ScienceModelPresetsCard, ScienceManualModelCard } from "./ScienceModelPresetsCard";
@@ -149,6 +151,23 @@ export function ComposerControlsBar(props: {
   const presetsActive = presetsEnabled && !props.sciencePresetsManual && !multipleModelSelections;
   const modelLabel =
     selectedProviderModels.find((model) => model.slug === selectedModel)?.name ?? selectedModel;
+  // The popup unmounts between picks. Keep the return level with the composer.
+  const previousEffort = usePreviousEffort(
+    JSON.stringify([
+      environmentId,
+      draftId ?? routeThreadRef.threadId,
+      selectedInstanceId,
+      selectedModel,
+    ]),
+  );
+  const modelHasEffort = hasSelectableReasoningLevels({
+    provider: selectedProvider,
+    model: selectedModel,
+    models: selectedProviderModels,
+    modelOptions: composerModelOptions?.[selectedInstanceId],
+    includePlanAgent,
+    ...(selectedProvider === "opencode" ? { descriptorIds: ["variant"] } : {}),
+  });
   const providerTraitsMenuContent = renderProviderTraitsMenuContent({
     provider: selectedProvider,
     instanceId: selectedInstanceId,
@@ -163,10 +182,19 @@ export function ComposerControlsBar(props: {
     promptUltrathink,
     onPromptEdit,
     includePlanAgent,
+    ...(modelHasEffort
+      ? {
+          isComposerOwned: true,
+          previousEffort,
+          onOpenModelPicker: () => onModelPickerOpenChange(true),
+          modelReset: props.modelReset,
+        }
+      : {}),
   });
   const customReasoningContent = presetsActive ? (
     <ScienceModelPresetsCard
       presets={presets}
+      previousEffort={previousEffort}
       selection={selectedModelSelection}
       entries={providerInstanceEntries}
       models={modelOptionsByInstance}
@@ -190,19 +218,16 @@ export function ComposerControlsBar(props: {
             routeKind === "draft" && draftId ? draftId : routeThreadRef,
             selectedProvider,
             options,
-            { instanceId: selectedInstanceId, model: selectedModel, persistSticky: true },
+            {
+              instanceId: selectedInstanceId,
+              model: selectedModel,
+              persistSticky: !hasPersistentEffort(options),
+            },
           );
         if (routeKind === "server") applyRouteThreadModelPick();
       }}
     />
-  ) : presetsEnabled &&
-    !hasSelectableReasoningLevels({
-      provider: selectedProvider,
-      models: selectedProviderModels,
-      model: selectedModel,
-      modelOptions: composerModelOptions?.[selectedInstanceId],
-      includePlanAgent,
-    }) ? (
+  ) : presetsEnabled && !modelHasEffort ? (
     <>
       <ScienceManualModelCard
         modelLabel={modelLabel}
@@ -227,16 +252,7 @@ export function ComposerControlsBar(props: {
       renderProviderTraitsPicker(input)
     );
   const hasReasoningLevels =
-    Boolean(customReasoningContent) ||
-    ((routeKind === "server" || !!draftId) &&
-      hasSelectableReasoningLevels({
-        provider: selectedProvider,
-        model: selectedModel,
-        models: selectedProviderModels,
-        modelOptions: composerModelOptions?.[selectedInstanceId],
-        includePlanAgent,
-        ...(selectedProvider === "opencode" ? { descriptorIds: ["variant"] } : {}),
-      }));
+    Boolean(customReasoningContent) || ((routeKind === "server" || !!draftId) && modelHasEffort);
   const [effortMenuOpen, setEffortMenuOpen] = useComposerMenuState(
     composerControlsHidden || !hasReasoningLevels || modelPickerOpen,
   );
@@ -256,6 +272,7 @@ export function ComposerControlsBar(props: {
     onPromptEdit,
     includePlanAgent,
     isComposerOwned: true,
+    previousEffort,
     effortDisplay: props.effortDisplay,
     modelPickerOpen,
     onOpenModelPicker: () => onModelPickerOpenChange(true),
@@ -436,9 +453,7 @@ export function ComposerControlsBar(props: {
             runtimeModeOptions={compatibleRuntimeModeOptions}
             size={composerControlsCollapsed ? "xs" : "sm"}
             hidden={composerControlsHidden || hiddenRestingBlockIds.length === 0}
-            hasReasoningCard={
-              Boolean(customReasoningContent) && hiddenRestingBlockIds.includes("traits")
-            }
+            hasReasoningCard={hasReasoningLevels && hiddenRestingBlockIds.includes("traits")}
             modelPickerOpen={modelPickerOpen}
             traitsMenuContent={
               hiddenRestingBlockIds.includes("traits")

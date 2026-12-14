@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 import type { DraftId } from "../../composerDraftStore";
 import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../../providerModels";
 import type { ComposerControlSize } from "./ComposerControl";
-import type { ModelResetAction } from "./ReasoningSettingsCard";
+import type { ModelResetAction, PreviousEffort } from "./ReasoningSettingsCard";
 import {
   getReasoningTraitStep,
   shouldRenderTraitsControls,
@@ -74,6 +74,7 @@ type TraitsRenderInput = {
   onOpenModelPicker?: () => void;
   modelPickerOpen?: boolean;
   modelReset?: ModelResetAction;
+  previousEffort?: PreviousEffort;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
 };
@@ -285,6 +286,7 @@ function renderTraitsControl(
       {...(extraMenuHint ? { extraMenuHint } : {})}
       {...(onOpenModelPicker ? { onOpenModelPicker, modelPickerOpen } : {})}
       {...(modelReset ? { modelReset } : {})}
+      {...(input.previousEffort ? { previousEffort: input.previousEffort } : {})}
       {...(open !== undefined ? { open } : {})}
       {...(onOpenChange ? { onOpenChange } : {})}
     />

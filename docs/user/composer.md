@@ -58,6 +58,11 @@ On web and desktop, Science shows live task progress above the composer. In the
 standard interface, enable **Agent tasks** from **Thread details** to see the
 latest task list, including after the turn ends.
 
+On web and desktop, open the model menu and select **∞** beside the reasoning
+slider to turn on **Persistent** for a supported model. It can use your limit
+faster. Select **∞** again to restore the previous effort. Turning it on here
+doesn’t make it the default for new chats.
+
 ## Send while the agent is working
 
 Choose your default follow-up behavior in **Settings → Chat → Follow-up behavior** (per client):

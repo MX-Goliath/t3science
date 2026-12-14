@@ -50,9 +50,14 @@ import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
 import { useComposerMenuState } from "./useComposerMenuState";
 import { EffortGlyph, resolveEffortGlyph } from "./ScienceEffortGlyph";
-import { ReasoningSettingsCard, type ModelResetAction } from "./ReasoningSettingsCard";
+import {
+  ReasoningSettingsCard,
+  type ModelResetAction,
+  type PreviousEffort,
+  usePreviousEffort,
+} from "./ReasoningSettingsCard";
 import reasoningStyles from "./ReasoningSettingsCard.module.css";
-import { getReasoningAppearance } from "./reasoningAppearance";
+import { getReasoningAppearance, hasPersistentEffort, sliderChoices } from "./reasoningAppearance";
 
 type ProviderOptions = ReadonlyArray<ProviderOptionSelection>;
 
@@ -279,7 +284,7 @@ export function getReasoningTraitStep(input: {
   );
   if (selected.modelIsUnavailable || selected.ultrathinkInBodyText) return null;
   const descriptor = selected.selectDescriptors.find(isReasoningSelect);
-  const choices = descriptor ? selectableProviderOptionChoices(descriptor) : [];
+  const choices = descriptor ? sliderChoices(descriptor) : [];
   if (!descriptor || choices.length < 2) return null;
   const isPrimary = descriptor.id === selected.primarySelectDescriptor?.id;
   const current =
@@ -290,7 +295,8 @@ export function getReasoningTraitStep(input: {
           { instanceId: input.instanceId, model: input.model, options: input.modelOptions ?? [] },
           input.reportedModelSelection,
         );
-  const ordered = input.direction > 0 ? descriptor.options : descriptor.options.toReversed();
+  if (descriptor.id === "reasoningEffort" && current === "persistent") return null;
+  const ordered = input.direction > 0 ? choices : choices.toReversed();
   const position =
     [current, getDescriptorStringValue(descriptor)]
       .map((value) => ordered.findIndex((option) => option.id === value))
@@ -356,6 +362,7 @@ interface TraitsMenuContentProps {
   extraMenuHint?: string;
   onOpenModelPicker?: () => void;
   modelReset?: ModelResetAction;
+  previousEffort?: PreviousEffort;
   customReasoningContent?: ReactNode;
   modelPickerOpen?: boolean | undefined;
   customTriggerLabel?: string;
@@ -376,8 +383,10 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
   isComposerOwned,
   onOpenModelPicker,
   modelReset,
+  previousEffort,
   ...persistence
 }: TraitsMenuContentProps & TraitsPersistence) {
+  const localPreviousEffort = usePreviousEffort(model ?? "");
   const modelSelection =
     instanceId && model ? { instanceId, model, options: modelOptions ?? [] } : null;
   const setProviderModelOptions = useComposerDraftStore((store) => store.setProviderModelOptions);
@@ -393,7 +402,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
     setProviderModelOptions(threadTarget, provider, nextOptions, {
       ...(instanceId ? { instanceId } : {}),
       model,
-      persistSticky: true,
+      persistSticky: !hasPersistentEffort(nextOptions),
     });
     persistence.onDraftModelOptionsChange?.();
   };
@@ -527,6 +536,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
       {reasoningDescriptor ? (
         <ReasoningSettingsCard
           effort={reasoningDescriptor}
+          previousEffort={previousEffort ?? localPreviousEffort}
           value={reasoningValue}
           ultra={reasoningAppearance.ultra}
           {...(reasoningAppearance.label ? { valueLabel: reasoningAppearance.label } : {})}
@@ -752,9 +762,12 @@ export const TraitsPicker = memo(function TraitsPicker({
         instanceId && model ? { instanceId, model, options: modelOptions ?? [] } : null,
         reportedModelSelection,
       );
-  const effortLabelClassName = getReasoningAppearance(visibleDescriptors).ultra
-    ? reasoningStyles.ultraLabel
-    : undefined;
+  const effortLabelClassName =
+    effortValue === "persistent"
+      ? reasoningStyles.persistentLabel
+      : getReasoningAppearance(visibleDescriptors).ultra
+        ? reasoningStyles.ultraLabel
+        : undefined;
   // In the composer the glyph has no word, so the tooltip and label name the control.
   const triggerDescription =
     customReasoningContent && !triggerLabel
@@ -810,7 +823,9 @@ export const TraitsPicker = memo(function TraitsPicker({
           if (popupId) {
             view.document
               .getElementById(popupId)
-              ?.querySelector<HTMLInputElement>('input[type="range"]:not(:disabled)')
+              ?.querySelector<HTMLElement>(
+                'input[type="range"]:not(:disabled), [data-persistent-toggle]:not(:disabled)',
+              )
               ?.focus({ preventScroll: true });
           }
         }

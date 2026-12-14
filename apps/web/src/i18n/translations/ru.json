@@ -11619,6 +11619,7 @@
   "bfe26ebd9eb97d4f": "По умолчанию",
   "935c1bbbe8cd4fe8": ["Change model: ", ["modelLabel"]],
   "ec611838768ade0c": "Reset effort and speed",
+  "a4cf49f5012f4168": "Лимит расходуется быстрее",
   "daf41576f18129b4": "Speed:",
   "130962c62c9ac87c": "· Switch to",
   "d46368ac85c41efc": "Remove “ultrathink” from your message to change reasoning effort.",

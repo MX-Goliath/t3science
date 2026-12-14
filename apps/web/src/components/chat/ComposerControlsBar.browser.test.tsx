@@ -137,7 +137,12 @@ it("opens reasoning from both composer controls and opens model selection from r
   await using screen = await render(
     <Controls
       descriptors={[
-        { id: "reasoningEffort", label: "Reasoning effort", type: "select", options: levels },
+        {
+          id: "reasoningEffort",
+          label: "Reasoning effort",
+          type: "select",
+          options: [...levels, { id: "persistent", label: "Persistent" }],
+        },
         cyberAccess,
       ]}
     />,
@@ -164,6 +169,28 @@ it("opens reasoning from both composer controls and opens model selection from r
     await userEvent.keyboard("{Escape}");
     await expect.element(search).not.toBeInTheDocument();
   }
+  await effortTrigger.click();
+  await expect.element(slider).toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  await expect.element(slider).toHaveAttribute("max", "1");
+  const persistent = page.getByRole("button", { name: "Persistent", exact: true });
+  await persistent.click();
+  await expect.element(slider).toBeDisabled();
+  await expect.element(effortTrigger).toHaveAccessibleName("Effort: Persistent");
+  const remembered =
+    useComposerDraftStore.getState().stickyOptionsByModelByProvider[
+      ProviderInstanceId.make("codex")
+    ]?.["test-model"];
+  expect(remembered).toContainEqual({ id: "reasoningEffort", value: "low" });
+  await userEvent.keyboard("{Escape}");
+  await expect.element(slider).not.toBeInTheDocument();
+  await effortTrigger.click();
+  await expect.element(persistent).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(slider).toBeEnabled();
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "Low");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(slider).not.toBeInTheDocument();
   await screen.rerender(
     <Controls
       hiddenBlockCount={1}
@@ -175,6 +202,7 @@ it("opens reasoning from both composer controls and opens model selection from r
   await screen.getByRole("button", { name: "Test model", exact: true }).click();
   await expect.element(slider).toBeVisible();
   await expect.element(slider).toHaveFocus();
+  await expect.element(persistent).not.toBeInTheDocument();
   await userEvent.keyboard("{Escape}");
   await expect.element(slider).not.toBeInTheDocument();
 });

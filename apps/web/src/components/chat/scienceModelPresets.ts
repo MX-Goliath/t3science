@@ -11,7 +11,7 @@ import {
 import { getProviderModelCapabilities } from "../../providerModels";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import type { ModelEsque } from "./providerIconUtils";
-import { getReasoningAppearance } from "./reasoningAppearance";
+import { getReasoningAppearance, hasPersistentEffort } from "./reasoningAppearance";
 import { withImplicitFastModeDefault } from "@t3tools/shared/model";
 
 export function scienceModelEffortLabel(
@@ -85,6 +85,7 @@ export function stepScienceModelPreset(input: {
   getModelDisabledReason: (instanceId: ProviderInstanceId, model: string) => string | null;
   direction: 1 | -1;
 }) {
+  if (hasPersistentEffort(input.selection.options)) return null;
   const current = input.presets.findIndex((preset) =>
     sciencePresetMatches(preset.modelSelection, input.selection, input.entries),
   );

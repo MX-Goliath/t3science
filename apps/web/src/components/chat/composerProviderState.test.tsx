@@ -190,8 +190,18 @@ describe("getComposerReasoningStep", () => {
         { id: "200k", label: "200k", isDefault: true },
         { id: "1m", label: "1M" },
       ]),
-      selectDescriptor("reasoningEffort", LEVELS),
+      selectDescriptor("reasoningEffort", [...LEVELS, { id: "persistent", label: "Persistent" }]),
     ]);
+    const persistent = selections(["reasoningEffort", "persistent"]);
+    expect(step({ models, modelOptions: persistent })).toBeNull();
+    expect(
+      getComposerProviderState({
+        provider: PROVIDER,
+        model: MODEL,
+        models,
+        modelOptions: persistent,
+      }).modelOptionsForDispatch,
+    ).toEqual(persistent);
     for (const [from, direction, to] of [
       ["low", -1, "high"],
       ["low", 1, "medium"],

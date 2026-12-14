@@ -5,7 +5,10 @@ import {
   getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
 } from "@t3tools/shared/model";
-import { replaceDescriptorCurrentValue } from "@t3tools/client-runtime/model-traits";
+import {
+  getDescriptorStringValue,
+  replaceDescriptorCurrentValue,
+} from "@t3tools/client-runtime/model-traits";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { withImplicitFastModeDefault } from "@t3tools/shared/model";
 import type {
@@ -16,7 +19,11 @@ import type {
 import type { ScienceModelPreset } from "@t3tools/contracts/settings";
 import { ChevronRightIcon, RotateCcwIcon } from "lucide-react";
 import type { ProviderInstanceEntry } from "../../providerInstances";
-import { ReasoningSettingsCard, type ModelResetAction } from "./ReasoningSettingsCard";
+import {
+  ReasoningSettingsCard,
+  type ModelResetAction,
+  type PreviousEffort,
+} from "./ReasoningSettingsCard";
 import { ModelName } from "./ModelName";
 import {
   sciencePresetMatches,
@@ -30,6 +37,7 @@ import { getReasoningAppearance } from "./reasoningAppearance";
 
 export function ScienceModelPresetsCard(props: {
   presets: readonly ScienceModelPreset[];
+  previousEffort: PreviousEffort;
   selection: ModelSelection;
   entries: readonly ProviderInstanceEntry[];
   models: ReadonlyMap<ProviderInstanceId, readonly ModelEsque[]>;
@@ -49,6 +57,15 @@ export function ScienceModelPresetsCard(props: {
     caps,
     selections: withImplicitFastModeDefault(caps, props.selection.options),
   });
+  const effort = descriptors.find((descriptor) => descriptor.id === "reasoningEffort");
+  const changeOption = (id: string, value: string | boolean) => {
+    if (!props.disabled)
+      props.onModelOptionsChange(
+        buildProviderOptionSelectionsFromDescriptors(
+          replaceDescriptorCurrentValue(descriptors, id, value),
+        ),
+      );
+  };
   const speed =
     descriptors.find(
       (descriptor) => descriptor.type === "select" && descriptor.id === "serviceTier",
@@ -70,6 +87,17 @@ export function ScienceModelPresetsCard(props: {
   );
   return (
     <ReasoningSettingsCard
+      previousEffort={props.previousEffort}
+      presetEffort={
+        effort?.type === "select"
+          ? {
+              descriptor: effort,
+              value: getDescriptorStringValue(effort),
+              onChange: (value) => changeOption(effort.id, value),
+              disabled: props.disabled,
+            }
+          : undefined
+      }
       effort={{
         id: "sciencePreset",
         label: translateScienceCopy(msg("Science preset")),
@@ -105,12 +133,7 @@ export function ScienceModelPresetsCard(props: {
       }}
       optionDisabledReasons={reasons}
       onSpeedChange={(value) => {
-        if (speed && !props.disabled)
-          props.onModelOptionsChange(
-            buildProviderOptionSelectionsFromDescriptors(
-              replaceDescriptorCurrentValue(descriptors, speed.id, value),
-            ),
-          );
+        if (speed) changeOption(speed.id, value);
       }}
       modelReset={props.modelReset}
       onReset={props.modelReset.onReset}
