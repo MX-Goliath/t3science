@@ -39,11 +39,19 @@
 
 .fill {
   background: #3983fa;
-  transition: width 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.card[data-effort-ultra="true"] .fill {
+.fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(105deg, #3d3ca3, #9b72ec 45%, #a56be7 66%, #5749c4);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+.card[data-effort-ultra="true"] .fill::before {
+  opacity: 1;
 }
 
 .ultraLabel,
@@ -78,7 +86,7 @@
     radial-gradient(circle at 79% 63%, #fff8 0 0.8px, transparent 1.7px),
     radial-gradient(circle at 85% 39%, #fff6 0 0.6px, transparent 1.5px),
     radial-gradient(ellipse at 52% 55%, #e7c3ff35, transparent 65%);
-  animation: reasoning-ultra-stars 1300ms ease-out both;
+  animation: reasoning-ultra-stars 300ms ease-out both;
 }
 
 .sparkles::after {
@@ -86,11 +94,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(105deg, transparent 25%, #f2dfff42 50%, transparent 75%);
-  animation: reasoning-ultra-shimmer 1400ms ease-out both;
-}
-
-.ultraLabel {
-  animation: reasoning-settings-reveal 320ms ease-out;
+  animation: reasoning-ultra-shimmer 460ms ease-out both;
 }
 
 @keyframes reasoning-ultra-stars {
@@ -118,19 +122,24 @@
   }
 }
 
+.slider {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+
+.fill,
 .thumb {
-  transition:
-    left 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 150ms;
+  transition: translate 145ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+.rail,
+.thumb > span {
+  transition: opacity 130ms ease-out;
 }
 
 .slider:active .fill,
 .slider:active .thumb {
   transition-duration: 70ms;
-}
-
-.slider:active .thumb {
-  scale: 1.06;
 }
 
 .range {
@@ -149,18 +158,7 @@
 }
 
 .label {
-  animation: reasoning-settings-reveal 120ms ease-out;
-}
-
-@keyframes reasoning-settings-reveal {
-  from {
-    opacity: 0.55;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  transition: color 140ms ease-out;
 }
 
 .card,
@@ -171,10 +169,6 @@
 .persistentLabel,
 .card[data-persistent="true"] .effort {
   color: var(--persistent-ink);
-}
-
-.persistentLabel {
-  animation: reasoning-settings-reveal 180ms ease-out;
 }
 
 .infinity {
@@ -205,126 +199,51 @@
   background: #f5efff;
 }
 
-.card[data-activated="true"] .infinity::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--persistent-ink);
-  pointer-events: none;
-  opacity: 0;
-  animation: infinity-pulse 520ms ease-out;
-}
-
-@keyframes infinity-pulse {
-  from {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.15);
-  }
-}
-
-.slider {
-  transition: opacity 140ms ease-out;
-}
-
 .persistentTrack {
   position: absolute;
   pointer-events: none;
   inset: 2px 2px 2px 0;
   border-radius: 999px;
-  overflow: hidden;
-  background: linear-gradient(105deg, #49346e, #9366d0 54%, #7951c6);
+  overflow: clip;
+  background:
+    radial-gradient(circle at 12% 25%, #fff8 0.6px, transparent 1.5px) 0 0 / 67px 100%,
+    radial-gradient(circle at 34% 76%, #fff9 0.7px, transparent 1.6px) 0 0 / 89px 100%,
+    radial-gradient(circle at 79% 32%, #fff9 0.8px, transparent 1.8px) 0 0 / 103px 100%,
+    linear-gradient(108deg, #53378c, #9562d9 56%, #7545bf);
   opacity: 0;
-  transform-origin: right;
-  transform: scaleX(0.82);
-  transition:
-    transform 210ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 140ms ease-out;
+  transition: opacity 160ms ease-out;
+}
+
+.persistentTrack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, #f5eaff38 50%, transparent 75%);
+  transform: translateX(-100%);
 }
 
 .card[data-persistent="true"] .persistentTrack {
   opacity: 1;
-  transform: scaleX(1);
 }
 
-.card[data-persistent="true"] .slider {
+.card[data-persistent="true"] .persistentTrack::before {
+  transform: translateX(100%);
+  transition: transform 420ms ease-out;
+}
+
+.card[data-persistent="true"] .rail,
+.card[data-persistent="true"] .thumb > span {
   opacity: 0;
-  pointer-events: none;
-}
-
-.stars,
-.stars::after {
-  position: absolute;
-  inset: 0 -12%;
-  background:
-    radial-gradient(circle at 5% 33%, #fff9 1px, transparent 1.8px),
-    radial-gradient(circle at 16% 73%, #fffb 1.3px, transparent 2px),
-    radial-gradient(circle at 26% 40%, #fffa 0.7px, transparent 1.4px),
-    radial-gradient(circle at 31% 57%, #fff6 1.5px, transparent 2.4px),
-    radial-gradient(circle at 54% 26%, #fffa 0.8px, transparent 1.6px),
-    radial-gradient(circle at 72% 80%, #fff9 1px, transparent 1.8px),
-    radial-gradient(circle at 89% 31%, #fff9 1.2px, transparent 2px);
-  background-size: 105px 100%;
-  animation: persistent-drift 2800ms cubic-bezier(0.12, 0.6, 0.32, 1);
-}
-
-.stars::after {
-  content: "";
-  background-size: 147px 100%;
-  scale: 1 -1;
-  opacity: 0.7;
-  animation-direction: reverse;
-  animation-fill-mode: both;
-  animation-duration: 2200ms;
-  animation-timing-function: ease-in-out;
-}
-
-@keyframes persistent-drift {
-  from {
-    transform: translateX(9%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.model,
-.notice {
-  transition:
-    opacity 150ms ease-out,
-    translate 150ms ease-out,
-    visibility 150ms;
-}
-
-.card[data-activated="true"] .model,
-.notice[aria-hidden="true"] {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.card[data-activated="true"] .model {
-  translate: 0 -3px;
-}
-
-.notice {
-  max-width: calc(100% + 3rem);
-}
-
-.notice[aria-hidden="true"] {
-  translate: 0 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .card *,
   .card *::before,
   .card *::after,
-  .card[data-activated="true"] .infinity::after,
-  .ultraLabel,
-  .persistentLabel,
+  .card[data-persistent="true"] .persistentTrack::before,
+  .thumb > span,
+  .slider:active .thumb,
+  .slider:active .fill,
   .icon {
     animation: none;
     transition: none;

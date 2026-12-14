@@ -4,6 +4,7 @@ import type { ScienceModelPreset } from "@t3tools/contracts/settings";
 import { ProviderInstanceId } from "@t3tools/contracts";
 import { Switch } from "../ui/switch";
 import { ProviderModelPicker } from "../chat/ScienceProviderModelPicker";
+import { sciencePresetSelection } from "../chat/scienceModelPresets";
 import { TraitsPicker } from "../chat/ScienceTraitsPicker";
 import { useEnvironmentProviders } from "../../state/environments";
 import { getCustomModelOptionsByInstance } from "../../modelSelection";
@@ -95,7 +96,7 @@ export function ScienceSettingsPanel() {
         </p>
         {[0, 1, 2, 3, 4, 5].map((index) => {
           const preset = settings.scienceModelPresets[index]!;
-          const selection = preset.modelSelection;
+          const selection = sciencePresetSelection(preset);
           const entry = entries.find((entry) => entry.instanceId === selection?.instanceId);
           return (
             <SettingsRow

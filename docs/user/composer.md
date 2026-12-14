@@ -60,8 +60,9 @@ latest task list, including after the turn ends.
 
 In Science mode, open the model menu and select **∞** beside the reasoning
 slider to turn on **Persistent** for a supported model. It can use your limit
-faster. Select **∞** again to restore the previous effort. Turning it on here
-doesn’t make it the default for new chats. In the standard interface, the
+faster. Select **∞** again to restore the previous effort, or pick a level
+directly on the slider. Persistent applies to the current chat only. If you use
+model presets, choose a model manually to access **∞**. In the standard interface, the
 reasoning shortcuts cycle through Persistent and remember your selection.
 
 Science shows background commands and subagents above the composer. The

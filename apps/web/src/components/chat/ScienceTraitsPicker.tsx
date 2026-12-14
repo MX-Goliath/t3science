@@ -590,7 +590,7 @@ export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
                 value={selectedValue}
                 onValueChange={(value) => handleSelectChange(descriptor, value)}
               >
-                {selectableProviderOptionChoices(descriptor).map((option) => (
+                {sliderChoices(descriptor).map((option) => (
                   <MenuRadioItem
                     key={option.id}
                     value={option.id}
@@ -820,13 +820,16 @@ export const TraitsPicker = memo(function TraitsPicker({
         const trigger = triggerRef.current;
         if (open && isComposerOwned && !trigger?.dataset.openToPermissions) {
           const popupId = trigger?.getAttribute("aria-controls");
-          if (popupId) {
-            view.document
-              .getElementById(popupId)
-              ?.querySelector<HTMLElement>(
-                'input[type="range"]:not(:disabled), [data-persistent-toggle]:not(:disabled)',
-              )
-              ?.focus({ preventScroll: true });
+          const popup = popupId && view.document.getElementById(popupId);
+          if (popup) {
+            const control =
+              popup.querySelector<HTMLElement>(
+                '[data-persistent-toggle][aria-pressed="true"]:enabled',
+              ) ??
+              popup.querySelector<HTMLElement>(
+                'input[type="range"]:enabled, [data-persistent-toggle]:enabled',
+              );
+            control?.focus({ preventScroll: true });
           }
         }
         focusRequestedPermission(open, trigger);

@@ -195,7 +195,6 @@ export function ComposerControlsBar(props: {
   const customReasoningContent = presetsActive ? (
     <ScienceModelPresetsCard
       presets={presets}
-      previousEffort={previousEffort}
       selection={selectedModelSelection}
       entries={providerInstanceEntries}
       models={modelOptionsByInstance}

@@ -1,14 +1,12 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { msg } from "gt-react";
+import { useState } from "react";
 import {
   buildProviderOptionSelectionsFromDescriptors,
   getProviderOptionCurrentValue,
   getProviderOptionDescriptors,
 } from "@t3tools/shared/model";
-import {
-  getDescriptorStringValue,
-  replaceDescriptorCurrentValue,
-} from "@t3tools/client-runtime/model-traits";
+import { replaceDescriptorCurrentValue } from "@t3tools/client-runtime/model-traits";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { withImplicitFastModeDefault } from "@t3tools/shared/model";
 import type {
@@ -19,15 +17,13 @@ import type {
 import type { ScienceModelPreset } from "@t3tools/contracts/settings";
 import { ChevronRightIcon, RotateCcwIcon } from "lucide-react";
 import type { ProviderInstanceEntry } from "../../providerInstances";
-import {
-  ReasoningSettingsCard,
-  type ModelResetAction,
-  type PreviousEffort,
-} from "./ReasoningSettingsCard";
+import { ReasoningSettingsCard, type ModelResetAction } from "./ReasoningSettingsCard";
 import { ModelName } from "./ModelName";
 import {
   sciencePresetMatches,
+  sciencePresetSelection,
   sciencePresetDisabledReason,
+  scienceModelEffort,
   scienceModelEffortLabel,
 } from "./scienceModelPresets";
 import type { ModelEsque } from "./providerIconUtils";
@@ -37,7 +33,6 @@ import { getReasoningAppearance } from "./reasoningAppearance";
 
 export function ScienceModelPresetsCard(props: {
   presets: readonly ScienceModelPreset[];
-  previousEffort: PreviousEffort;
   selection: ModelSelection;
   entries: readonly ProviderInstanceEntry[];
   models: ReadonlyMap<ProviderInstanceId, readonly ModelEsque[]>;
@@ -57,7 +52,6 @@ export function ScienceModelPresetsCard(props: {
     caps,
     selections: withImplicitFastModeDefault(caps, props.selection.options),
   });
-  const effort = descriptors.find((descriptor) => descriptor.id === "reasoningEffort");
   const changeOption = (id: string, value: string | boolean) => {
     if (!props.disabled)
       props.onModelOptionsChange(
@@ -74,49 +68,38 @@ export function ScienceModelPresetsCard(props: {
       (descriptor) => descriptor.type === "boolean" && descriptor.id === "fastMode",
     ) ??
     null;
-  const selected = props.presets.findIndex((preset) =>
-    sciencePresetMatches(preset.modelSelection, props.selection, props.entries),
+  const selections = props.presets.map(sciencePresetSelection);
+  const [picked, setPicked] = useState(-1);
+  const matches = selections.map((selection) =>
+    sciencePresetMatches(selection, props.selection, props.entries),
   );
-  const reasons = props.presets.map((preset) =>
-    sciencePresetDisabledReason(
-      preset.modelSelection,
-      props.entries,
-      props.models,
-      props.disabledReason,
-    ),
+  const selected = matches[picked] ? picked : matches.indexOf(true);
+  const reasons = selections.map((selection) =>
+    sciencePresetDisabledReason(selection, props.entries, props.models, props.disabledReason),
   );
+  const labels = selections.map((preset) => {
+    const model = props.entries
+      .find((entry) => entry.instanceId === preset?.instanceId)
+      ?.models.find((model) => model.slug === preset?.model);
+    const effort = preset && scienceModelEffort(preset, props.entries);
+    return {
+      model: model?.name ?? preset?.model ?? translateScienceCopy(msg("Choose model")),
+      effort: effort?.label ?? "",
+      ultra: effort?.ultra ?? false,
+    };
+  });
   return (
     <ReasoningSettingsCard
-      previousEffort={props.previousEffort}
-      presetEffort={
-        effort?.type === "select"
-          ? {
-              descriptor: effort,
-              value: getDescriptorStringValue(effort),
-              onChange: (value) => changeOption(effort.id, value),
-              disabled: props.disabled,
-            }
-          : undefined
-      }
       effort={{
         id: "sciencePreset",
         label: translateScienceCopy(msg("Science preset")),
         type: "select",
-        options: props.presets.map((preset, index) => ({
+        options: labels.map(({ model, effort }, index) => ({
           id: String(index),
-          label: preset.modelSelection
-            ? [
-                props.entries
-                  .find((entry) => entry.instanceId === preset.modelSelection!.instanceId)
-                  ?.models.find((model) => model.slug === preset.modelSelection!.model)?.name ??
-                  preset.modelSelection.model,
-                scienceModelEffortLabel(preset.modelSelection, props.entries),
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            : translateScienceCopy(msg("Choose model")),
+          label: [model, effort].filter(Boolean).join(" · "),
         })),
       }}
+      presetLabels={labels}
       value={selected < 0 ? props.modelLabel : String(selected)}
       valueLabel={scienceModelEffortLabel(props.selection, props.entries) ?? ""}
       hasSelection={selected >= 0}
@@ -128,8 +111,11 @@ export function ScienceModelPresetsCard(props: {
       selectionDisabled={props.disabled || reasons.every(Boolean)}
       onEffortChange={(value) => {
         const index = Number(value);
-        const selection = props.presets[index]?.modelSelection;
-        if (selection && !reasons[index]) props.onSelect(selection);
+        const selection = selections[index];
+        if (selection && !reasons[index]) {
+          setPicked(index);
+          props.onSelect(selection);
+        }
       }}
       optionDisabledReasons={reasons}
       onSpeedChange={(value) => {

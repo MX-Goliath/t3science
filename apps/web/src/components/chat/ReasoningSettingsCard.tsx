@@ -4,7 +4,6 @@ import type { ProviderOptionDescriptor } from "@t3tools/contracts";
 import { ChevronRightIcon, InfinityIcon, RotateCcwIcon, ZapIcon } from "lucide-react";
 
 import { useState } from "react";
-import { useDeadlinePassed } from "~/hooks/useDeadline";
 import { sliderChoices } from "./reasoningAppearance";
 import { cn } from "~/lib/utils";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -32,15 +31,8 @@ export interface ModelResetAction {
 export function ReasoningSettingsCard(props: {
   effort: SelectDescriptor;
   value: string | null;
-  previousEffort: PreviousEffort;
-  presetEffort?:
-    | {
-        descriptor: SelectDescriptor;
-        value: string | null;
-        onChange: (value: string) => void;
-        disabled: boolean;
-      }
-    | undefined;
+  previousEffort?: PreviousEffort;
+  presetLabels?: readonly { model: string; effort: string; ultra: boolean }[];
   valueLabel?: string;
   hasSelection?: boolean;
   ultra?: boolean;
@@ -57,41 +49,58 @@ export function ReasoningSettingsCard(props: {
   onOpenModelPicker?: (() => void) | undefined;
 }) {
   const gt = useGT();
-  const [noticeUntil, setNoticeUntil] = useState<number | null>(null);
-  const noticeExpired = useDeadlinePassed(noticeUntil);
-  const effort = props.presetEffort?.descriptor ?? props.effort;
-  const value = props.presetEffort ? props.presetEffort.value : props.value;
-  const ordinary = sliderChoices(effort);
-  const canPersist =
-    ordinary.length > 0 &&
-    effort.options.some((option) => option.id === "persistent") &&
-    effort.id === "reasoningEffort";
-  const persistent = canPersist && value === "persistent";
-  const choices = props.presetEffort ? props.effort.options : ordinary;
-  const togglePersistent = () => {
-    const change = props.presetEffort?.onChange ?? props.onEffortChange;
-    if (persistent) {
-      const previous = ordinary.find((option) => option.id === props.previousEffort.value);
-      change((previous ?? ordinary.find((option) => option.isDefault) ?? ordinary[0]!).id);
-    } else {
-      props.previousEffort.remember(value);
-      change("persistent");
-    }
-    setNoticeUntil(persistent ? null : Date.now() + 1800);
-  };
-  const showNotice = persistent && noticeUntil !== null && !noticeExpired;
-  const persistentLabel = "Persistent";
-  const usageNotice = gt`Uses up your limit faster`;
-  const sliderValue = persistent && !props.presetEffort ? props.previousEffort.value : props.value;
+  const choices = sliderChoices(props.effort);
+  const persistentLabel =
+    props.effort.id === "reasoningEffort"
+      ? props.effort.options.find((option) => option.id === "persistent")?.label
+      : undefined;
+  const canPersist = choices.length > 0 && !!persistentLabel;
+  const persistent = canPersist && props.value === "persistent";
+  const sliderValue = persistent ? props.previousEffort?.value : props.value;
   const selectedIndex = choices.findIndex((option) => option.id === sliderValue);
-  const index = Math.max(
+  const fallback = Math.max(
     0,
-    selectedIndex < 0 ? choices.findIndex((option) => option.isDefault) : selectedIndex,
+    choices.findIndex((option) => option.isDefault),
   );
+  const current = selectedIndex < 0 ? fallback : selectedIndex;
+  // A drag previews each stop locally. Only the release should switch the thread's model.
+  const [drag, setDrag] = useState<{ position: number; preview: number | null } | null>(null);
+  const preview = drag?.preview ?? null;
+  const previewing = preview !== null && !!choices[preview];
+  const index = previewing ? preview : current;
   const progress = choices.length > 1 ? index / (choices.length - 1) : 0;
-  const optionLabel = selectedIndex < 0 ? (props.value ?? "Default") : choices[index]!.label;
-  const label = persistent ? persistentLabel : (props.valueLabel ?? optionLabel);
-  const ultra = props.ultra ?? props.value === "ultra";
+  const position = { translate: `calc(${progress * 100}% + ${0.75 - 1.5 * progress}rem) 0` };
+  const hasSelection = previewing || props.hasSelection !== false;
+  const showPersistent = persistent && !previewing;
+  const optionLabel =
+    previewing || selectedIndex >= 0 ? choices[index]!.label : (props.value ?? "Default");
+  const preset = previewing ? props.presetLabels?.[index] : undefined;
+  const label = showPersistent
+    ? persistentLabel
+    : previewing
+      ? (preset?.effort ?? optionLabel)
+      : (props.valueLabel ?? optionLabel);
+  const modelLabel = preset?.model ?? props.modelLabel;
+  const ultra =
+    !showPersistent &&
+    (previewing
+      ? (preset?.ultra ?? choices[index]?.id === "ultra")
+      : (props.ultra ?? props.value === "ultra"));
+  const usageNotice = gt`Uses up your limit faster`;
+  const togglePersistent = () => {
+    if (persistent) {
+      props.onEffortChange(choices[current]!.id);
+    } else {
+      props.previousEffort?.remember(choices[current]!.id);
+      props.onEffortChange("persistent");
+    }
+  };
+  const select = (next: number) => {
+    const option = choices[next];
+    if (option && !props.optionDisabledReasons?.[next] && option.id !== props.value) {
+      props.onEffortChange(option.id);
+    }
+  };
   const speedChoices =
     props.speed?.type === "select"
       ? props.speed.options.map((option) => ({ value: option.id, label: option.label }))
@@ -111,10 +120,9 @@ export function ReasoningSettingsCard(props: {
 
   return (
     <div
-      className={cn(styles.card, "w-70 max-w-full px-2 py-2")}
+      className={cn(styles.card, "w-70 max-w-full overflow-clip px-2 py-2")}
       data-effort-ultra={ultra}
-      data-persistent={persistent}
-      data-activated={showNotice}
+      data-persistent={showPersistent}
     >
       <div className="grid grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] items-start gap-1">
         {props.speed && nextSpeed ? (
@@ -134,7 +142,6 @@ export function ReasoningSettingsCard(props: {
               }
             >
               <ZapIcon
-                key={String(props.speedValue)}
                 className={cn(
                   styles.label,
                   "size-3.5",
@@ -154,7 +161,6 @@ export function ReasoningSettingsCard(props: {
         <div className="relative grid min-h-13 min-w-0 content-center justify-items-center gap-0.5 pb-3 pt-0.5">
           {label ? (
             <span
-              key={label}
               className={cn(
                 styles.label,
                 styles.effort,
@@ -165,37 +171,23 @@ export function ReasoningSettingsCard(props: {
               {label}
             </span>
           ) : null}
-          <div className={cn(styles.model, "grid w-full min-w-0 justify-items-center")}>
+          <div className="grid w-full min-w-0 justify-items-center">
             {props.onOpenModelPicker ? (
               <button
                 type="button"
                 onClick={props.onOpenModelPicker}
-                aria-label={translateScienceCopy(
-                  msg`Change model: ${{ modelLabel: props.modelLabel }}`,
-                )}
+                aria-label={translateScienceCopy(msg`Change model: ${{ modelLabel }}`)}
                 className="group/model flex max-w-full items-center rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <ModelName>{props.modelLabel}</ModelName>
+                <ModelName>{modelLabel}</ModelName>
                 <ChevronRightIcon className="size-3 shrink-0 transition-transform duration-150 group-hover/model:translate-x-0.5 motion-reduce:transition-none" />
               </button>
             ) : (
               <span className="max-w-full truncate text-xs text-muted-foreground">
-                {props.modelLabel}
+                {modelLabel}
               </span>
             )}
           </div>
-          {canPersist ? (
-            <span
-              className={cn(
-                styles.notice,
-                "pointer-events-none absolute bottom-3 truncate text-xs text-muted-foreground",
-              )}
-              role="status"
-              aria-hidden={!showNotice}
-            >
-              {usageNotice}
-            </span>
-          ) : null}
         </div>
         <Tooltip>
           <TooltipTrigger
@@ -220,130 +212,130 @@ export function ReasoningSettingsCard(props: {
           </TooltipPopup>
         </Tooltip>
       </div>
-      <div className="relative flex items-center gap-3">
+      <div className="relative flex h-7 items-center gap-3" dir="ltr">
+        {canPersist ? <div aria-hidden className={styles.persistentTrack} /> : null}
         <div
           className={cn(
             styles.slider,
-            "relative h-6 min-w-0 flex-1 rounded-full bg-foreground/10",
+            "relative h-6 min-w-0 flex-1 rounded-full",
             props.effortDisabled && "opacity-50",
           )}
         >
           <div
             className={cn(
-              "pointer-events-none absolute inset-0 overflow-hidden rounded-full",
-              props.hasSelection === false && "invisible",
+              styles.rail,
+              "pointer-events-none absolute inset-0 overflow-clip rounded-full bg-foreground/10",
             )}
           >
-            <div
-              className={cn(styles.fill, "h-full")}
-              style={{ width: `calc(${progress * 100}% + ${12 - 24 * progress}px)` }}
-            />
-            {ultra ? <span aria-hidden className={styles.sparkles} /> : null}
+            {hasSelection ? (
+              <div
+                className={cn(styles.fill, "absolute inset-y-0 right-full w-full overflow-clip")}
+                style={position}
+              >
+                {ultra ? <span aria-hidden className={styles.sparkles} /> : null}
+              </div>
+            ) : null}
           </div>
           <div
             className={cn(
-              styles.ticks,
-              "pointer-events-none absolute inset-y-0 inset-x-3 flex items-center justify-between",
+              !props.presetLabels && styles.ticks,
+              "pointer-events-none absolute inset-y-0 inset-x-3",
             )}
           >
             {choices.map((option, tick) => (
               <span
                 key={option.id}
+                style={{ left: `${(tick * 100) / Math.max(1, choices.length - 1)}%` }}
                 className={cn(
-                  "size-1 rounded-full transition-colors duration-150 motion-reduce:transition-none",
-                  props.hasSelection !== false && tick <= index
-                    ? "bg-white/45"
+                  "absolute top-1/2 size-1 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-150 motion-reduce:transition-none",
+                  props.optionDisabledReasons?.[tick] && "opacity-30",
+                  showPersistent || (hasSelection && tick <= index)
+                    ? "bg-white/55"
                     : "bg-foreground/25",
                 )}
               />
             ))}
           </div>
-          <div
-            className={cn(
-              "pointer-events-none absolute inset-y-0 inset-x-3",
-              props.hasSelection === false && "invisible",
-            )}
-          >
-            <span
-              className={cn(
-                styles.thumb,
-                "absolute top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-sm",
-              )}
-              style={{ left: `${progress * 100}%` }}
-            />
-          </div>
+          {hasSelection ? (
+            <div
+              className={cn(styles.thumb, "pointer-events-none absolute inset-0")}
+              style={position}
+            >
+              <span className="absolute top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-sm" />
+            </div>
+          ) : null}
           <input
             type="range"
             className={cn(
               styles.range,
-              "absolute inset-0 m-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed",
+              "absolute inset-0 m-0 size-full cursor-pointer touch-pan-y opacity-0 disabled:cursor-not-allowed",
             )}
             aria-label={props.effort.label}
-            aria-valuetext={persistent ? persistentLabel : optionLabel}
+            aria-valuetext={showPersistent ? persistentLabel : optionLabel}
             min={0}
             max={Math.max(0, choices.length - 1)}
             step={1}
-            value={index}
+            value={drag?.position ?? current}
             disabled={
-              persistent || props.effortDisabled || props.selectionDisabled || choices.length < 2
+              props.effortDisabled || props.selectionDisabled || (choices.length < 2 && !persistent)
             }
             onKeyDown={(event) => {
-              // Let the range handle its arrow keys instead of the surrounding menu.
-              if (
-                props.optionDisabledReasons &&
-                ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp", "Home", "End"].includes(
-                  event.key,
-                )
-              ) {
-                event.preventDefault();
-                const direction = ["ArrowLeft", "ArrowDown", "End"].includes(event.key) ? -1 : 1;
-                let next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? choices.length - 1
-                      : index + direction;
-                while (next >= 0 && next < choices.length) {
-                  if (!props.optionDisabledReasons[next]) {
-                    props.onEffortChange(choices[next]!.id);
-                    break;
-                  }
-                  next += direction;
-                }
-              }
-              if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
+              if (event.key === "Escape" || event.key === "Tab") return;
+              event.stopPropagation();
+              const { key } = event;
+              const backward = ["ArrowLeft", "ArrowDown", "PageDown", "End"].includes(key);
+              if (!backward && !["ArrowRight", "ArrowUp", "PageUp", "Home"].includes(key)) return;
+              event.preventDefault();
+              const direction = backward ? -1 : 1;
+              const fromEdge = key === "Home" || key === "End" || !hasSelection || persistent;
+              let next = fromEdge ? (backward ? choices.length - 1 : 0) : index + direction;
+              while (props.optionDisabledReasons?.[next]) next += direction;
+              select(next);
             }}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              setDrag({ position: current, preview: null });
+            }}
+            onPointerUp={(event) => {
+              if (!drag || !event.isPrimary) return;
+              setDrag(null);
+              select(event.currentTarget.valueAsNumber);
+            }}
+            onLostPointerCapture={() => setDrag(null)}
             onChange={(event) => {
-              const option = choices[Number(event.currentTarget.value)];
-              if (option) props.onEffortChange(option.id);
+              const next = event.currentTarget.valueAsNumber;
+              if (!drag) select(next);
+              else
+                setDrag({
+                  position: next,
+                  preview: props.optionDisabledReasons?.[next] ? drag.preview : next,
+                });
             }}
           />
         </div>
         {canPersist ? (
-          <>
-            <div aria-hidden className={styles.persistentTrack}>
-              {persistent ? <span className={styles.stars} /> : null}
-            </div>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <button
-                    type="button"
-                    className={cn(styles.icon, styles.infinity)}
-                    data-persistent-toggle
-                    aria-label={persistentLabel}
-                    aria-pressed={persistent}
-                    aria-description={usageNotice}
-                    disabled={props.effortDisabled || props.presetEffort?.disabled}
-                    onClick={togglePersistent}
-                  />
-                }
-              >
-                <InfinityIcon aria-hidden className="size-4.5" />
-              </TooltipTrigger>
-              <TooltipPopup side="top">{persistentLabel}</TooltipPopup>
-            </Tooltip>
-          </>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  className={cn(styles.icon, styles.infinity)}
+                  data-persistent-toggle
+                  aria-label={persistentLabel}
+                  aria-pressed={showPersistent}
+                  aria-description={usageNotice}
+                  disabled={props.effortDisabled}
+                  onClick={togglePersistent}
+                />
+              }
+            >
+              <InfinityIcon aria-hidden className="size-4.5" />
+            </TooltipTrigger>
+            <TooltipPopup side="top">
+              {persistentLabel} · {usageNotice}
+            </TooltipPopup>
+          </Tooltip>
         ) : null}
       </div>
       {props.effortDisabled ? (

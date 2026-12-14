@@ -176,7 +176,8 @@ it("opens reasoning from both composer controls and opens model selection from r
   await expect.element(slider).toHaveAttribute("max", "1");
   const persistent = page.getByRole("button", { name: "Persistent", exact: true });
   await persistent.click();
-  await expect.element(slider).toBeDisabled();
+  await expect.element(slider).toBeEnabled();
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "Persistent");
   await expect.element(effortTrigger).toHaveAccessibleName("Effort: Persistent");
   const remembered =
     useComposerDraftStore.getState().stickyOptionsByModelByProvider[
@@ -190,6 +191,13 @@ it("opens reasoning from both composer controls and opens model selection from r
   await userEvent.keyboard("{Enter}");
   await expect.element(slider).toBeEnabled();
   await expect.element(slider).toHaveAttribute("aria-valuetext", "Low");
+  await persistent.click();
+  await slider.click({ position: { x: 4, y: 12 } });
+  await expect.element(persistent).toHaveAttribute("aria-pressed", "false");
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "Low");
+  await persistent.click();
+  await slider.click({ position: { x: slider.element().clientWidth - 4, y: 12 } });
+  await expect.element(slider).toHaveAttribute("aria-valuetext", "High");
   await userEvent.keyboard("{Escape}");
   await expect.element(slider).not.toBeInTheDocument();
   await screen.rerender(
@@ -275,7 +283,11 @@ it.each([
             id: "reasoningEffort",
             label: "Reasoning effort",
             type: "select",
-            options: [...levels, { id: "ultra", label: "Ultra" }],
+            options: [
+              ...levels,
+              { id: "ultra", label: "Ultra" },
+              { id: "persistent", label: "Persistent" },
+            ],
           },
           speed,
         ]}
@@ -288,6 +300,7 @@ it.each([
     const slider = page.getByRole("slider", { name: "Science preset" });
     await expect.element(slider).toBeVisible();
     await expect.element(slider).toHaveAttribute("max", "5");
+    await expect.element(page.getByRole("button", { name: "Persistent" })).not.toBeInTheDocument();
     await expect.element(slider).toHaveFocus();
     await page.getByRole("button", { name: "Speed: Normal. Switch to Fast", exact: true }).click();
     await expect
@@ -328,8 +341,13 @@ it.each([
     await expect.element(normalTrigger).not.toHaveAccessibleName(/Fast|Ultrafast/);
     expect(normalTrigger.element().querySelector("svg.lucide-zap")).toBeNull();
 
-    await slider.click();
-    await userEvent.keyboard("{End}");
+    const width = slider.element().clientWidth;
+    await userEvent.dragAndDrop(slider, slider, {
+      sourcePosition: { x: 4, y: 12 },
+      targetPosition: { x: width - 4, y: 12 },
+      steps: 12,
+    });
+    expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenLastCalledWith(instanceId, "test-model", {
       sciencePreset: presets[5]!.modelSelection,
       focusComposer: false,
@@ -344,6 +362,11 @@ it.each([
       );
     await expect.element(slider).toHaveValue("5");
     await expect.element(slider).toHaveAttribute("aria-valuetext", "Test model · Ultra");
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(onSelect).toHaveBeenLastCalledWith(instanceId, "test-model", {
+      sciencePreset: presets[3]!.modelSelection,
+      focusComposer: false,
+    });
     const card = slider.element().closest("[data-effort-ultra]")!;
     expect(card.getAttribute("data-effort-ultra")).toBe("true");
     const sparkles = card.querySelector(`.${reasoningStyles.sparkles}`)!;

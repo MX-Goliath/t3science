@@ -116,6 +116,12 @@ it("cycles models and reasoning across providers, skipping unavailable and forbi
   ).toBeNull();
   expect(stepScienceModelPreset(input)).toEqual(presets[3]!.modelSelection);
   expect(
+    stepScienceModelPreset({
+      ...input,
+      presets: presets.map((preset, index) => (index === 2 ? presets[0]! : preset)),
+    }),
+  ).toEqual(presets[3]!.modelSelection);
+  expect(
     stepScienceModelPreset({ ...input, selection: presets[3]!.modelSelection!, direction: -1 }),
   ).toEqual(selection);
   expect(

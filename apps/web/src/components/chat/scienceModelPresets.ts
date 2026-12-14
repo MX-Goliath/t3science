@@ -11,23 +11,37 @@ import {
 import { getProviderModelCapabilities } from "../../providerModels";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import type { ModelEsque } from "./providerIconUtils";
-import { getReasoningAppearance, hasPersistentEffort } from "./reasoningAppearance";
+import { getReasoningAppearance, inheritScienceModel } from "./reasoningAppearance";
 import { withImplicitFastModeDefault } from "@t3tools/shared/model";
+
+// Older clients allowed the chat-only Persistent mode to be saved in a preset.
+export function sciencePresetSelection(preset: ScienceModelPreset) {
+  return preset.modelSelection && inheritScienceModel(preset.modelSelection);
+}
+
+export function scienceModelEffort(
+  selection: ModelSelection,
+  entries: readonly ProviderInstanceEntry[],
+) {
+  const entry = entries.find((entry) => entry.instanceId === selection.instanceId);
+  if (!entry) return { label: null, ultra: false };
+  const caps = getProviderModelCapabilities(entry.models, selection.model, entry.driverKind, true);
+  const descriptors = getProviderOptionDescriptors({ caps, selections: selection.options });
+  const appearance = getReasoningAppearance(descriptors);
+  const descriptor = descriptors.find(
+    (option) => option.type === "select" && isReasoningSelect(option),
+  );
+  return {
+    ultra: appearance.ultra,
+    label: appearance.label ?? (descriptor ? getProviderOptionCurrentLabel(descriptor) : null),
+  };
+}
 
 export function scienceModelEffortLabel(
   selection: ModelSelection,
   entries: readonly ProviderInstanceEntry[],
 ) {
-  const entry = entries.find((entry) => entry.instanceId === selection.instanceId);
-  if (!entry) return null;
-  const caps = getProviderModelCapabilities(entry.models, selection.model, entry.driverKind, true);
-  const descriptors = getProviderOptionDescriptors({ caps, selections: selection.options });
-  const appearance = getReasoningAppearance(descriptors);
-  if (appearance.label) return appearance.label;
-  const descriptor = descriptors.find(
-    (option) => option.type === "select" && isReasoningSelect(option),
-  );
-  return descriptor ? getProviderOptionCurrentLabel(descriptor) : null;
+  return scienceModelEffort(selection, entries).label;
 }
 
 export function sciencePresetMatches(
@@ -85,14 +99,16 @@ export function stepScienceModelPreset(input: {
   getModelDisabledReason: (instanceId: ProviderInstanceId, model: string) => string | null;
   direction: 1 | -1;
 }) {
-  if (hasPersistentEffort(input.selection.options)) return null;
-  const current = input.presets.findIndex((preset) =>
-    sciencePresetMatches(preset.modelSelection, input.selection, input.entries),
+  const selections = input.presets.map(sciencePresetSelection);
+  const matches = selections.map((selection) =>
+    sciencePresetMatches(selection, input.selection, input.entries),
   );
+  const current = matches.indexOf(true);
   const start = current < 0 ? (input.direction > 0 ? -1 : 0) : current;
   for (let offset = 1; offset <= input.presets.length; offset++) {
     const index = (start + input.direction * offset + input.presets.length) % input.presets.length;
-    const selection = input.presets[index]?.modelSelection;
+    if (matches[index] && index !== current) continue;
+    const selection = selections[index];
     if (
       selection &&
       !sciencePresetDisabledReason(
