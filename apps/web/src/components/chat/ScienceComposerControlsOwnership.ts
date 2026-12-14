@@ -18,6 +18,7 @@ export function useSciencePickerPlacement() {
  * The rule: Permissions have exactly one visible home and composer.mode exactly one target.
  */
 export function resolveComposerControlsOwnership(input: {
+  readonly permissionsShownInStrip: boolean;
   /** Non-default permissions show their label when there is room. */
   readonly matchesDefault: boolean;
   /** The model has an effort (traits) menu, which then always holds Permissions. */
@@ -31,14 +32,14 @@ export function resolveComposerControlsOwnership(input: {
       ? ("icon" as const)
       : ("label" as const)
     : ("icon" as const);
-  const showModeBlock = true;
+  const showModeBlock = !input.permissionsShownInStrip;
   const blockIds = [
     ...(input.hasTraits ? ["traits" as const] : []),
     ...(showModeBlock ? ["mode" as const] : []),
   ];
   const hiddenFor = (count: number) => blockIds.slice(blockIds.length - count);
   const overflowShowsPermissionsFor = (hidden: ReadonlyArray<string>) =>
-    hidden.includes(input.hasTraits ? "traits" : "mode");
+    showModeBlock && hidden.includes(input.hasTraits ? "traits" : "mode");
   const overflowHasContent = (hidden: ReadonlyArray<string>) =>
     hidden.includes("traits") || overflowShowsPermissionsFor(hidden);
 

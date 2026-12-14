@@ -4,7 +4,7 @@ import { ComposerPermissionsSection as ScienceComposerPermissionsSection } from 
 import { cn } from "~/lib/utils";
 import type { EnvironmentId, ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { use } from "react";
+import { use, useRef } from "react";
 import { T, useGT, useMessages } from "gt-react";
 
 import { shortcutLabelForCommand } from "../keybindings";
@@ -18,7 +18,7 @@ import { primaryServerKeybindingsAtom } from "../state/server";
 import { HiddenThreadContext } from "./chat/backgroundThread";
 import { ComposerControl } from "./chat/ComposerControl";
 import { ComposerPermissionsSection } from "./chat/ComposerFooterControls";
-import { useComposerMenuProps } from "./chat/composerEventScope";
+import { focusRequestedPermission, useComposerMenuProps } from "./chat/composerEventScope";
 import { useComposerMenuState } from "./chat/useComposerMenuState";
 import {
   resolveCompatibleRuntimeMode,
@@ -60,6 +60,7 @@ export function ComposerContextPermissions(props: {
     useProviderRuntimeModeLimits(limitsFor),
   );
   const composerMenuProps = useComposerMenuProps();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useComposerMenuState(use(HiddenThreadContext));
   const {
     icon: Icon,
@@ -68,12 +69,18 @@ export function ComposerContextPermissions(props: {
   } = (scienceComposer ? scienceRuntimeModeConfig : runtimeModeConfig)[mode];
   const localizedLabel = messages(label);
   return (
-    <Menu open={open} onOpenChange={setOpen}>
+    <Menu
+      open={open}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={(isOpen) => focusRequestedPermission(isOpen, triggerRef.current)}
+    >
       <SharedTooltipTrigger
         render={
           <MenuTrigger
             render={
               <ComposerControl
+                ref={triggerRef}
+                data-composer-shortcut={scienceComposer ? "composer.mode" : undefined}
                 size="xs"
                 className="ms-auto min-w-0 shrink-0"
                 aria-label={gt`Permissions: ${{ label: localizedLabel }}`}

@@ -2200,15 +2200,19 @@ export default function ChatView(props: ChatViewProps) {
           providerSubagentModels,
           reportedModelSelection,
         );
+  const projectlessScienceChat =
+    settings.scienceComposer && (activeProjectIsScratch || isGeneralChat);
   const showComposerContextStrip =
     !embedded &&
     shouldShowComposerContextStrip({
-      isDraftHeroState,
+      alwaysShow: isDraftHeroState || projectlessScienceChat,
       persistInActiveThreads: settings.persistComposerContextStrip,
       hasActiveProject: activeProject !== null && !showProviderSubagentBar,
       isGitRepo,
       showEnvironmentIndicator: showComposerEnvironmentIndicator,
     });
+  const permissionsShownInStrip =
+    showComposerContextStrip && (!isServerThread || settings.scienceComposer);
   const terminalShortcutLabelOptions = {
     context: {
       terminalFocus: true,
@@ -4501,9 +4505,7 @@ export default function ChatView(props: ChatViewProps) {
                                                 : projectCloneSendBlockReason))
                                 }
                                 isPreparingWorktree={isPreparingWorktree && !sendQueuesBehindSetup}
-                                permissionsShownInStrip={
-                                  showComposerContextStrip && !isServerThread
-                                }
+                                permissionsShownInStrip={permissionsShownInStrip}
                                 queuedRunsControl={
                                   settings.scienceComposer ? queuedRunsControl : null
                                 }
@@ -4653,7 +4655,8 @@ export default function ChatView(props: ChatViewProps) {
                                   projectId={activeThread.projectId}
                                   worktreePath={activeThread.worktreePath}
                                   isServerThread={isServerThread}
-                                  showGitControls={workspaceModesOffered}
+                                  showGitControls={!projectlessScienceChat && workspaceModesOffered}
+                                  alwaysShowEnvironment={projectlessScienceChat}
                                   showBranchControls={isGitRepo}
                                   {...(routeKind === "draft" && draftId ? { draftId } : {})}
                                   onEnvModeChange={onEnvModeChangeStable}
@@ -4685,7 +4688,7 @@ export default function ChatView(props: ChatViewProps) {
                                       : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
-                                  {...(isServerThread && !settings.scienceComposer
+                                  {...(!permissionsShownInStrip
                                     ? {}
                                     : {
                                         trailing: (

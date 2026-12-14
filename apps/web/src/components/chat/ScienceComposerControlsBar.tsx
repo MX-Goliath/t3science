@@ -67,6 +67,7 @@ export function ComposerControlsBar(props: {
   includePlanAgent?: boolean | undefined;
   effortDisplay: EffortDisplay;
   compatibleRuntimeMode: RuntimeMode;
+  permissionsShownInStrip: boolean;
   defaultRuntimeMode: RuntimeMode | undefined;
   compatibleRuntimeModeOptions: ReadonlyArray<RuntimeModeOption>;
   handleRuntimeModeChange: (mode: RuntimeMode) => void;
@@ -297,6 +298,7 @@ export function ComposerControlsBar(props: {
     effortOwnsModeShortcut,
     overflowShowsPermissions,
   } = resolveComposerControlsOwnership({
+    permissionsShownInStrip: props.permissionsShownInStrip,
     matchesDefault: accessMatchesDefault,
     hasTraits: providerTraitsPicker !== null,
     collapsed: composerControlsCollapsed,

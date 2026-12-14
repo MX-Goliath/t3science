@@ -86,6 +86,7 @@ function Controls({
         onPromptEdit={() => {}}
         effortDisplay="label"
         compatibleRuntimeMode="full-access"
+        permissionsShownInStrip={false}
         defaultRuntimeMode="full-access"
         compatibleRuntimeModeOptions={[]}
         handleRuntimeModeChange={() => {}}

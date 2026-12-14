@@ -3,6 +3,7 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
   type EnvironmentId,
+  isGeneralChatsProjectId,
   type ProjectId,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
@@ -41,7 +42,10 @@ export function useLogicalProjectEnvironments(
       machine: resolveEnvironmentMachineKind(environment?.serverConfig ?? null),
     });
   };
-  if (scratchDraft) {
+  if (isGeneralChatsProjectId(activeProject.id)) {
+    // General chats are scoped to their host and excluded from useProjects().
+    pushEnvironment(activeProject.environmentId, activeProject.id);
+  } else if (scratchDraft) {
     for (const environment of environments) {
       const scratchRoot = availableScratchWorkspaceRoot(
         environment.connection.phase,

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { resolveComposerControlsOwnership } from "./ScienceComposerControlsOwnership";
 
 const base = {
+  permissionsShownInStrip: false,
   matchesDefault: true,
   hasTraits: true,
   collapsed: false,
@@ -10,6 +11,21 @@ const base = {
 };
 
 describe("resolveComposerControlsOwnership", () => {
+  it("leaves permissions and their shortcut in the strip even when effort overflows", () => {
+    const result = resolveComposerControlsOwnership({
+      ...base,
+      permissionsShownInStrip: true,
+      matchesDefault: false,
+      measuredHiddenBlockCount: 2,
+    });
+    expect(result).toMatchObject({
+      showModeBlock: false,
+      hiddenBlockIds: ["traits"],
+      effortOwnsModeShortcut: false,
+      overflowShowsPermissions: false,
+    });
+  });
+
   it("keeps the permissions icon at the default with its own composer.mode target", () => {
     const result = resolveComposerControlsOwnership(base);
     expect(result).toMatchObject({
