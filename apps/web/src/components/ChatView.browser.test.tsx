@@ -38,7 +38,7 @@ import {
   type FakeDriver,
 } from "../../test/fakeEnvironment";
 import { act, render, stubGlobal } from "../../test/render";
-import "~/index.css";
+import appCss from "~/index.css?inline";
 
 const PNG = Uint8Array.from(
   atob(
@@ -1074,6 +1074,10 @@ it("pins and unpins an attachment from the composer thumbnail menu", async () =>
 });
 
 it("enables and disables the Images sidebar entry through settings", async () => {
+  const style = document.createElement("style");
+  style.textContent = appCss;
+  document.head.append(style);
+  using _style = { [Symbol.dispose]: () => style.remove() };
   const viewport = { width: window.innerWidth, height: window.innerHeight };
   await page.viewport(1280, 900);
   await using _viewport = {
