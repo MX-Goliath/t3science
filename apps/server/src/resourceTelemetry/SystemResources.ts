@@ -1,6 +1,6 @@
 import * as NodeOS from "node:os";
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect FileSystem has no statfs query.
-import * as NodeFSP from "node:fs/promises";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect FileSystem has no statfs query.
+import * as NodeFS from "node:fs";
 import type { SystemResourcesSnapshot } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cache from "effect/Cache";
@@ -190,7 +190,7 @@ const make = Effect.gen(function* () {
       mounts(yield* readFile("/proc/self/mountinfo")),
       (mount) =>
         Effect.tryPromise({
-          try: () => NodeFSP.statfs(mount.mountPath),
+          try: () => NodeFS.promises.statfs(mount.mountPath),
           catch: (cause) => new DiskReadError({ mountPath: mount.mountPath, cause }),
         }).pipe(
           Effect.timeout("500 millis"),

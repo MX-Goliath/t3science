@@ -149,10 +149,10 @@ function RestoreBranchHarness(props: {
   props.onShortcuts?.(lifecycle.shortcuts);
   return (
     <>
-      {lifecycle.backgroundWorkBanner?.actions}
+      {lifecycle.backgroundWorkNow?.userAction?.actions}
       {lifecycle.childInputNow?.description}
       {lifecycle.childInputNow?.actions}
-      {lifecycle.workNow?.actions}
+      {lifecycle.backgroundWorkNow?.background?.actions}
       <button
         type="button"
         disabled={lifecycle.isRestoringThreadBranch}

@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Observe the statfs adapter absent from Effect FileSystem.
-import * as NodeFSP from "node:fs/promises";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Observe the statfs adapter absent from Effect FileSystem.
+import * as NodeFS from "node:fs";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -10,8 +10,6 @@ import { ChildProcessSpawner } from "effect/process";
 import * as TestClock from "effect/testing/TestClock";
 import { vi } from "vite-plus/test";
 import * as SystemResources from "./SystemResources.ts";
-
-vi.mock("node:fs/promises", { spy: true });
 
 function host(options: {
   platform?: NodeJS.Platform;
@@ -90,7 +88,7 @@ describe("SystemResources", () => {
     "includes mounted local disks, unescapes paths and drops network, virtual and duplicate mounts",
     () =>
       Effect.gen(function* () {
-        using statfs = vi.spyOn(NodeFSP, "statfs").mockImplementation(async () => ({
+        using statfs = vi.spyOn(NodeFS.promises, "statfs").mockImplementation(async () => ({
           type: 0,
           bsize: 4096,
           blocks: 1000,

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The protocol serves local Electron assets.
+/* oxlint-disable effecttsgo/node-builtin-import -- The protocol serves local Electron assets. */
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

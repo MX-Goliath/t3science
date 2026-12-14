@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Pure ZIP/path validation helpers run at the Node/Electron boundary.
+/* oxlint-disable effecttsgo/node-builtin-import -- Pure ZIP/path validation helpers run at the Node/Electron boundary. */
 import * as NodePath from "node:path";
 
 export const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;

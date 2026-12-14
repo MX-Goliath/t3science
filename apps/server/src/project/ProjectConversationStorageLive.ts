@@ -251,7 +251,7 @@ const makeProjectConversationStorage = Effect.gen(function* () {
           cause.reason._tag === "NotFound" ? Effect.succeedNone : Effect.fail(cause),
       }),
     );
-    if (Option.isNone(raw)) return Option.none<Schema.Schema.Type<typeof Manifest>>();
+    if (Option.isNone(raw)) return Option.none<typeof Manifest.Type>();
     return Option.some(yield* decodeManifest(raw.value));
   });
 

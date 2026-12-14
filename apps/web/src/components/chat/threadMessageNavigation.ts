@@ -75,6 +75,10 @@ export function useThreadMessageNavigation(input: {
       viewport: viewport.current,
       listIdentityKey: request.threadKey,
       listOpenedOn: request.threadKey,
+      // The list has already opened. Only the requested message controls this scroll.
+      anchorLastUserMessage: false,
+      onLeftEnd: () => {},
+      onAligned: () => {},
       citationPending: false,
       releaseForFind: true,
       rememberedPosition: {

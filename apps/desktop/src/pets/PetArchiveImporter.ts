@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - ZIP extraction is an Electron main-process filesystem boundary.
+/* oxlint-disable effecttsgo/node-builtin-import -- ZIP extraction is an Electron main-process filesystem boundary. */
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";

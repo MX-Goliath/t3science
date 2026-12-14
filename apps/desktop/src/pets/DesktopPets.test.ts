@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Persistence tests create isolated local userdata.
+/* oxlint-disable effecttsgo/node-builtin-import -- Persistence tests create isolated local userdata. */
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import * as NodeOS from "node:os";

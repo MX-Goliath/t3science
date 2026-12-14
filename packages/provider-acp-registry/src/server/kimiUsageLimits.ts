@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - use a direct loopback connection for Kimi's ephemeral token.
+/* oxlint-disable effecttsgo/node-builtin-import -- use a direct loopback connection for Kimi's ephemeral token. */
 import * as NodeHttp from "node:http";
 import type { ServerProviderUsageWindow } from "@t3tools/contracts";
 import {

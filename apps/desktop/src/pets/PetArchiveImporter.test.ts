@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - The test exercises a real local ZIP fixture.
+/* oxlint-disable effecttsgo/node-builtin-import -- The test exercises a real local ZIP fixture. */
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
