@@ -9,6 +9,7 @@ import * as Schema from "effect/Schema";
 import { appAtomRegistry } from "../state/atom-registry";
 import { clearThreadComposerErrorsForEnvironment } from "../state/thread-composer-error";
 import { clearThreadOutboxEnvironment } from "../state/thread-outbox-removal";
+import { forgetDraftLedger } from "../state/offlineDraftLedger";
 import { clearComposerDraftsEnvironment } from "../state/use-composer-drafts";
 import { mobileThreadTriageOutboxStore } from "../state/thread-triage-outbox-storage";
 
@@ -42,6 +43,7 @@ export const layer = Layer.succeed(
         [
           settle("outbox", clearThreadOutboxEnvironment),
           settle("drafts", clearComposerDraftsEnvironment),
+          settle("drafts", forgetDraftLedger),
           Effect.sync(() => clearIssueCommentDraftsEnvironment(appAtomRegistry, environmentId)),
           Effect.sync(() => clearThreadComposerErrorsForEnvironment(environmentId)),
           Effect.ignore(mobileThreadTriageOutboxStore.clearEnvironment(environmentId)),

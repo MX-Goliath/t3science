@@ -16,19 +16,29 @@ import { startOpeningEnvironmentThread } from "./threads";
 
 const loads = vi.hoisted(() => [] as string[]);
 
-vi.mock("../connection/runtime", () => ({ connectionAtomRuntime: {} }));
-vi.mock("../connection/catalog", () => ({ environmentCatalog: {} }));
-vi.mock("./shell", () => ({ environmentShell: {} }));
-vi.mock("@t3tools/client-runtime/state/threads", async (importOriginal) => {
+vi.mock("../connection/runtime", async () => {
   const { Atom } = await import("effect/reactivity");
+  const Layer = await import("effect/Layer");
+  return { connectionAtomRuntime: Atom.runtime(Layer.empty) };
+});
+vi.mock("../connection/catalog", () => ({ environmentCatalog: {} }));
+vi.mock("./shell", async () => {
+  const { Atom } = await import("effect/reactivity");
+  const { EMPTY_SHELL_STATE } = await import("@t3tools/client-runtime/state/shell");
+  const empty = Atom.make(EMPTY_SHELL_STATE);
+  return { environmentShell: { stateValueAtom: () => empty } };
+});
+vi.mock("@t3tools/client-runtime/state/threads", async (importOriginal) => {
+  const { AsyncResult, Atom } = await import("effect/reactivity");
+  const actual = await importOriginal<typeof import("@t3tools/client-runtime/state/threads")>();
   const stateAtom = Atom.family((key: string) =>
     Atom.make(() => {
       loads.push(key);
-      return null;
+      return AsyncResult.success(actual.EMPTY_ENVIRONMENT_THREAD_STATE);
     }),
   );
   return {
-    ...(await importOriginal<object>()),
+    ...actual,
     createThreadFamilyAtoms: () => ({}),
     createOlderSettledThreadAtoms: () => ({}),
     createThreadEnvironmentAtoms: () => ({}),

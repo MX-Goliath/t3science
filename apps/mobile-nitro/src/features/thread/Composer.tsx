@@ -94,6 +94,8 @@ import {
   setFreshSessionPending,
   setKeepFullHistory,
   useComposerDraftsReady,
+  composerState,
+  setDraftProject,
 } from "../../state/composerDrafts.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { preferencesAtom } from "../../state/preferences.ts";
@@ -728,13 +730,17 @@ export function Composer(props: {
     latestReplaceDraft.current = replaceDraft;
   });
 
-  // A composer that opened before the saved drafts were read takes its own once they are.
   const draftsReady = useComposerDraftsReady();
+  const savedText = useAtomValue(composerState, (value) => value.drafts[composerKey]?.text ?? "");
   useEffect(() => {
-    if (!draftsReady || draftRef.current !== "") return;
-    const saved = readComposerDraft(composerKey).text;
-    if (saved !== "") latestReplaceDraft.current(saved);
-  }, [draftsReady, composerKey]);
+    if (
+      draftsReady &&
+      !handingOff &&
+      savedText !== draftRef.current &&
+      savedText === readComposerDraft(composerKey).text
+    )
+      latestReplaceDraft.current(savedText);
+  }, [draftsReady, composerKey, savedText, handingOff]);
   const environmentId = props.threadRef.environmentId;
   const freshSession = useAtomValue(freshSessionAtom(composerKey));
   const connected = useAtomValue(
@@ -949,6 +955,7 @@ export function Composer(props: {
     if (props.onSend) {
       // The text stays until the receiver leaves this screen; the thread's composer reads the
       // stored draft, so only that clears. Held until it answers, so a running upload finishes.
+      const draftProject = readComposerDraft(composerKey).projectId;
       clearComposerDraft(composerKey);
       setHandingOff(true);
       const failure = await props.onSend(text, sending, context).catch((error: unknown) => {
@@ -964,6 +971,7 @@ export function Composer(props: {
         return;
       }
       setHandingOff(false);
+      if (draftProject) setDraftProject(composerKey, draftProject);
       settle(failure);
       return;
     }

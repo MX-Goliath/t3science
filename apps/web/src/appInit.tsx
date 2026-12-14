@@ -1,3 +1,4 @@
+import { installDraftSync } from "./state/offlineWorkspace";
 import {
   scopedThreadKey,
   scopeProjectRef,
@@ -314,6 +315,7 @@ export function startAppServices(): AppRouter {
   installCommandPaletteCommands(router);
   registerOpenFavoriteEditorCommand();
   startThreadOverlayRetention(router);
+  installDraftSync();
   // Drafts promote as their server threads arrive, wherever the user is.
   subscribeDraftThreadPromotion({
     registry: appAtomRegistry,

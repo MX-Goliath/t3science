@@ -1,3 +1,4 @@
+import { withOfflineHistory } from "@t3tools/client-runtime/state/offline-workspace";
 import {
   type ActiveTurnComposerAction,
   resolveComposerDispatchMode,
@@ -42,7 +43,11 @@ import { readPreferences } from "./preferences.ts";
 import { appAtomRegistry } from "./registry.ts";
 import { serverEnvironment } from "./server.ts";
 
-export const environmentThreads = createEnvironmentThreadStateAtoms(connectionAtomRuntime);
+export const environmentThreads = withOfflineHistory(
+  connectionAtomRuntime,
+  environmentShell.stateValueAtom,
+  createEnvironmentThreadStateAtoms(connectionAtomRuntime),
+);
 
 /**
  * New threads still in the outbox, by scoped key. The server has not created them, and a thread

@@ -1,3 +1,6 @@
+import { resumeSavedChat, type SavedChat } from "../../state/offlineWorkspace.ts";
+import { clearComposerDraft } from "../../state/composerDrafts.ts";
+import { openNewChatWithDraft } from "../../navigation/rootNavigation.ts";
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentMachineKind } from "@t3tools/contracts";
@@ -111,7 +114,7 @@ function UnsentDivider(props: { readonly sidebarPane: boolean }) {
  * environment reconnects, or one the server refused, which waits for Retry or Delete.
  */
 export function PendingTaskRow(props: {
-  readonly task: PendingTask;
+  readonly task: PendingTask | SavedChat;
   readonly showDivider: boolean;
   readonly environmentLabel: string | null;
   readonly machine: EnvironmentMachineKind | undefined;
@@ -142,13 +145,31 @@ export function PendingTaskRow(props: {
       destructive: true,
     },
   ];
-  const handleAction = (id: string): Promise<boolean> =>
-    id === "retry" ? retryQueuedChat(task.messageId).then(() => true) : confirmDelete(task);
+  const handleAction = async (id: string): Promise<boolean> => {
+    if ("messageId" in task)
+      return id === "retry"
+        ? retryQueuedChat(task.messageId).then(() => true)
+        : confirmDelete(task);
+    const confirmed = await confirmAlert({
+      title: m(msg("Discard draft?")),
+      message: task.title,
+      confirmTitle: m(msg({ context: "verb, thread action" })`Delete`),
+      destructive: true,
+    });
+    if (confirmed) clearComposerDraft(task.key);
+    return confirmed;
+  };
 
   const titleInset = project === null ? 0 : PROJECT_ICON_SIZE + 8;
   const row = (
     <Pressable
-      onPress={() => void openTask(task, props.environmentLabel)}
+      onPress={() => {
+        if ("messageId" in task) void openTask(task, props.environmentLabel);
+        else {
+          resumeSavedChat(task);
+          openNewChatWithDraft();
+        }
+      }}
       style={sidebarPane ? rowStyles.sidebarBg : rowStyles.screenBg}
     >
       <View
@@ -207,7 +228,9 @@ export function PendingTaskRow(props: {
           numberOfLines={failed ? 2 : 1}
           layout={{ marginTop: 4, marginLeft: titleInset }}
         >
-          {task.failure ?? m(msg("Sends on reconnect"))}
+          {"messageId" in task
+            ? (task.failure ?? m(msg("Sends on reconnect")))
+            : m(msg({ context: "noun, the draft being dictated into" })`Draft`)}
         </Text>
         {task.branch !== null || props.environmentLabel !== null ? (
           <View

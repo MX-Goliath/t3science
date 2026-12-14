@@ -79,6 +79,14 @@ Shortcuts while a turn is running:
 
 Slash commands (such as `/compact` or `/context`) wait for the current turn to finish rather than steering into it. [Goal](#goals) commands are the exception.
 
+## Continue a text draft on another device
+
+Connect your phone to each server once and allow it to load your projects. Away from the network, open a recent thread, start a draft in a project, or choose **No project**. Type and leave the composer as usual. When the app reconnects to that server, the draft appears on your other connected devices. Open the app on your phone after returning if it was suspended. Only **Send** starts or queues a task.
+
+Text drafts sync through the server with other clients that can operate that environment. Drafts with attachments or attached context stay on their original device. If two devices change the same text independently, the extra version appears as a separate draft in the project.
+
+Mobile downloads a text preview for pinned threads and up to 20 recent threads per project. It includes up to 20 recent messages per thread. Long messages can be shortened. Files and tool calls are excluded from this preview. It reflects the last successful refresh.
+
 ## Queue messages offline on mobile
 
 Mobile keeps local copies of draft attachments so you can preview them and queue messages offline. Uploads resume on reconnect, and drafts/queued messages survive app restarts and T3 Connect sign-out (restored when signing back into the same account).

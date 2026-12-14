@@ -282,6 +282,7 @@ import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts
 import * as ProjectService from "./project/ProjectService.ts";
 import { ProjectConversationStorage } from "./project/ProjectConversationStorage.ts";
 import { threadWorkspaceRoot } from "./project/threadWorkspaceRoot.ts";
+import * as OfflineWorkspace from "./OfflineWorkspace.ts";
 import * as ManagedProjectFolders from "./project/ManagedProjectFolders.ts";
 import * as ThreadWorkspaceService from "./project/ThreadWorkspaceService.ts";
 import { mutateProjectWithClone } from "./project/ProjectMutation.ts";
@@ -1997,6 +1998,7 @@ export const layerWsRpc = (
   settingsClient: ServerSettings.SettingsClient,
   /** Set for a socket from this machine or over Tailscale: its uploads may pass the usual cap. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
+  sharedWorkspace?: OfflineWorkspace.OfflineWorkspace["Service"],
 ) =>
   Layer.effectContext(
     Effect.gen(function* () {
@@ -2015,6 +2017,7 @@ export const layerWsRpc = (
       const projectStore = yield* ProjectStore.ProjectStoreV2;
       const projectService = yield* ProjectService.ProjectService;
       const managedFolders = yield* ManagedProjectFolders.ManagedProjectFolders;
+      const workspace = sharedWorkspace ?? (yield* OfflineWorkspace.make);
       const projectConversationStorage = yield* ProjectConversationStorage;
       const threadWorkspace = yield* ThreadWorkspaceService.ThreadWorkspaceService;
       const eventLoopMonitor = yield* EventLoopMonitor.EventLoopMonitor;
@@ -2558,6 +2561,7 @@ export const layerWsRpc = (
           ...(serverSettings.managedPolicy === undefined
             ? {}
             : { managedPolicy: serverSettings.managedPolicy }),
+          offlineWorkspace: true as const,
           shellResumeCompletionMarker: true,
           shellThreadFamilies: true,
           threadLinkMetadata: true,
@@ -2681,6 +2685,9 @@ export const layerWsRpc = (
       );
 
       const handlers = ServerWsRpcGroup.of({
+        [WS_METHODS.offlineDraftsSubscribe]: () => workspace.updates,
+        [WS_METHODS.offlineDraftWrite]: workspace.write,
+        [WS_METHODS.offlineHistory]: workspace.history,
         [WS_METHODS.issuesList]: (input) => issues.list(input),
         [WS_METHODS.issuesSummaries]: (input) => issues.summaries(input),
         [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -4766,6 +4773,7 @@ export const layer = Layer.unwrap(
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
+    const workspace = yield* OfflineWorkspace.make;
     const sql = yield* SqlClient.SqlClient;
     return HttpRouter.add(
       "GET",
@@ -4850,6 +4858,7 @@ export const layer = Layer.unwrap(
                     ...(isTailscalePeerRequest(request) ? { tailscalePeer: true as const } : {}),
                   }
                 : undefined,
+              workspace,
             ).pipe(
               Layer.provideMerge(RpcSerialization.layerJson),
               // Handler-context reporters see only request defects, not server-wide defects.

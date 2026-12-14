@@ -1,3 +1,4 @@
+import { offlineMessageLabel } from "@t3tools/client-runtime/state/offline-workspace";
 import { isProjectCommandAction, isProjectPromptAction } from "@t3tools/shared/projectScripts";
 import { useCreateProjectThread } from "./use-project-actions";
 import * as Dialog from "../../components/ui/Dialog";
@@ -1501,7 +1502,13 @@ function ThreadRouteContent(
     selectedThread === null ? "" : scopedThreadKey(selectedThread.environmentId, selectedThread.id);
   const delayedConnectionLabel = useDelayedStatus(statusKey, connectionStatusLabel);
   const delayedSyncLabel = useDelayedStatus(statusKey, threadSyncLabel, SYNCING_SHOW_DELAY_MS);
-  const threadStatusLabel = delayedConnectionLabel ?? delayedSyncLabel;
+  const offlineLabel =
+    routeConnectionState !== "connected" &&
+    selectedThreadDetailState.status === "cached" &&
+    !routeEnvironmentRuntime?.connectionAwaitingApproval
+      ? offlineMessageLabel(gt`Offline`, selectedThreadDetail?.messages)
+      : null;
+  const threadStatusLabel = offlineLabel ?? delayedConnectionLabel ?? delayedSyncLabel;
   const syncingMessages =
     delayedConnectionLabel === null &&
     delayedSyncLabel !== null &&

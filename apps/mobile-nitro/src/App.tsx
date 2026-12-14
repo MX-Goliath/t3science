@@ -17,6 +17,7 @@ import { IssuesScreen } from "./features/issues/IssuesScreen.tsx";
 import { HardwareKeyboardCommandProvider } from "./features/keyboard/HardwareKeyboardCommandProvider.tsx";
 import { ForgeListScreen } from "./features/forge/forgeList.tsx";
 import { SettingsTab } from "./features/settings/SettingsTab.tsx";
+import { installDraftSync } from "./state/offlineWorkspace.ts";
 import { installIncomingShareRuntime } from "./features/sharing/incomingShareRuntime.ts";
 import { installAppShortcuts } from "./features/shortcuts/appShortcutsRuntime.ts";
 import { GlobalVoiceInputControl } from "./features/voice/GlobalVoiceInputControl.tsx";
@@ -153,10 +154,12 @@ export function App() {
   useEffect(() => {
     installAppLinks();
     void startThreadOutbox();
+    const stopDrafts = installDraftSync();
     const stopShortcuts = installAppShortcuts();
     const stopShares = installIncomingShareRuntime();
     const stopSplitSync = subscribeTabSplitLayout(syncComposeTabVisibility);
     return () => {
+      stopDrafts();
       stopShortcuts();
       stopShares();
       stopSplitSync();

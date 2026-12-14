@@ -1,3 +1,4 @@
+import { offlineMessageLabel } from "@t3tools/client-runtime/state/offline-workspace";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -378,7 +379,7 @@ function useSyncingMessages(threadRef: ScopedThreadRef, hasDetail: boolean) {
     const timer = setTimeout(() => setShown(true), SYNCING_SHOW_DELAY_MS);
     return () => clearTimeout(timer);
   }, [checkingIn]);
-  return checkingIn && shown;
+  return { syncingMessages: checkingIn && shown, offline: !connected && status === "cached" };
 }
 
 export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspectorPreviewProps }) {
@@ -405,7 +406,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
 
   const items = useAtomValue(environmentThreadDetails.timelineVisibleTurnItemsAtom(threadRef));
   const thread = useAtomValue(environmentThreadDetails.quietThreadAtom(threadRef));
-  const syncingMessages = useSyncingMessages(threadRef, thread !== null);
+  const { syncingMessages, offline } = useSyncingMessages(threadRef, thread !== null);
   const shell = useAtomValue(environmentThreadShells.threadShellAtom(threadRef));
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
   const windowsHost =
@@ -1516,6 +1517,9 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
               // A running git action shows here, like apps/mobile's progress toast.
               subtitle:
                 gitMenu.busy ??
+                (offline
+                  ? offlineMessageLabel(m(msg("Offline")), thread?.projection.messages)
+                  : null) ??
                 (syncingMessages
                   ? m(msg("Syncing messages…"))
                   : environmentLabel !== undefined

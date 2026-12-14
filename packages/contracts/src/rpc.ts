@@ -1,4 +1,12 @@
 import {
+  OfflineDraft,
+  OfflineDraftWrite,
+  OfflineDraftUpdate,
+  OfflineHistoryInput,
+  OfflineHistory,
+  OfflineWorkspaceError,
+} from "./offlineWorkspace.ts";
+import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
   OrchestrationV2SearchThreadResult,
@@ -527,6 +535,9 @@ import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
 
 export const WS_METHODS = {
+  offlineDraftsSubscribe: "offline.draftsSubscribe",
+  offlineDraftWrite: "offline.draftWrite",
+  offlineHistory: "offline.history",
   projectsListEntries: "projects.listEntries",
   projectsListIgnoredFiles: "projects.listIgnoredFiles",
   projectsReadFile: "projects.readFile",
@@ -2745,7 +2756,25 @@ export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthori
   { error: EnvironmentAuthorizationError },
 ) {}
 
+const offlineError = Schema.Union([OfflineWorkspaceError, EnvironmentAuthorizationError]);
+
 export const WsRpcGroup = RpcGroup.make(
+  Rpc.make(WS_METHODS.offlineDraftsSubscribe, {
+    payload: Schema.Struct({}),
+    success: OfflineDraftUpdate,
+    error: offlineError,
+    stream: true,
+  }),
+  Rpc.make(WS_METHODS.offlineDraftWrite, {
+    payload: OfflineDraftWrite,
+    success: Schema.NullOr(OfflineDraft),
+    error: offlineError,
+  }),
+  Rpc.make(WS_METHODS.offlineHistory, {
+    payload: OfflineHistoryInput,
+    success: Schema.Array(OfflineHistory),
+    error: offlineError,
+  }),
   WsIssuesListRpc,
   WsIssuesSummariesRpc,
   WsIssuesDetailRpc,

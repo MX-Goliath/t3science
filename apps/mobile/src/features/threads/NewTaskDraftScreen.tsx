@@ -1,3 +1,4 @@
+import { useDraftProjects, OFFLINE_SCRATCH_ID } from "../../state/offlineScratch";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { DraftEnvironmentControl } from "./DraftEnvironmentControl";
@@ -65,7 +66,7 @@ import {
   updateComposerDraftSettings,
   scheduleUnusedComposerAttachmentCleanup,
 } from "../../state/use-composer-drafts";
-import { useEnvironmentServerConfig, useProjects } from "../../state/entities";
+import { useEnvironmentServerConfig } from "../../state/entities";
 import { useProjectClone } from "../../state/projectClones";
 import { projectEnvironment } from "../../state/projects";
 import { sourceControlEnvironment } from "../../state/sourceControl";
@@ -171,7 +172,7 @@ export function NewTaskDraftScreen(props: {
   const gt = useGT();
   const m = useMessages();
   const [creationMetadata] = useState(makeTurnCommandMetadata);
-  const projects = useProjects();
+  const projects = useDraftProjects();
   const flow = useNewTaskFlow();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
@@ -613,6 +614,7 @@ export function NewTaskDraftScreen(props: {
     const draftKey = flow.draftKey;
     if (
       !selectedProject ||
+      selectedProject.id === OFFLINE_SCRATCH_ID ||
       !draftKey ||
       cloneBlocksStart ||
       !isIncomingShareReady ||
@@ -742,16 +744,18 @@ export function NewTaskDraftScreen(props: {
   if (!selectedProject) return null;
 
   const setupBlockReason =
-    isIncomingShareReady && !isImportingShare
-      ? cloneBlocksStart
-        ? gt`Wait for the project clone to finish.`
-        : flow.submitting
-          ? gt`Starting the thread…`
-          : flow.workspaceMode === "worktree" &&
-              (!flow.isGitRepoKnown || (flow.isGitRepo && !flow.selectedBranchName))
-            ? gt`Choose a base branch before creating a worktree.`
-            : null
-      : gt`Wait for shared content to finish importing.`;
+    selectedProject.id === OFFLINE_SCRATCH_ID
+      ? gt`Waiting for connection…`
+      : isIncomingShareReady && !isImportingShare
+        ? cloneBlocksStart
+          ? gt`Wait for the project clone to finish.`
+          : flow.submitting
+            ? gt`Starting the thread…`
+            : flow.workspaceMode === "worktree" &&
+                (!flow.isGitRepoKnown || (flow.isGitRepo && !flow.selectedBranchName))
+              ? gt`Choose a base branch before creating a worktree.`
+              : null
+        : gt`Wait for shared content to finish importing.`;
   const chooseProject = () => {
     if (isComposerInteractionLocked) {
       return;

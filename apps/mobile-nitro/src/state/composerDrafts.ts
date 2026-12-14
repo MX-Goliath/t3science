@@ -3,6 +3,7 @@ import {
   COMPOSER_CONTEXT_MAX_RECORDS,
   type ComposerContextRecord,
   OrchestrationMessageContext,
+  ProjectId,
 } from "@t3tools/contracts";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { Atom } from "effect/reactivity";
@@ -20,6 +21,7 @@ const DRAFTS_FILE = "composer-drafts.json";
 const SAVE_DELAY_MS = 300;
 
 export interface ComposerDraft {
+  readonly projectId?: ProjectId;
   readonly text: string;
   readonly records: ReadonlyArray<ComposerContextRecord>;
 }
@@ -30,17 +32,22 @@ const DraftsDocument = Schema.Struct({
   version: Schema.Literal(1),
   drafts: Schema.Record(
     Schema.String,
-    Schema.Struct({ text: Schema.String, context: Schema.optional(OrchestrationMessageContext) }),
+    Schema.Struct({
+      text: Schema.String,
+      projectId: Schema.optionalKey(ProjectId),
+      context: Schema.optional(OrchestrationMessageContext),
+    }),
   ),
 });
 const decodeDocument = Schema.decodeUnknownOption(Schema.fromJsonString(DraftsDocument));
 const encodeDocument = Schema.encodeUnknownSync(Schema.fromJsonString(DraftsDocument));
 
-const state = Atom.make<{
+export const composerState = Atom.make<{
   readonly drafts: Readonly<Record<string, ComposerDraft>>;
   readonly ready: boolean;
 }>({ drafts: {}, ready: false }).pipe(Atom.keepAlive, Atom.withLabel("nitro:composer-drafts"));
 
+const state = composerState;
 let loading: Promise<void> | undefined;
 let writes: Promise<void> = Promise.resolve();
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -54,7 +61,11 @@ function load() {
       const saved: Record<string, ComposerDraft> = {};
       if (document?._tag === "Some") {
         for (const [key, draft] of Object.entries(document.value.drafts)) {
-          saved[key] = { text: draft.text, records: draft.context?.records ?? [] };
+          saved[key] = {
+            ...(draft.projectId ? { projectId: draft.projectId } : {}),
+            text: draft.text,
+            records: draft.context?.records ?? [],
+          };
         }
       }
       // Edits made before the file was read win over what it holds.
@@ -66,33 +77,36 @@ function load() {
 
 function scheduleSave() {
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    // After the read, so a save never drops drafts the file holds.
-    writes = writes
-      .then(load)
-      .then(() => {
-        const drafts = Object.fromEntries(
-          Object.entries(appAtomRegistry.get(state).drafts).flatMap(([key, draft]) =>
-            draft.text.trim() === "" && draft.records.length === 0
-              ? []
-              : [
-                  [
-                    key,
-                    {
-                      text: draft.text,
-                      ...(draft.records.length > 0
-                        ? { context: { version: 1 as const, records: draft.records } }
-                        : {}),
-                    },
-                  ] as const,
-                ],
-          ),
-        );
-        return t3Platform().writeCacheFile(DRAFTS_FILE, encodeDocument({ version: 1, drafts }));
-      })
-      // A failed write leaves the draft in memory; the next edit writes again.
-      .catch(() => undefined);
-  }, SAVE_DELAY_MS);
+  timer = setTimeout(() => void flushNitroDrafts(), SAVE_DELAY_MS);
+}
+
+export function flushNitroDrafts() {
+  clearTimeout(timer);
+  // After the read, so a save never drops drafts the file holds.
+  const write = writes.then(load).then(() => {
+    const drafts = Object.fromEntries(
+      Object.entries(appAtomRegistry.get(state).drafts).flatMap(([key, draft]) =>
+        draft.text.trim() === "" && draft.records.length === 0
+          ? []
+          : [
+              [
+                key,
+                {
+                  ...(draft.projectId ? { projectId: draft.projectId } : {}),
+                  text: draft.text,
+                  ...(draft.records.length > 0
+                    ? { context: { version: 1 as const, records: draft.records } }
+                    : {}),
+                },
+              ] as const,
+            ],
+      ),
+    );
+    return t3Platform().writeCacheFile(DRAFTS_FILE, encodeDocument({ version: 1, drafts }));
+  });
+  // A failed write leaves the draft in memory; the next edit writes again.
+  writes = write.catch(() => undefined);
+  return write;
 }
 
 function update(key: string, transform: (draft: ComposerDraft) => ComposerDraft) {
@@ -118,6 +132,11 @@ export function waitForComposerDraftsLoaded(): Promise<void> {
 export function useComposerDraftsReady(): boolean {
   void load();
   return useAtomValue(state, (value) => value.ready);
+}
+
+export function setDraftProject(key: string, projectId: ProjectId) {
+  if (readComposerDraft(key).projectId !== projectId)
+    update(key, (draft) => ({ ...draft, projectId }));
 }
 
 export function setComposerDraftText(key: string, text: string): void {
@@ -166,6 +185,7 @@ export function restoreComposerDraft(
   records: ReadonlyArray<ComposerContextRecord>,
 ): void {
   update(key, (draft) => ({
+    ...draft,
     text:
       text === "" || draft.text === text
         ? draft.text

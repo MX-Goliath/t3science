@@ -1,3 +1,5 @@
+import { OFFLINE_SCRATCH_ID } from "../../state/offlineWorkspace.ts";
+import { msg } from "gt-i18n";
 import { useAtomValue } from "@effect/atom-react";
 import { buildHomeProjectScopes } from "@t3tools/client-runtime/state/home-project-scopes";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
@@ -126,10 +128,30 @@ export function useNewChatContext(draft: NewChatDraft) {
     : projects.length === 1
       ? (projects[0] ?? null)
       : null;
+  const placeholder: EnvironmentProject | null =
+    environmentId && config?.offlineWorkspace && config.scratchWorkspaceRoot
+      ? {
+          environmentId,
+          id: OFFLINE_SCRATCH_ID,
+          isScratch: true,
+          title: m(msg("No project")),
+          workspaceRoot: config.scratchWorkspaceRoot,
+          defaultModelSelection: null,
+          scripts: [],
+          createdAt: config.serverTime ?? "1970-01-01T00:00:00.000Z",
+          updatedAt: config.serverTime ?? "1970-01-01T00:00:00.000Z",
+        }
+      : null;
+  const offlineScratch = target?.connected
+    ? null
+    : (environmentAllProjects.find((p) => isScratchProject(p, config?.scratchWorkspaceRoot)) ??
+      placeholder);
   const explicitProject =
-    draft.projectId === null
-      ? null
-      : (environmentAllProjects.find((entry) => entry.id === draft.projectId) ?? null);
+    draft.projectId === OFFLINE_SCRATCH_ID
+      ? placeholder
+      : draft.projectId === null
+        ? null
+        : (environmentAllProjects.find((entry) => entry.id === draft.projectId) ?? null);
   const project = explicitProject ?? fallbackProject;
   const isScratchDraft =
     project !== null && isScratchProject(project, config?.scratchWorkspaceRoot);
@@ -151,7 +173,7 @@ export function useNewChatContext(draft: NewChatDraft) {
           ),
         )?.title ?? project.title);
   const scratchOffered = (config?.scratchWorkspaceRoot ?? null) !== null;
-  const scratchReady = scratchOffered && target?.connected === true;
+  const scratchReady = scratchOffered && (target?.connected === true || !!offlineScratch);
 
   const branchesResult = useAtomValue(
     environmentId !== null && project !== null && !isScratchDraft && project.workspaceRoot !== ""
@@ -190,6 +212,7 @@ export function useNewChatContext(draft: NewChatDraft) {
     environmentId,
     config,
     projects,
+    offlineScratch,
     scratchOffered,
     scratchReady,
     isScratchDraft,

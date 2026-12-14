@@ -1,3 +1,4 @@
+import { withOfflineHistory } from "@t3tools/client-runtime/state/offline-workspace";
 import { createChildThreadApprovalsAtom } from "@t3tools/client-runtime/state/thread-requests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
@@ -41,7 +42,11 @@ export const threadEnvironment = createThreadEnvironmentAtoms(
   environmentShell.statusAtom,
   environmentShell.commandHistoryAtom,
 );
-export const environmentThreads = createEnvironmentThreadStateAtoms(connectionAtomRuntime);
+export const environmentThreads = withOfflineHistory(
+  connectionAtomRuntime,
+  environmentShell.stateValueAtom,
+  createEnvironmentThreadStateAtoms(connectionAtomRuntime),
+);
 export const environmentThreadDetails = createEnvironmentThreadDetailAtoms(
   environmentThreads.stateAtom,
 );

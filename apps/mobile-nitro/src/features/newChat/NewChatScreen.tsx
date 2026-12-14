@@ -1,3 +1,5 @@
+import { setDraftProject, useComposerDraftsReady } from "../../state/composerDrafts.ts";
+import { OFFLINE_SCRATCH_ID } from "../../state/offlineWorkspace.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -185,6 +187,11 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
     workspaceMode,
     baseBranch,
   };
+  const draftsReady = useComposerDraftsReady();
+  useEffect(() => {
+    if (draftsReady && environmentId && project && !submitting)
+      setDraftProject(`${environmentId}:${draft.threadId}`, project.id);
+  }, [draftsReady, environmentId, project, draft.threadId, submitting]);
   const threadRef = environmentId === null ? null : { environmentId, threadId: draft.threadId };
 
   const addProject = () => {
@@ -193,6 +200,15 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   };
   const selectScratch = async () => {
     if (environmentId === null || !scratchReady || openingScratchRef.current) return;
+    if (context.offlineScratch) {
+      updateNewChat({
+        environmentId,
+        projectId: context.offlineScratch.id,
+        baseBranch: null,
+        repositories: null,
+      });
+      return;
+    }
     openingScratchRef.current = true;
     setOpeningScratch(true);
     const result = await runAtomCommand(
@@ -243,6 +259,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
     mentions: OrchestrationMessageContext | undefined,
   ) => {
     if (submitting) return m(msg("Starting the thread…"));
+    if (project?.id === OFFLINE_SCRATCH_ID) return m(msg("Waiting for connection…"));
     if (cloning) return m(msg("Wait for the project clone to finish."));
     const ready = environmentId !== null && readEnvironmentReady(environmentId);
     if (ready && branchesResult._tag === "Initial" && project !== null && !isScratchDraft)

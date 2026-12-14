@@ -1,3 +1,4 @@
+import { savedChatsAtom, type SavedChat } from "../../state/offlineWorkspace.ts";
 import { useAtomValue } from "@effect/atom-react";
 import type {
   EnvironmentProject,
@@ -193,7 +194,7 @@ type Rows = {
   threadFolder: ThreadRowData;
   threadSlim: ThreadRowData;
   pending: {
-    readonly task: PendingTask;
+    readonly task: PendingTask | SavedChat;
     readonly showDivider: boolean;
     readonly environmentLabel: string | null;
     readonly machine: EnvironmentMachineKind | undefined;
@@ -552,7 +553,9 @@ function ChatsContent() {
   );
   const launching = useAtomValue(launchingChatsAtom);
   const threads = useMemo(() => withLaunchingThreads(shells, launching), [shells, launching]);
-  const allPendingTasks = useAtomValue(pendingTasksAtom);
+  const queued = useAtomValue(pendingTasksAtom);
+  const saved = useAtomValue(savedChatsAtom);
+  const allPendingTasks = useMemo(() => [...saved, ...queued], [saved, queued]);
   const pendingOrder = useAtomValue(pendingThreadOrderAtom);
   const projects = useAtomValue(environmentProjects.projectsAtom);
   const workspaceState = useAtomValue(workspaceStateAtom);

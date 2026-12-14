@@ -260,6 +260,12 @@ const composerDebouncedStorage = createDeferredStorage<StorageValue<ComposerPers
   COMPOSER_PERSIST_DEBOUNCE_MS,
 );
 
+export const draftLedgerKey = (id: string) => `t3science:draft-sync:v1:${id}`;
+
+export function flushOfflineDrafts() {
+  composerDebouncedStorage.flush();
+}
+
 const composerPersistStorage: PersistStorage<ComposerPersistState> = {
   getItem: (name) => {
     const raw = composerDebouncedStorage.getItem(name);
@@ -5036,6 +5042,7 @@ export function clearBackgroundDraftSubmissionByRef(threadRef: ScopedThreadRef):
 }
 
 export function clearComposerDraftsEnvironment(environmentId: EnvironmentId): void {
+  composerDraftBaseStorage.removeItem(draftLedgerKey(environmentId));
   const removedThreadKeys = new Set<string>();
   useComposerDraftStore.setState((state) => {
     for (const [threadKey, draftThread] of Object.entries(state.draftThreadsByThreadKey)) {
