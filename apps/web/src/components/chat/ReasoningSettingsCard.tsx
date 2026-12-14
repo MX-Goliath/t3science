@@ -98,7 +98,7 @@ export function ReasoningSettingsCard(props: {
         ) : (
           <span />
         )}
-        <div className="grid min-w-0 justify-items-center gap-0.5 pb-3 pt-0.5">
+        <div className="grid min-h-13 min-w-0 content-center justify-items-center gap-0.5 pb-3 pt-0.5">
           {label ? (
             <span
               key={label}

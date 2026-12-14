@@ -1,3 +1,4 @@
+import { useSciencePickerPlacement } from "./ScienceComposerControlsOwnership";
 import { T } from "gt-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { ModelName } from "./ModelName";
@@ -159,7 +160,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   }, [isMenuOpen]);
   const view = useOwnerWindow();
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { triggerRef, placement } = useSciencePickerPlacement();
   const popupRef = useRef<HTMLDivElement | null>(null);
   const isCoarsePointer = useMediaQuery({ pointer: "coarse" });
   const size = props.size ?? "sm";
@@ -471,35 +472,16 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         }}
         initialFocus={isCoarsePointer ? popupRef : searchInputRef}
         align={props.popupAlign ?? "start"}
-        anchor={
-          props.isComposerOwned
-            ? () =>
-                triggerRef.current?.closest<HTMLElement>(
-                  "[data-chat-composer-footer-controls], [data-chat-composer-resting-controls]",
-                ) ?? triggerRef.current
-            : undefined
-        }
         data-chat-model-picker-popup
-        style={{
-          viewTransitionName:
-            props.isComposerOwned && isMenuOpen ? "composer-model-picker" : "none",
-        }}
-        // Collision detection measures the positioner, which otherwise includes the virtual list's full height.
-        positionerClassName={
-          props.isComposerOwned && !docked
-            ? "[--science-model-list-height:calc(--spacing(86.5)*1.3*0.6)] max-h-[min(var(--available-height),calc(var(--science-model-list-height)+2px))]"
-            : undefined
-        }
-        {...(props.isComposerOwned || docked
-          ? ({
-              side: props.isComposerOwned ? "bottom" : "top",
-              collisionAvoidance: {
-                side: props.isComposerOwned ? "flip" : "shift",
-                align: "shift",
-                fallbackAxisSide: "none",
-              },
-            } as const)
-          : {})}
+        data-science-picker={props.isComposerOwned && !docked ? "models" : undefined}
+        {...(props.isComposerOwned
+          ? placement
+          : docked
+            ? ({
+                side: "top",
+                collisionAvoidance: { side: "shift", align: "shift", fallbackAxisSide: "none" },
+              } as const)
+            : {})}
         className="before:hidden"
         padding="none"
         touchBackdrop

@@ -1,3 +1,4 @@
+import { useSciencePickerPlacement } from "./ScienceComposerControlsOwnership";
 import { useOwnerWindow } from "../../lib/ownerWindow";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
@@ -28,8 +29,7 @@ import {
   isClaudeUltrathinkPrompt,
   normalizeModelSlug,
 } from "@t3tools/shared/model";
-import { memo, type ReactNode, useRef } from "react";
-import { flushSync } from "react-dom";
+import { memo, type ReactNode } from "react";
 import "./modelPickerTransition.css";
 import { GaugeIcon, ZapIcon } from "lucide-react";
 import {
@@ -357,6 +357,7 @@ interface TraitsMenuContentProps {
   onOpenModelPicker?: () => void;
   modelReset?: ModelResetAction;
   customReasoningContent?: ReactNode;
+  modelPickerOpen?: boolean | undefined;
   customTriggerLabel?: string;
 }
 
@@ -684,6 +685,7 @@ export const TraitsPicker = memo(function TraitsPicker({
   onOpenModelPicker,
   modelReset,
   customReasoningContent,
+  modelPickerOpen,
   customTriggerLabel,
   size = "sm",
   hidden = false,
@@ -700,15 +702,17 @@ export const TraitsPicker = memo(function TraitsPicker({
     onOpenChange?: ((open: boolean) => void) | undefined;
   }) {
   const composerFloatingLayerProps = useComposerMenuProps();
-  const [localMenuOpen, setLocalMenuOpen] = useComposerMenuState(hidden || disabled);
-  const isMenuOpen = !hidden && !disabled && (open ?? localMenuOpen);
+  const [localMenuOpen, setLocalMenuOpen] = useComposerMenuState(
+    hidden || disabled || modelPickerOpen,
+  );
+  const isMenuOpen = !hidden && !disabled && !modelPickerOpen && (open ?? localMenuOpen);
   const setIsMenuOpen = (next: boolean) => {
     setLocalMenuOpen(next);
     onOpenChange?.(next);
   };
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { triggerRef, placement } = useSciencePickerPlacement();
   const view = useOwnerWindow();
-  const openingModelPickerRef = useRef(false);
+  const hasModelPicker = isComposerOwned && onOpenModelPicker !== undefined;
   const {
     visibleDescriptors,
     primarySelectDescriptor,
@@ -797,7 +801,6 @@ export const TraitsPicker = memo(function TraitsPicker({
           details.cancel();
           return;
         }
-        if (open) openingModelPickerRef.current = false;
         setIsMenuOpen(open && !disabled);
       }}
       onOpenChangeComplete={(open) => {
@@ -923,28 +926,14 @@ export const TraitsPicker = memo(function TraitsPicker({
       </Tooltip>
       <MenuPopup
         align="start"
-        anchor={
-          isComposerOwned
-            ? () =>
-                triggerRef.current?.closest<HTMLElement>(
-                  "[data-chat-composer-footer-controls], [data-chat-composer-resting-controls]",
-                ) ?? triggerRef.current
-            : undefined
-        }
+        {...(isComposerOwned ? placement : {})}
         className={
           isComposerOwned ? "w-[calc(--spacing(72)+2px)] max-w-[calc(100vw-2rem)]" : undefined
         }
-        style={{
-          viewTransitionName: isComposerOwned && isMenuOpen ? "composer-model-picker" : "none",
-        }}
+        data-science-picker={hasModelPicker ? "effort" : undefined}
         shadow={isComposerOwned ? "none" : "default"}
         {...(isComposerOwned ? composerFloatingLayerProps : {})}
-        {...(isComposerOwned && onOpenModelPicker
-          ? {
-              finalFocus: () =>
-                openingModelPickerRef.current ? false : composerFloatingLayerProps.finalFocus?.(),
-            }
-          : {})}
+        {...(modelPickerOpen ? { finalFocus: false } : {})}
       >
         {customReasoningContent ?? (
           <TraitsMenuContent
@@ -960,31 +949,7 @@ export const TraitsPicker = memo(function TraitsPicker({
             includePlanAgent={includePlanAgent}
             {...(isComposerOwned ? { isComposerOwned } : {})}
             {...(modelReset ? { modelReset } : {})}
-            {...(onOpenModelPicker
-              ? {
-                  onOpenModelPicker: () => {
-                    openingModelPickerRef.current = true;
-                    const openPicker = () => {
-                      setIsMenuOpen(false);
-                      onOpenModelPicker();
-                    };
-                    if (
-                      !isComposerOwned ||
-                      !view.document.startViewTransition ||
-                      view.matchMedia("(prefers-reduced-motion: reduce)").matches
-                    ) {
-                      openPicker();
-                      return;
-                    }
-                    void view.document
-                      .startViewTransition({
-                        types: ["composer-model-picker"],
-                        update: () => flushSync(openPicker),
-                      })
-                      .finished.catch(() => {});
-                  },
-                }
-              : {})}
+            {...(onOpenModelPicker ? { onOpenModelPicker } : {})}
             {...(descriptorIds ? { descriptorIds } : {})}
             {...persistence}
           />

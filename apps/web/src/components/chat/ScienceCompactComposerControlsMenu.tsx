@@ -1,7 +1,8 @@
+import { useSciencePickerPlacement } from "./ScienceComposerControlsOwnership";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { msg } from "gt-react";
 import { RuntimeMode } from "@t3tools/contracts";
-import { memo, type ReactNode, useRef } from "react";
+import { memo, type ReactNode } from "react";
 import { EllipsisIcon } from "lucide-react";
 import { Menu, MenuPopup, MenuSeparator as MenuDivider, MenuTrigger } from "../ui/menu";
 import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
@@ -16,6 +17,8 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
   runtimeMode: RuntimeMode;
   runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
   traitsMenuContent?: ReactNode;
+  hasReasoningCard: boolean;
+  modelPickerOpen: boolean;
   showPermissions?: boolean;
   size?: "sm" | "xs";
   /** Close the portaled popup when its trigger hides. */
@@ -24,8 +27,8 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
 }) {
   const composerFloatingLayerProps = useComposerMenuProps();
   const size = props.size ?? "sm";
-  const [open, setOpen] = useComposerMenuState(props.hidden);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useComposerMenuState(props.hidden || props.modelPickerOpen);
+  const { triggerRef, placement } = useSciencePickerPlacement();
 
   return (
     <Menu
@@ -53,7 +56,14 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
       >
         <ComposerControlIcon icon={EllipsisIcon} size={size} />
       </MenuTrigger>
-      <MenuPopup align="start" shadow="none" {...composerFloatingLayerProps}>
+      <MenuPopup
+        align="start"
+        shadow="none"
+        {...composerFloatingLayerProps}
+        {...(props.hasReasoningCard ? placement : {})}
+        data-science-picker={props.hasReasoningCard ? "effort" : undefined}
+        {...(props.modelPickerOpen ? { finalFocus: false } : {})}
+      >
         {props.traitsMenuContent ? (
           <>
             {props.traitsMenuContent}

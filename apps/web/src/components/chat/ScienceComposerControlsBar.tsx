@@ -257,6 +257,7 @@ export function ComposerControlsBar(props: {
     includePlanAgent,
     isComposerOwned: true,
     effortDisplay: props.effortDisplay,
+    modelPickerOpen,
     onOpenModelPicker: () => onModelPickerOpenChange(true),
     modelReset: props.modelReset,
     triggerClassName: cn("ps-1.5 pe-1", TEXT_CONTROL_STATES),
@@ -435,6 +436,10 @@ export function ComposerControlsBar(props: {
             runtimeModeOptions={compatibleRuntimeModeOptions}
             size={composerControlsCollapsed ? "xs" : "sm"}
             hidden={composerControlsHidden || hiddenRestingBlockIds.length === 0}
+            hasReasoningCard={
+              Boolean(customReasoningContent) && hiddenRestingBlockIds.includes("traits")
+            }
+            modelPickerOpen={modelPickerOpen}
             traitsMenuContent={
               hiddenRestingBlockIds.includes("traits")
                 ? (customReasoningContent ?? providerTraitsMenuContent)

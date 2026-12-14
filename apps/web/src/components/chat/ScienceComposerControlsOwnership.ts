@@ -1,3 +1,17 @@
+import { useRef } from "react";
+
+export function useSciencePickerPlacement() {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const placement = {
+    anchor: () =>
+      triggerRef.current?.closest<HTMLElement>(
+        "[data-chat-composer-footer-controls], [data-chat-composer-resting-controls]",
+      ) ?? triggerRef.current,
+    collisionAvoidance: { side: "flip", align: "shift", fallbackAxisSide: "none" },
+  } as const;
+  return { triggerRef, placement };
+}
+
 /**
  * Where the permissions control lives, which blocks overflow, and which menu answers the
  * composer.mode shortcut. Blocks are ordered [traits, mode]; the last block overflows first.

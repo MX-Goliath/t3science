@@ -39,7 +39,7 @@
 
 .fill {
   background: #3983fa;
-  transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .card[data-effort-ultra="true"] .fill {
@@ -120,12 +120,17 @@
 
 .thumb {
   transition:
-    left 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    left 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
     scale 150ms;
 }
 
+.slider:active .fill,
 .slider:active .thumb {
-  scale: 1.08;
+  transition-duration: 70ms;
+}
+
+.slider:active .thumb {
+  scale: 1.06;
 }
 
 .range {
@@ -144,13 +149,13 @@
 }
 
 .label {
-  animation: reasoning-settings-reveal 160ms ease-out;
+  animation: reasoning-settings-reveal 120ms ease-out;
 }
 
 @keyframes reasoning-settings-reveal {
   from {
-    opacity: 0;
-    transform: translateY(3px);
+    opacity: 0.55;
+    transform: translateY(2px);
   }
   to {
     opacity: 1;

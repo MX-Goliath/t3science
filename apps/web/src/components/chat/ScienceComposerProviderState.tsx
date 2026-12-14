@@ -72,6 +72,7 @@ type TraitsRenderInput = {
   extraMenuOwnsModeShortcut?: boolean;
   extraMenuHint?: string;
   onOpenModelPicker?: () => void;
+  modelPickerOpen?: boolean;
   modelReset?: ModelResetAction;
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
@@ -233,6 +234,7 @@ function renderTraitsControl(
     extraMenuOwnsModeShortcut,
     extraMenuHint,
     onOpenModelPicker,
+    modelPickerOpen,
     modelReset,
     open,
     onOpenChange,
@@ -281,7 +283,7 @@ function renderTraitsControl(
       {...(extraMenuContent ? { extraMenuContent } : {})}
       {...(extraMenuOwnsModeShortcut ? { extraMenuOwnsModeShortcut } : {})}
       {...(extraMenuHint ? { extraMenuHint } : {})}
-      {...(onOpenModelPicker ? { onOpenModelPicker } : {})}
+      {...(onOpenModelPicker ? { onOpenModelPicker, modelPickerOpen } : {})}
       {...(modelReset ? { modelReset } : {})}
       {...(open !== undefined ? { open } : {})}
       {...(onOpenChange ? { onOpenChange } : {})}
