@@ -44,13 +44,13 @@ const decodeUsageResponse = Schema.decodeUnknownOption(UsageResponse);
 const decodeUsageWindow = Schema.decodeUnknownOption(UsageWindow);
 const decodeResetTime = Schema.decodeUnknownOption(Schema.DateTimeUtcFromString);
 const GO_WINDOWS = [
-  { key: "rolling", id: "go_rolling", kind: "session", label: "Go · Session", minutes: 5 * 60 },
-  { key: "weekly", id: "go_weekly", kind: "weekly", label: "Go · Weekly", minutes: 7 * 24 * 60 },
+  { key: "rolling", id: "go_rolling", kind: "session", label: "Go session", minutes: 5 * 60 },
+  { key: "weekly", id: "go_weekly", kind: "weekly", label: "Go weekly", minutes: 7 * 24 * 60 },
   {
     key: "monthly",
     id: "go_monthly",
     kind: "monthly",
-    label: "Go · Monthly",
+    label: "Go monthly",
     minutes: 30 * 24 * 60,
   },
 ] as const;

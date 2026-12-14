@@ -7,6 +7,7 @@ import {
   type ServerProviderModel,
 } from "@t3tools/contracts";
 import { getComposerProviderState, getComposerReasoningStep } from "./ScienceComposerProviderState";
+import { getComposerReasoningStep as stepUpstream } from "./composerProviderState";
 
 const PROVIDER: ProviderDriverKind = ProviderDriverKind.make("codex");
 const MODEL = "test-model";
@@ -151,6 +152,7 @@ describe("getComposerReasoningStep", () => {
     { id: "low", label: "Low" },
     { id: "medium", label: "Medium", isDefault: true },
     { id: "high", label: "High" },
+    { id: "persistent", label: "Persistent" },
   ];
   const INSTANCE = ProviderInstanceId.make("codex");
 
@@ -170,8 +172,11 @@ describe("getComposerReasoningStep", () => {
     ]),
   };
 
-  function step(input: Partial<Parameters<typeof getComposerReasoningStep>[0]>) {
-    return getComposerReasoningStep({
+  function step(
+    input: Partial<Parameters<typeof getComposerReasoningStep>[0]>,
+    resolve = getComposerReasoningStep,
+  ) {
+    return resolve({
       provider: PROVIDER,
       instanceId: INSTANCE,
       model: MODEL,
@@ -190,7 +195,7 @@ describe("getComposerReasoningStep", () => {
         { id: "200k", label: "200k", isDefault: true },
         { id: "1m", label: "1M" },
       ]),
-      selectDescriptor("reasoningEffort", [...LEVELS, { id: "persistent", label: "Persistent" }]),
+      selectDescriptor("reasoningEffort", LEVELS),
     ]);
     const persistent = selections(["reasoningEffort", "persistent"]);
     expect(step({ models, modelOptions: persistent })).toBeNull();
@@ -202,18 +207,24 @@ describe("getComposerReasoningStep", () => {
         modelOptions: persistent,
       }).modelOptionsForDispatch,
     ).toEqual(persistent);
-    for (const [from, direction, to] of [
-      ["low", -1, "high"],
+    for (const [from, direction, to, resolve] of [
+      ["low", -1, "high", getComposerReasoningStep],
+      ["high", 1, "low", getComposerReasoningStep],
+      ["low", -1, "persistent", stepUpstream],
       ["low", 1, "medium"],
-      ["high", 1, "low"],
+      ["high", 1, "persistent", stepUpstream],
+      ["persistent", 1, "low", stepUpstream],
       ["high", -1, "medium"],
     ] as const) {
       expect(
-        step({
-          models,
-          modelOptions: selections(["contextWindow", "1m"], ["reasoningEffort", from]),
-          direction,
-        }),
+        step(
+          {
+            models,
+            modelOptions: selections(["contextWindow", "1m"], ["reasoningEffort", from]),
+            direction,
+          },
+          resolve,
+        ),
         `${from} by ${direction}`,
       ).toStrictEqual({
         prompt: "Fix the bug",

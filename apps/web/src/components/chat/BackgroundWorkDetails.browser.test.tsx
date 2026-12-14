@@ -37,8 +37,9 @@ vi.mock(import("../../state/orchestration"), async (importOriginal) => {
 });
 
 import { render } from "../../../test/render";
-import { backgroundWorkBannerItem } from "./ThreadActivityBanners";
+import { backgroundWorkNowItems } from "./ThreadActivityBanners";
 import { ComposerBannerStack } from "./ComposerBannerStack";
+import { ThreadNow } from "./ThreadNow";
 
 it("opens full command details for short labels and keeps pending tasks current", async () => {
   const command = "python3 audit.py -j 6\n> scratch/audit.log 2>&1";
@@ -66,7 +67,7 @@ it("opens full command details for short labels and keeps pending tasks current"
     status: "running" | "completed" = "completed",
     explicitItem = true,
   ) => {
-    const banner = backgroundWorkBannerItem({
+    const { background: banner } = backgroundWorkNowItems({
       environmentId: EnvironmentId.make("test"),
       threadId: ThreadId.make("thread"),
       tasks: [
@@ -97,7 +98,11 @@ it("opens full command details for short labels and keeps pending tasks current"
       onStop: async () => undefined,
       onOpenThread: () => undefined,
     });
-    return <ComposerBannerStack items={banner ? [banner] : []} />;
+    return (
+      <ComposerBannerStack
+        items={banner ? [{ ...banner, variant: "default", layout: "inline" }] : []}
+      />
+    );
   };
   await using screen = await render(view("Audit"));
   await screen.getByRole("button", { name: "Details", exact: true }).click();
@@ -105,14 +110,12 @@ it("opens full command details for short labels and keeps pending tasks current"
   await expect.element(page.getByText("Command output stream")).not.toBeInTheDocument();
 
   await screen.rerender(view(command));
-  await expect.element(page.getByRole("heading", { name: "Command", exact: true })).toBeVisible();
+  await vi.waitFor(() => expect(page.getByRole("dialog").element().textContent).toContain(command));
   await screen.rerender(view());
-  await expect.element(page.getByRole("heading", { name: "Command", exact: true })).toBeVisible();
+  await vi.waitFor(() => expect(page.getByRole("dialog").element().textContent).toContain(command));
 
   await screen.rerender(view("Check remaining modules", "running"));
-  await expect
-    .element(page.getByRole("heading", { name: "Check remaining modules" }))
-    .toBeVisible();
+  await expect.element(page.getByRole("dialog").getByText("Check remaining modules")).toBeVisible();
   await expect.element(page.getByText("Command output stream")).toBeVisible();
   await screen.rerender(view("Native fallback", "completed", false));
   await expect.element(page.getByText("Command output stream")).toBeVisible();
@@ -121,7 +124,7 @@ it("opens full command details for short labels and keeps pending tasks current"
 });
 
 it("gives a subagent the same status as the background work line", async () => {
-  const banner = backgroundWorkBannerItem({
+  const { background: banner } = backgroundWorkNowItems({
     environmentId: EnvironmentId.make("test"),
     threadId: ThreadId.make("thread"),
     tasks: [
@@ -138,7 +141,11 @@ it("gives a subagent the same status as the background work line", async () => {
     onStop: async () => undefined,
     onOpenThread: () => undefined,
   });
-  await using screen = await render(<ComposerBannerStack items={banner ? [banner] : []} />);
+  await using screen = await render(
+    <ComposerBannerStack
+      items={banner ? [{ ...banner, variant: "default", layout: "inline" }] : []}
+    />,
+  );
   await expect.element(page.getByText("Waiting · Review refactor diffs")).toBeVisible();
   await screen.getByRole("button", { name: "Details", exact: true }).click();
   await expect
@@ -147,108 +154,122 @@ it("gives a subagent the same status as the background work line", async () => {
 });
 
 it("offers to open a subagent running in a linked environment", async () => {
+  const onOpenThread = vi.fn();
   const remoteItemId = TurnItemId.make("subagent-item-1");
-  const banner = backgroundWorkBannerItem({
-    environmentId: EnvironmentId.make("mac"),
-    threadId: ThreadId.make("parent"),
-    tasks: [
-      {
-        taskId: "remote-task",
-        itemId: remoteItemId,
-        kind: "subagent",
-        description: "Implement Anzen",
-      },
-    ],
-    turnItems: [
-      {
-        id: remoteItemId,
-        threadId: ThreadId.make("parent"),
-        runId: null,
-        nodeId: null,
-        providerThreadId: null,
-        providerTurnId: null,
-        nativeItemRef: null,
-        parentItemId: null,
-        ordinal: 1,
-        status: "running",
-        title: "Implement Anzen",
-        startedAt: null,
-        completedAt: null,
-        updatedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
-        type: "subagent",
-        subagentId: NodeId.make("subagent-1"),
-        origin: "app_owned",
-        driver: ProviderDriverKind.make("remote"),
-        providerInstanceId: ProviderInstanceId.make("remote"),
-        childThreadId: null,
-        remoteChild: {
-          environmentId: EnvironmentId.make("boat"),
-          threadId: ThreadId.make("remote-child"),
-          label: "Boat",
-        },
-        prompt: "",
-        result: null,
-      },
-    ],
-    stopDisabled: false,
-    stopping: false,
-    onStop: async () => undefined,
-    onOpenThread: () => undefined,
-  });
-  await using screen = await render(<ComposerBannerStack items={banner ? [banner] : []} />);
+  await using screen = await render(
+    <ThreadNow
+      attention={null}
+      goal={null}
+      work={
+        backgroundWorkNowItems({
+          environmentId: EnvironmentId.make("mac"),
+          threadId: ThreadId.make("parent"),
+          tasks: [
+            {
+              taskId: "remote-task",
+              itemId: remoteItemId,
+              kind: "subagent",
+              description: "Implement Anzen",
+            },
+          ],
+          turnItems: [
+            {
+              id: remoteItemId,
+              threadId: ThreadId.make("parent"),
+              runId: null,
+              nodeId: null,
+              providerThreadId: null,
+              providerTurnId: null,
+              nativeItemRef: null,
+              parentItemId: null,
+              ordinal: 1,
+              status: "running",
+              title: "Implement Anzen",
+              startedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
+              completedAt: null,
+              updatedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
+              type: "subagent",
+              subagentId: NodeId.make("subagent-1"),
+              origin: "app_owned",
+              driver: ProviderDriverKind.make("remote"),
+              providerInstanceId: ProviderInstanceId.make("remote"),
+              childThreadId: null,
+              remoteChild: {
+                environmentId: EnvironmentId.make("boat"),
+                threadId: ThreadId.make("remote-child"),
+                label: "Boat",
+              },
+              prompt: "",
+              result: null,
+            },
+          ],
+          stopDisabled: false,
+          stopping: false,
+          onStop: async () => undefined,
+          onOpenThread,
+        }).background
+      }
+    />,
+  );
+  await screen.getByRole("button", { name: "Open", exact: true }).click();
+  expect(onOpenThread).toHaveBeenCalledWith("remote-child", "boat");
   await screen.getByRole("button", { name: "Details", exact: true }).click();
-  await expect
-    .element(page.getByRole("dialog").getByRole("button", { name: "Open subagent" }))
-    .toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect.element(dialog.getByRole("heading", { name: "Subagents" })).toBeVisible();
+  const agent = dialog.getByRole("button", { name: "Open subagent: Implement Anzen" });
+  await expect.element(agent.getByText("Running")).toBeVisible();
 });
 
 it("offers Details for a task the line already shows only when the line is cut off", async () => {
-  const view = (width: number) => {
-    const banner = backgroundWorkBannerItem({
-      environmentId: EnvironmentId.make("test"),
-      threadId: ThreadId.make("thread"),
-      tasks: [
-        {
-          taskId: "shell-task",
-          itemId: TurnItemId.make("shell-item"),
-          kind: "command",
-          description: "sleep 600 && echo done",
-          command: "sleep 600 && echo done",
-          awaited: true,
-        },
-      ],
-      // A running command whose output can stream, as OpenCode reports a background shell.
-      turnItems: [
-        {
-          id: TurnItemId.make("shell-item"),
-          threadId: ThreadId.make("thread"),
-          runId: null,
-          nodeId: null,
-          providerThreadId: null,
-          providerTurnId: null,
-          nativeItemRef: null,
-          parentItemId: null,
-          ordinal: 1,
-          status: "running",
-          title: null,
-          startedAt: null,
-          completedAt: null,
-          updatedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
-          type: "command_execution",
-          input: "sleep 600 && echo done",
-        },
-      ],
-      stopDisabled: false,
-      stopping: false,
-      onStop: async () => undefined,
-      onOpenThread: () => undefined,
-    });
-    return (
-      <div style={{ width }}>
-        <ComposerBannerStack items={banner ? [banner] : []} />
-      </div>
-    );
-  };
+  const view = (width: number) => (
+    <div style={{ width }}>
+      <ThreadNow
+        attention={null}
+        goal={null}
+        work={
+          backgroundWorkNowItems({
+            environmentId: EnvironmentId.make("test"),
+            threadId: ThreadId.make("thread"),
+            tasks: [
+              {
+                taskId: "shell-task",
+                itemId: TurnItemId.make("shell-item"),
+                kind: "command",
+                description: "sleep 600 && echo done",
+                command: "sleep 600 && echo done",
+                awaited: true,
+              },
+            ],
+            // A running command whose output can stream, as OpenCode reports a background shell.
+            turnItems: [
+              {
+                id: TurnItemId.make("shell-item"),
+                threadId: ThreadId.make("thread"),
+                runId: null,
+                nodeId: null,
+                providerThreadId: null,
+                providerTurnId: null,
+                nativeItemRef: null,
+                parentItemId: null,
+                ordinal: 1,
+                status: "running",
+                title: null,
+                startedAt: null,
+                completedAt: null,
+                updatedAt: DateTime.makeUnsafe("2026-11-09T00:00:00Z"),
+                type: "command_execution",
+                input: "sleep 600 && echo done",
+              },
+            ],
+            stopDisabled: false,
+            stopping: false,
+            onStop: async () => undefined,
+            onOpenThread: () => undefined,
+          }).background
+        }
+      />
+    </div>
+  );
   await using screen = await render(view(600));
   await expect.element(page.getByText("Waiting · sleep 600 && echo done")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Stop", exact: true })).toBeVisible();
@@ -257,11 +278,9 @@ it("offers Details for a task the line already shows only when the line is cut o
     .not.toBeInTheDocument();
 
   await screen.rerender(view(160));
-  await screen.getByRole("button", { name: "Show title details", exact: true }).click();
-  await expect
-    .element(page.getByRole("dialog").getByText("sleep 600 && echo done", { exact: false }))
-    .toBeVisible();
-  await screen.getByRole("button", { name: "Show title details", exact: true }).click();
+  await screen.getByRole("button", { name: "Details", exact: true }).click();
+  await expect.element(page.getByRole("dialog").getByText("sleep 600 && echo done")).toBeVisible();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
 
   // Once the command prints, Details shows its output even when the line fits.
   commandOutputAtom = commandOutput("ready\n");

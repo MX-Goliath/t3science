@@ -740,6 +740,16 @@ export default function ChatView(props: ChatViewProps) {
   );
   const serverVisibleTurnItems = useQuietThreadVisibleTurnItems(routeThreadDetailRef);
   const serverThreadHistory = useThreadHistory(routeThreadDetailRef);
+  const loadOldestTimelineHistory = (signal: AbortSignal) => {
+    if (routeThreadDetailRef === null) return;
+    return loadEarlierThreadHistory(
+      {
+        environmentId: routeThreadDetailRef.environmentId,
+        input: { threadId: routeThreadDetailRef.threadId, throughStart: true },
+      },
+      { signal },
+    );
+  };
   const hasDeferredTurnWork = serverVisibleTurnItems.some(
     (row) => row.item.deferredWork?.deferredTurn === true,
   );
@@ -2032,6 +2042,9 @@ export default function ChatView(props: ChatViewProps) {
     panelAnimationDurationMs,
   );
   const turnDiffSummaries = useThreadCheckpointSummaries(routeThreadDetailRef);
+  // The revert dialog reads only checkpoints, which keep their identity through tool updates.
+  const checkpoints = serverProjection?.checkpoints;
+  const checkpointScopes = serverProjection?.checkpointScopes;
   const availableRevertTurnCounts = deriveAvailableRevertTurnCounts(serverProjection);
   const threadStartCheckpointAvailable = hasThreadStartCheckpoint(
     serverProjection,
@@ -2452,14 +2465,25 @@ export default function ChatView(props: ChatViewProps) {
         projection: serverProjection,
         shells: childSubagentShells,
       }));
-  const subagentRequests = new Map<ThreadId, "approval" | "user_input">();
-  for (const shell of childSubagentShells) {
-    const request = subagentRequest(shell);
-    if (request) subagentRequests.set(shell.id, request);
+  // Built only from hook outputs that keep their identity, so the compiler reuses the map and
+  // timeline rows skip a render each time this view does.
+  let subagentRequests: ReadonlyMap<ThreadId, "approval" | "user_input"> | undefined;
+  if (rawChildSubagentShells.length > 0) {
+    const runs = serverProjection?.runs;
+    const subagents = serverProjection?.subagents;
+    const rolledBack = partitionProjectionSubagents(
+      runs && subagents ? { runs, subagents } : null,
+    ).rolledBackOnlyChildThreadIds;
+    const next = new Map<ThreadId, "approval" | "user_input">();
+    for (const shell of filterNonRolledBackSubagentShells(rawChildSubagentShells, rolledBack)) {
+      const request = subagentRequest(shell);
+      if (request) next.set(shell.id, request);
+    }
+    if (next.size > 0) subagentRequests = next;
   }
-  const subagentsTabStatus = [...subagentRequests.values()].includes("approval")
+  const subagentsTabStatus = [...(subagentRequests?.values() ?? [])].includes("approval")
     ? ("approval" as const)
-    : subagentRequests.size > 0
+    : subagentRequests !== undefined
       ? ("user_input" as const)
       : hasActiveSubagents
         ? ("running" as const)
@@ -2620,6 +2644,7 @@ export default function ChatView(props: ChatViewProps) {
     attachComposerOverlay: attachFollowComposerOverlay,
   } = useTimelineFollow({
     legendListRef,
+    loadOldestHistory: serverThreadHistory.hasMoreHistory ? loadOldestTimelineHistory : undefined,
     composerTimelineInset,
     routeThreadKey,
     activeThreadKey,
@@ -2931,9 +2956,9 @@ export default function ChatView(props: ChatViewProps) {
   const {
     acknowledgeActiveThreadWoke,
     activeBranchMismatchKey,
-    backgroundWorkBanner,
-    attentionNow,
-    workNow,
+    backgroundWorkNow,
+    unresponsiveNow,
+    stoppingNow,
     childInputNow,
     goalNow,
     handleSwitchCheckoutToThread,
@@ -3676,6 +3701,8 @@ export default function ChatView(props: ChatViewProps) {
   const sendPreviewAnnotationStable = useStableCallback(sendPreviewAnnotation);
   const onComposerResumeStable = useStableCallback(onResume);
   const onComposerCompactContextStable = useStableCallback(onCompactContext);
+  // Rebuilt on every item update but only read from key handlers, so the composer can skip those.
+  const readPromptHistoryStable = useStableCallback(readPromptHistory);
   // Read from the projection the footer renders, so the scroll below sees the new message.
   const pendingGuestMessageIds =
     serverProjection?.thread.guestShare?.messages.flatMap((message) =>
@@ -3850,13 +3877,21 @@ export default function ChatView(props: ChatViewProps) {
     workLocallyResendReady,
   ]);
 
-  const showGoalInComposer = settings.scienceComposer && composerMounted;
-  const composerGoalBanner: ComposerBannerStackItem | null =
-    showGoalInComposer && goalNow !== null ? { ...goalNow, variant: "default" } : null;
-  const composerActivityBanners = [composerGoalBanner, backgroundWorkBanner].filter(
-    (item) => item !== null,
-  );
-  const timelineGoal = showGoalInComposer ? null : goalNow;
+  const showActivityInComposer = settings.scienceComposer && composerMounted;
+  const userAction = backgroundWorkNow?.userAction ?? null;
+  const background = backgroundWorkNow?.background ?? null;
+  const attentionNow =
+    unresponsiveNow ?? (showActivityInComposer ? null : userAction) ?? childInputNow;
+  const workNow = stoppingNow ?? (showActivityInComposer ? null : background);
+  const timelineGoal = showActivityInComposer ? null : goalNow;
+  const composerActivityBanners: ComposerBannerStackItem[] = [];
+  if (showActivityInComposer) {
+    if (userAction)
+      composerActivityBanners.push({ ...userAction, variant: "default", layout: "inline" });
+    if (goalNow) composerActivityBanners.push({ ...goalNow, variant: "default" });
+    if (background && !stoppingNow)
+      composerActivityBanners.push({ ...background, variant: "default", layout: "inline" });
+  }
   const shownThreadSyncPhase = activeEnvironmentUnavailable ? null : delayedThreadSyncPhase;
   const hasThreadNow = attentionNow !== null || workNow !== null || timelineGoal !== null;
   const queuedRunCount = serverProjection ? getUserQueuedThreadRuns(serverProjection).length : 0;
@@ -4465,7 +4500,7 @@ export default function ChatView(props: ChatViewProps) {
                                 activeThreadId={activeThreadId}
                                 activeThread={activeThread}
                                 activeThreadRuns={serverProjection?.runs ?? EMPTY_RUNS}
-                                readPromptHistory={readPromptHistory}
+                                readPromptHistory={readPromptHistoryStable}
                                 forceExpandedOnMobile={
                                   forceExpandedMobileComposer && isDraftHeroState
                                 }
@@ -4732,7 +4767,7 @@ export default function ChatView(props: ChatViewProps) {
               </div>
             </div>
 
-            {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser && !embedded ? (
+            {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser ? (
               <PreviewSessionSync threadRef={activeThreadRef} />
             ) : null}
             {activeThreadRef && shownPreviewMiniPlayer && !embedded ? (
@@ -4936,7 +4971,7 @@ export default function ChatView(props: ChatViewProps) {
         threadKey={routeThreadKey}
         environmentId={environmentId}
         taskFolderPath={activeThreadWorktreePath}
-        projection={serverProjection}
+        projection={checkpoints && checkpointScopes ? { checkpoints, checkpointScopes } : null}
         worktreePath={activeThread?.worktreePath ?? null}
         onConfirm={onConfirmRevertStable}
       />

@@ -1,3 +1,4 @@
+import { getClientSettings } from "~/hooks/useSettings";
 import type { ModelSelection, ScopedProjectRef } from "@t3tools/contracts";
 import {
   composerDraftHasUserContent,
@@ -28,7 +29,7 @@ export function openImageGalleryDraft(
     worktreePath: null,
     startFromOrigin: false,
   });
-  store.applyStickyState(id);
+  store.applyStickyState(id, getClientSettings().scienceComposer);
   if (model) store.setModelSelection(id, model);
   return id;
 }

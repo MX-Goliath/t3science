@@ -1,3 +1,4 @@
+import { getClientSettings } from "~/hooks/useSettings";
 import type { ScopedProjectRef } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
@@ -12,7 +13,7 @@ import { hasExplicitComposerModelSelection } from "./chatThreadActions";
 export function seedDraftModelSelection(draftId: DraftId, projectRef: ScopedProjectRef): void {
   const store = useComposerDraftStore.getState();
   if (hasExplicitComposerModelSelection(store.getComposerDraft(draftId))) return;
-  store.applyStickyState(draftId);
+  store.applyStickyState(draftId, getClientSettings().scienceComposer);
   const project = readProject(projectRef);
   const settings = readEnvironment(projectRef.environmentId)?.serverConfig?.settings;
   const providers = readEnvironmentProviders(projectRef.environmentId) ?? [];

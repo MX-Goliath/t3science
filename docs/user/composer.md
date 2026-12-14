@@ -58,10 +58,16 @@ On web and desktop, Science shows live task progress above the composer. In the
 standard interface, enable **Agent tasks** from **Thread details** to see the
 latest task list, including after the turn ends.
 
-On web and desktop, open the model menu and select **∞** beside the reasoning
+In Science mode, open the model menu and select **∞** beside the reasoning
 slider to turn on **Persistent** for a supported model. It can use your limit
 faster. Select **∞** again to restore the previous effort. Turning it on here
-doesn’t make it the default for new chats.
+doesn’t make it the default for new chats. In the standard interface, the
+reasoning shortcuts cycle through Persistent and remember your selection.
+
+Science shows background commands and subagents above the composer. The
+standard interface shows them at the end of the conversation. Both highlight
+work that needs your response. Select **Open** to visit a single subagent
+or **Details** to see all background work.
 
 ## Send while the agent is working
 
@@ -121,11 +127,11 @@ On web and desktop, press `ArrowUp` in an empty composer to recall earlier promp
 
 ## Suggested next prompt
 
-After a Claude or Codex turn completes, the empty composer shows a predicted next message (tab complete). This is on by default. Turn it off in **Settings → Threads → Suggest next prompt** (web and desktop). Each environment keeps its own setting.
+After a turn completes, the empty composer shows a predicted next message (tab complete) for providers that support it. It is on by default. Turn it off in **Settings → Threads → Suggest next prompt** (web and desktop). Each environment keeps its own setting.
 
-- Press `Tab` or `Right Arrow` to accept or `Escape` to dismiss.
-- Each suggestion uses one cached request against your plan's usage. Claude skips suggestions on the first turn and near usage limits.
-- Codex requires CLI version 0.165+ (update in **Settings → Providers**). Open Claude threads pick up the setting after restarting.
+- Press `Tab` or `Right Arrow` to accept or `Escape` to dismiss. On mobile, type a space in the empty composer to accept.
+- Each suggestion uses one cached request against your plan's usage. Predictions never run tools.
+- Open threads may need a restart to pick up a change to the setting. Codex needs CLI version 0.165+ (update in **Settings → Providers**).
 
 ## Edit an earlier prompt
 

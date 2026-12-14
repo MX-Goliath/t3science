@@ -1,10 +1,12 @@
 import { msg } from "gt-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { UnifiedSettings } from "@t3tools/contracts";
+import { createModelSelection, normalizeSelectionOptions } from "@t3tools/shared/model";
 import { useMessages } from "gt-react";
 import type { Dispatch } from "react";
 import type { ComposerThreadTarget, DraftSessionState } from "../../composerDraftStore";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import { hasPersistentEffort, inheritScienceModel } from "./reasoningAppearance";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import {
   type EnvironmentId,
@@ -237,11 +239,14 @@ export function useComposerSelection(input: ComposerSelectionInput) {
             )
           ? threadSelection.options
           : undefined;
+    const picked = createModelSelection(instanceId, resolvedModel, pickOptions);
     const nextModelSelection: ModelSelection = options?.sciencePreset
       ? { ...options.sciencePreset, options: options.sciencePreset.options ?? [] }
-      : pickOptions !== undefined && pickOptions.length > 0
-        ? { instanceId, model: resolvedModel, options: [...pickOptions] }
-        : { instanceId, model: resolvedModel };
+      : normalizeSelectionOptions(
+          settings.scienceComposer ? inheritScienceModel(picked) : picked,
+          entry?.driver,
+          entry?.models.find((candidate) => candidate.slug === resolvedModel)?.capabilities,
+        );
     const modelChangeBlockReason = getStartedThreadModelChangeBlockReason({
       hasStartedSession: activeRuntime !== null,
       supportsProviderSwitchingViaHandoff,
@@ -266,7 +271,9 @@ export function useComposerSelection(input: ComposerSelectionInput) {
         ? { sciencePreset: Boolean(options?.sciencePreset) }
         : {}),
     });
-    setStickyComposerModelSelection(nextModelSelection);
+    if (!settings.scienceComposer || !hasPersistentEffort(nextModelSelection.options)) {
+      setStickyComposerModelSelection(nextModelSelection);
+    }
     if (!isLocalDraftThread) applyThreadModelPick(composerDraftTarget);
     if (options?.focusComposer !== false) scheduleComposerFocus();
     return true;
@@ -320,7 +327,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       .setProviderModelOptions(composerDraftTarget, defaultProvider.driver, defaultOptions, {
         instanceId: defaultSelection.instanceId,
         model: defaultModel,
-        persistSticky: true,
+        persistSticky: !settings.scienceComposer || !hasPersistentEffort(defaultOptions),
       });
     if (!isLocalDraftThread) applyThreadModelPick(composerDraftTarget);
   });

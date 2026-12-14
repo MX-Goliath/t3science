@@ -59,7 +59,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
         focusRequestedPermission(isOpen, permissionsChipRef.current)
       }
     >
-      <Tooltip>
+      <Tooltip disabled={open}>
         <TooltipTrigger
           render={
             <MenuTrigger

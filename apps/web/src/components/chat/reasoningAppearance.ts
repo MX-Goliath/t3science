@@ -1,11 +1,29 @@
 import { isReasoningSelect } from "@t3tools/client-runtime/model-traits";
-import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@t3tools/contracts";
-import { getProviderOptionCurrentValue } from "@t3tools/shared/model";
+import type {
+  ModelSelection,
+  ProviderOptionDescriptor,
+  ProviderOptionSelection,
+} from "@t3tools/contracts";
+import { createModelSelection, getProviderOptionCurrentValue } from "@t3tools/shared/model";
 
 export function hasPersistentEffort(options: readonly ProviderOptionSelection[] | undefined) {
   return (
     options?.some(({ id, value }) => id === "reasoningEffort" && value === "persistent") ?? false
   );
+}
+
+// A Science ∞ choice belongs to the current chat, even when New chat copies its model.
+export function inheritScienceModel(
+  selection: ModelSelection,
+  remembered?: readonly ProviderOptionSelection[],
+) {
+  if (!hasPersistentEffort(selection.options)) return selection;
+  const options = selection.options?.filter(({ id }) => id !== "reasoningEffort") ?? [];
+  const previous = remembered?.find(
+    ({ id, value }) => id === "reasoningEffort" && value !== "persistent",
+  );
+  if (previous) options.push(previous);
+  return createModelSelection(selection.instanceId, selection.model, options);
 }
 
 export function sliderChoices(descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>) {
