@@ -28,12 +28,15 @@ import {
 } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as Cause from "effect/Cause";
+import type * as Digest from "effect/crypto/Digest";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
+import type * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import type * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
@@ -42,10 +45,12 @@ import * as Schema from "effect/Schema";
 import * as SqlError from "effect/sql/SqlError";
 import * as Stream from "effect/Stream";
 
+import type * as ServerConfig from "../config.ts";
 import * as McpSessionRegistry from "../mcp/McpSessionRegistry.ts";
 import * as McpAppModelContext from "../mcpApps/McpAppModelContext.ts";
 import * as PreviewAgentActivity from "../preview/PreviewAgentActivity.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import { isCompletedImageRead, makeViewedImageSnapshot } from "./viewedImageSnapshot.ts";
 import * as CheckpointService from "./CheckpointService.ts";
 import * as EventSink from "./EventSink.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
@@ -772,6 +777,10 @@ export class RunExecutionServiceV2 extends Context.Service<
 export const layer: Layer.Layer<
   RunExecutionServiceV2,
   never,
+  | Digest.Digest
+  | FileSystem.FileSystem
+  | Path.Path
+  | ServerConfig.ServerConfig
   | CheckpointService.CheckpointServiceV2
   | EventSink.EventSinkV2
   | IdAllocator.IdAllocatorV2
@@ -785,6 +794,7 @@ export const layer: Layer.Layer<
   RunExecutionServiceV2,
   Effect.gen(function* () {
     const scope = yield* Effect.scope;
+    const captureViewedImage = yield* makeViewedImageSnapshot;
     const checkpointService = yield* CheckpointService.CheckpointServiceV2;
     const eventSink = yield* EventSink.EventSinkV2;
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
@@ -1915,7 +1925,17 @@ export const layer: Layer.Layer<
             threadId: input.run.threadId,
             runId: input.run.id,
             nodeId: input.rootNode.id,
-            event: deliveredEvent,
+            event:
+              deliveredEvent.type === "turn_item.updated" &&
+              isCompletedImageRead(deliveredEvent.turnItem)
+                ? {
+                    ...deliveredEvent,
+                    turnItem: yield* captureViewedImage(
+                      deliveredEvent.turnItem,
+                      input.runtimePolicy.cwd,
+                    ),
+                  }
+                : deliveredEvent,
             ...(isRootProviderThreadUpdate
               ? rootTerminalAlreadySeen
                 ? {
@@ -2130,6 +2150,8 @@ export const layer: Layer.Layer<
             ) {
               if (event.type === "idle_flush" || (yield* Ref.get(rootTerminalSeen))) return false;
               if (event.type === "turn_item.updated") {
+                // Copy the image outside the shared database transaction.
+                if (isCompletedImageRead(event.turnItem)) return false;
                 // Completing an inherited item revokes its route. A later replay must not
                 // coalesce away that transition when unrelated snapshots no longer intervene.
                 if (

@@ -1,9 +1,17 @@
 import { NodeId, ThreadId, TurnItemId, type OrchestrationV2TurnItem } from "@t3tools/contracts";
 import { toolOutputImages } from "@t3tools/shared/toolOutput";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { describe, expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
-import { describe, expect, it } from "vite-plus/test";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Path from "effect/Path";
 
+import * as ServerConfig from "../config.ts";
 import { stripUnservedToolOutputImageBytes } from "./toolOutputImageBytes.ts";
+import { makeViewedImageSnapshot } from "./viewedImageSnapshot.ts";
 
 const PNG_BYTES = 3_000;
 const PNG_BASE64 = Buffer.alloc(PNG_BYTES, 7).toString("base64");
@@ -150,3 +158,49 @@ describe("stripUnservedToolOutputImageBytes", () => {
     expect(stripUnservedToolOutputImageBytes(item)).toBe(item);
   });
 });
+
+it.effect(
+  "a repeated image path keeps each tool call's original preview, including on replay",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const capture = yield* makeViewedImageSnapshot;
+      const cwd = yield* fs.makeTempDirectoryScoped();
+      const source = path.join(cwd, "shot.gif");
+      const first = Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64");
+      const second = Buffer.from("R0lGODlhAQABAIAAAP8AAP///ywAAAAAAQABAAACAUwAOw==", "base64");
+      const read = {
+        ...itemBase,
+        type: "dynamic_tool",
+        toolName: "view_image",
+        input: { path: "shot.gif" },
+        viewedImagePath: "shot.gif",
+      } as const;
+      yield* fs.writeFile(source, first);
+      const before = yield* capture(read, cwd);
+      yield* fs.writeFile(source, second);
+      const after = yield* capture({ ...read, id: TurnItemId.make("next") }, cwd);
+      expect((yield* capture(read, cwd)).viewedImagePath).toBe(before.viewedImagePath);
+      const embedded = yield* capture(
+        {
+          ...read,
+          id: TurnItemId.make("embedded"),
+          toolName: "Read",
+          output: { type: "image", file: { base64: first.toString("base64"), type: "image/gif" } },
+        },
+        cwd,
+      );
+      yield* fs.remove(source);
+      expect(Buffer.from(yield* fs.readFile(embedded.viewedImagePath))).toEqual(first);
+      expect(before.input).toEqual(read.input);
+      expect(Buffer.from(yield* fs.readFile(before.viewedImagePath))).toEqual(first);
+      expect(Buffer.from(yield* fs.readFile(after.viewedImagePath))).toEqual(second);
+    }).pipe(
+      Effect.provide(
+        ServerConfig.layerTest(process.cwd(), { prefix: "viewed-images-" }).pipe(
+          Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+        ),
+      ),
+    ),
+);

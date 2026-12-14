@@ -4,6 +4,7 @@ import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";
 import type * as Digest from "effect/crypto/Digest";
 import * as Base64Url from "effect/encoding/Base64Url";
+import * as Hex from "effect/encoding/Hex";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
@@ -812,14 +813,24 @@ describe("checkpoint ref cleanup", () => {
     runCleanupTest(
       Effect.gen(function* () {
         const { service, sql, addThread, listRefs } = yield* checkpointCleanupFixture();
+        const fs = yield* FileSystem.FileSystem;
+        const config = yield* ServerConfig.ServerConfig;
+        const images = (yield* Path.Path).join(
+          config.stateDir,
+          "viewed-images",
+          Hex.encode("root"),
+        );
+        yield* fs.makeDirectory(images, { recursive: true });
         const root = yield* addThread("root", { deleted: true });
         const intermediate = yield* addThread("intermediate", { deleted: true, source: "root" });
         const child = yield* addThread("child", { archived: true, source: "intermediate" });
         yield* service.runNow;
         expect(yield* listRefs()).toEqual([...root, ...intermediate, ...child].sort());
+        expect(yield* fs.exists(images)).toBe(true);
         yield* sql`UPDATE orchestration_v2_projection_threads SET deleted_at = 'deleted' WHERE thread_id = 'child'`;
         yield* service.runNow;
         expect(yield* listRefs()).toEqual([]);
+        expect(yield* fs.exists(images)).toBe(false);
       }).pipe(Effect.provide(Sqlite.layerMemory)),
     ),
   );

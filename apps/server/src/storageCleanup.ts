@@ -9,6 +9,7 @@ import {
   trimAsciiWhitespace,
 } from "@t3tools/contracts";
 import * as Base64Url from "effect/encoding/Base64Url";
+import * as Hex from "effect/encoding/Hex";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import type {
@@ -2353,7 +2354,22 @@ const make = Effect.gen(function* () {
   });
 
   const reportRef = yield* SubscriptionRef.make<StorageCleanupReport | null>(null);
-  const cleanCheckpointRefs = Effect.fn("StorageCleanup.cleanCheckpointRefs")(function* () {
+  const cleanViewedImages = Effect.fn("StorageCleanup.cleanViewedImages")(function* (
+    rows: ReadonlyArray<{ threadId: string }>,
+  ) {
+    const images = path.join(config.stateDir, "viewed-images");
+    if (!(yield* fs.exists(images)) || (yield* fs.lstat(images)).type !== "Directory") return;
+    const deleted = new Set(rows.map((row) => Hex.encode(row.threadId)));
+    for (const name of yield* fs.readDirectory(images)) {
+      if (!deleted.has(name)) continue;
+      yield* fs
+        .remove(path.join(images, name), { recursive: true, force: true })
+        .pipe(
+          Effect.catch((cause) => Effect.logWarning("image snapshot removal failed", { cause })),
+        );
+    }
+  });
+  const cleanThreadArtifacts = Effect.fn("StorageCleanup.cleanThreadArtifacts")(function* () {
     // Forks display their source history even after its thread is deleted. Keep
     // that ancestry, including deleted intermediate forks and archived children.
     const rows = yield* sql<{
@@ -2385,6 +2401,11 @@ const make = Effect.gen(function* () {
           WHERE e.thread_id = t.thread_id AND e.status IN ('pending', 'running')
         )
     `.pipe(NodeSqliteClient.readOnly);
+    if (rows.length > 0) {
+      yield* cleanViewedImages(rows).pipe(
+        Effect.catch((cause) => Effect.logWarning("image snapshot cleanup failed", { cause })),
+      );
+    }
     const targets = new Map<string, Set<string>>();
     for (const row of rows) {
       // Derive ownership from tombstones, never from absence in this database:
@@ -2459,7 +2480,9 @@ const make = Effect.gen(function* () {
           args: ["update-ref", "--no-deref", "-z", "--stdin"],
           stdin: refs.map((ref) => `delete ${ref}\0\0`).join(""),
         });
-        yield* Effect.logInfo("storage cleanup removed checkpoint refs", { refCount: refs.length });
+        yield* Effect.logInfo("storage cleanup removed checkpoint refs", {
+          refCount: refs.length,
+        });
       }).pipe(
         Effect.catch((cause) => Effect.logWarning("checkpoint ref cleanup failed", { cause })),
       );
@@ -2479,8 +2502,10 @@ const make = Effect.gen(function* () {
     const serverSettings = yield* settingsService.getSettings;
     const settings = serverSettings.storageCleanup;
     const entries: StorageCleanupReportEntry[] = [];
-    yield* cleanCheckpointRefs().pipe(
-      Effect.catch((cause) => Effect.logWarning("checkpoint ref cleanup failed", { cause })),
+    yield* cleanThreadArtifacts().pipe(
+      Effect.catch((cause) =>
+        Effect.logWarning("deleted thread artifact cleanup failed", { cause }),
+      ),
     );
     yield* retryLeftovers(entries).pipe(
       Effect.catch((error) =>
