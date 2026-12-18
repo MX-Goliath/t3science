@@ -7,7 +7,10 @@ import {
   buildThreadListV2Items,
   buildThreadListV2ListItems,
   changeThreadSwipe,
+  currentProjectSettlementTargets,
   DEFAULT_THREAD_SWIPES,
+  projectFolderPreview,
+  projectThreadsToSettle,
   resolveThreadSwipeButtons,
 } from "./threadList.ts";
 
@@ -42,6 +45,40 @@ it("swaps Snooze into full swipe without promoting the second button when snooze
 });
 
 describe("buildThreadListV2Items", () => {
+  it("settles the project across hidden rows and shelves without touching another machine or a moved thread", () => {
+    const { environmentId, projectId } = pinned!;
+    const running = { ...pinned!, pinnedAt: null };
+    const hidden = { ...working!, projectId };
+    const snoozed = { ...active!, projectId, snoozedUntil: "2026-06-03T00:00:00.000Z" };
+    const pin = { ...settledOpen!, projectId, pinnedAt: NOW };
+    const folder = projectFolderPreview([hidden, running], {
+      collapsed: true,
+      showAll: true,
+      keepWorkingVisible: true,
+      selectedThreadKey: null,
+    });
+    expect(folder.threads).toEqual([running]);
+    expect(folder.hiddenThreads).toEqual([hidden]);
+    const targets = projectThreadsToSettle(
+      [
+        hidden,
+        running,
+        snoozed,
+        pin,
+        { ...hidden, environmentId: EnvironmentId.make("other") },
+        { ...settledOther!, projectId, settledOverride: "settled" },
+      ],
+      [{ environmentId, projectId }],
+    );
+    expect(targets).toEqual([hidden, running, snoozed, pin]);
+    const current = currentProjectSettlementTargets(targets, ({ threadId }) =>
+      threadId === hidden.id
+        ? { ...hidden, projectId: active!.projectId }
+        : (targets.find((thread) => thread.id === threadId) ?? null),
+    );
+    expect(current).toEqual([running, snoozed, pin]);
+  });
+
   it("starts each shelf where its rows begin and keeps the open thread under a collapsed one", () => {
     const threads = [
       { ...settledOther!, settledOverride: "settled" as const },

@@ -85,6 +85,7 @@ export function useThreadListV2ShelfPreferences() {
     workingShelfEnabled,
     workingShelfExpanded,
     boringSidebarEnabled,
+    keepWorkingVisible: loaded && preferencesResult.value.boringSidebarKeepWorkingVisible === true,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,

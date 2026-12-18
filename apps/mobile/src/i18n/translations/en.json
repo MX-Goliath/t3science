@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "This includes pinned and snoozed threads.",
+  "024b1784779d3584": ["Settle all threads (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Keep working threads visible",
+  "a80b75978e4aeb48": "In the boring sidebar, keep working threads visible even when their project is collapsed.",
   "50b334d6f70f8d11": "Raw audio",
   "e5b62c3f63ffccc9": "Attach a recording instead of transcribing it when the model supports audio.",
   "a412efdadf33bfca": "This model accepts audio. You can turn on raw audio in Voice settings.",

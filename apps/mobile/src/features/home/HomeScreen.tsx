@@ -482,6 +482,7 @@ export function HomeScreen(props: HomeScreenProps) {
     workingShelfEnabled,
     workingShelfExpanded,
     boringSidebarEnabled,
+    keepWorkingVisible,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -500,6 +501,7 @@ export function HomeScreen(props: HomeScreenProps) {
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
     enabled: boringSidebarEnabled,
+    keepWorkingVisible,
     projectScopes,
     threads: props.threads,
     filterScope: v2ScopedProjectGroup,
@@ -732,6 +734,7 @@ export function HomeScreen(props: HomeScreenProps) {
             (id) => rowPermissionsByEnvironmentId.get(id)?.canOperateThread ?? false,
           ),
         onNewThreadInProject,
+        settleThreads: props.bulkActions.settleThreads,
         onToggle: toggleProjectFolder,
         onToggleShowAll: toggleProjectFolderShowAll,
         pane: sidebarSurface ? "sidebar" : "screen",

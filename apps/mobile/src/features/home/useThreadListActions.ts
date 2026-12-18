@@ -1,3 +1,8 @@
+import type { HomeProjectScope } from "@t3tools/client-runtime/state/home-project-scopes";
+import {
+  currentProjectSettlementTargets,
+  projectThreadsToSettle,
+} from "@t3tools/client-runtime/state/thread-list";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -264,6 +269,39 @@ function confirmThreadDeletion(
     destructive: true,
     onConfirm: () => {
       void executeAction("delete", thread);
+    },
+  });
+}
+
+export function confirmSettleProjectThreads(
+  scope: HomeProjectScope,
+  settleThreads: (threads: readonly EnvironmentThreadShell[]) => Promise<number>,
+) {
+  const targets = projectThreadsToSettle(
+    appAtomRegistry.get(environmentThreadShells.threadShellsAtom),
+    scope.projectRefs,
+  );
+  if (targets.length === 0) return;
+  if (
+    targets.some(
+      (thread) =>
+        !hasThreadOperationPermission(thread, true) ||
+        !environmentConfigLoaded(thread.environmentId),
+    )
+  ) {
+    Dialog.alert(scope.title, m(msg("This connection cannot change threads.")));
+    return;
+  }
+  Dialog.confirm({
+    title: scope.title,
+    message: m(msg("This includes pinned and snoozed threads.")),
+    confirmText: m(msg`Settle all threads (${{ count: targets.length }})`),
+    onConfirm: () => {
+      void settleThreads(
+        currentProjectSettlementTargets(targets, (ref) =>
+          appAtomRegistry.get(environmentThreadShells.threadShellAtom(ref)),
+        ),
+      );
     },
   });
 }

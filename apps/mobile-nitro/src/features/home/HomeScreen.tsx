@@ -813,6 +813,7 @@ function ChatsContent() {
       projectFolders: {
         groups: toProjectFolderGroups(scopes, projectScope !== null),
         collapsedKeys: new Set(preferences.threadListCollapsedProjectFolders),
+        keepWorkingVisible: preferences.boringSidebarKeepWorkingVisible,
         showAllKeys: showAllFolderKeys,
       } satisfies ThreadListV2ProjectFolders,
     };
@@ -822,6 +823,7 @@ function ChatsContent() {
     threads,
     projectScope,
     preferences.threadListCollapsedProjectFolders,
+    preferences.boringSidebarKeepWorkingVisible,
     showAllFolderKeys,
   ]);
   // A thread can stop working when the threads change, or when its exit grace expires.

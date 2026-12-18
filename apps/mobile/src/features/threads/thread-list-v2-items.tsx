@@ -79,6 +79,7 @@ import type {
   ThreadListV2ProjectFolderMoreListItem,
   ThreadListV2Variant,
 } from "@t3tools/client-runtime/state/thread-list";
+import { confirmSettleProjectThreads } from "../home/useThreadListActions";
 import type { HomeProjectScope } from "../home/homeThreadList";
 import {
   ProviderIcon,
@@ -568,6 +569,7 @@ const FOLDER_DOT_CLASS_NAME: Record<ProjectFolderDot, string> = {
 
 const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderHeader(props: {
   readonly scope: HomeProjectScope;
+  readonly settleThreads: (threads: readonly EnvironmentThreadShell[]) => Promise<number>;
   readonly collapsed: boolean;
   readonly hiddenCount: number;
   readonly dot: ProjectFolderDot | null;
@@ -602,6 +604,7 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
         className="min-h-10 flex-1 flex-row items-center gap-2 pr-2"
         disabled={props.disabled}
         onPress={() => props.onToggle(scope.key)}
+        onLongPress={() => confirmSettleProjectThreads(scope, props.settleThreads)}
         style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
       >
         <ProjectFavicon
@@ -939,6 +942,7 @@ const ThreadListV2ProjectFolderMoreRow = memo(function ThreadListV2ProjectFolder
 export function renderThreadListV2ProjectFolderRow(input: {
   readonly item: ThreadListV2ProjectFolderListItem | ThreadListV2ProjectFolderMoreListItem;
   readonly scopeByKey: ReadonlyMap<string, HomeProjectScope>;
+  readonly settleThreads: (threads: readonly EnvironmentThreadShell[]) => Promise<number>;
   readonly resolveNewThreadProject: (scope: HomeProjectScope) => EnvironmentProject | undefined;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
   readonly onToggle: (folderKey: string) => void;
@@ -961,6 +965,7 @@ export function renderThreadListV2ProjectFolderRow(input: {
   return (
     <ThreadListV2ProjectFolderHeader
       scope={scope}
+      settleThreads={input.settleThreads}
       collapsed={input.item.collapsed}
       hiddenCount={input.item.hiddenCount}
       dot={input.item.dot}

@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "Cela inclut les fils épinglés et mis en attente.",
+  "024b1784779d3584": ["Clore tous les fils (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Garder les fils en cours visibles",
+  "a80b75978e4aeb48": "Dans la barre latérale classique, les fils en cours restent visibles même lorsque le projet est replié.",
   "50b334d6f70f8d11": "Audio brut",
   "e5b62c3f63ffccc9": "Joignez un enregistrement sans le transcrire si le modèle accepte les fichiers audio.",
   "a412efdadf33bfca": "Ce modèle accepte les fichiers audio. Vous pouvez activer l’audio brut dans les paramètres vocaux.",

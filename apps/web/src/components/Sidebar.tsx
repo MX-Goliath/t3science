@@ -49,7 +49,9 @@ import {
 import {
   deriveThreadListShelves,
   partitionThreadList,
-  PROJECT_FOLDER_PREVIEW_COUNT,
+  currentProjectSettlementTargets,
+  projectFolderPreview,
+  projectThreadsToSettle,
   resolveOlderSettledScopes,
   searchThreadList,
   THREAD_LIST_SETTLED_INITIAL_COUNT,
@@ -474,15 +476,6 @@ function resolveDraggedSettledOrder(
   ]).map(threadShellKey);
 }
 
-function routeThreadOnly(
-  threads: readonly EnvironmentThreadShell[],
-  routeThreadKey: string | null,
-): readonly EnvironmentThreadShell[] {
-  if (routeThreadKey === null) return EMPTY_THREADS;
-  const routeThread = threads.find((thread) => threadShellKey(thread) === routeThreadKey);
-  return routeThread === undefined ? EMPTY_THREADS : [routeThread];
-}
-
 // Separate hooks cache maps independently of later Sidebar hooks and preserve dnd-kit inputs.
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
@@ -601,6 +594,7 @@ function useSidebarThreads(input: {
     visibleSnoozedThreads,
     visibleWorkingThreads,
   } = shelves;
+  const keepWorkingVisible = useClientSettings((s) => s.boringSidebarKeepWorkingVisible);
   const projectFolders =
     folderGroups === null
       ? null
@@ -609,23 +603,15 @@ function useSidebarThreads(input: {
             projectExpandedById,
             sidebarFolderExpansionKeys(folder.group),
           );
-          const showAll = !collapsed && showAllFolderKeys.has(folder.group.projectKey);
-          // A closed folder previews nothing; either way the open thread stays listed.
-          const previewCount = collapsed ? 0 : PROJECT_FOLDER_PREVIEW_COUNT;
-          const tail = folder.threads.slice(previewCount);
-          const hidden = tail.filter((thread) => threadShellKey(thread) !== routeRowThreadKey);
-          const listsAll = showAll || hidden.length === 0;
           return {
             group: folder.group,
             collapsed,
-            threads: listsAll
-              ? folder.threads
-              : [
-                  ...folder.threads.slice(0, previewCount),
-                  ...routeThreadOnly(tail, routeRowThreadKey),
-                ],
-            hiddenThreads: listsAll ? EMPTY_THREADS : hidden,
-            canShowLess: showAll && hidden.length > 0,
+            ...projectFolderPreview(folder.threads, {
+              collapsed,
+              showAll: showAllFolderKeys.has(folder.group.projectKey),
+              selectedThreadKey: routeRowThreadKey,
+              keepWorkingVisible,
+            }),
           };
         });
   const orderedThreads = [
@@ -1358,59 +1344,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const target = entry?.targetProject ?? group;
     void handleNewThread(scopeProjectRef(target.environmentId, target.id));
   });
-  const handleProjectFolderContextMenu = useStableCallback(
-    (
-      group: SidebarProjectSnapshot,
-      position: { x: number; y: number },
-      source: ContextMenuSource,
-    ) => {
-      const api = readLocalApi();
-      if (!api) return;
-      void (async () => {
-        const clicked = await settlePromise(() =>
-          api.contextMenu.show(
-            [
-              { id: "new-thread", label: gt`New thread` },
-              { id: "copy-path", label: gt`Copy path` },
-              ...(isElectron
-                ? [{ id: "portable-conversations", label: gt`Portable conversations…` }]
-                : []),
-              ...(canPinProject(group)
-                ? [
-                    group.pinned
-                      ? { id: "unpin", label: gt`Unpin project`, icon: "pin-off" }
-                      : { id: "pin", label: gt`Pin project`, icon: "pin" },
-                  ]
-                : []),
-              { id: "project-settings", label: gt`Project settings`, icon: "settings" },
-            ],
-            position,
-            source,
-          ),
-        );
-        if (clicked._tag === "Failure") return;
-        switch (clicked.value) {
-          case "portable-conversations":
-            openProjectSettings(group, undefined, "project-conversation-storage");
-            return;
-          case "new-thread":
-            startThreadInProjectFolder(group);
-            return;
-          case "copy-path":
-            copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
-            return;
-          case "pin":
-          case "unpin":
-            setProjectGroupPinned(group, clicked.value === "pin");
-            return;
-          case "project-settings":
-            openProjectSettings(group);
-            return;
-        }
-      })();
-    },
-  );
-
   const {
     pinnedThreads,
     draggableThreadKeys,
@@ -1882,14 +1815,80 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this sidebar's list order in the module-level advanceToNextThread registry
   useEffect(() => registerAdvanceToNextThread(planNextThreadStable), [planNextThreadStable]);
-  const settleThreads = (threadKeys: readonly string[]) => {
-    const coSettlingKeys = new Set(threadKeys);
-    for (const threadKey of threadKeys) {
-      const thread = threadByKeyRef.current.get(threadKey);
-      if (!thread || thread.settledOverride === "settled") continue;
+  const settleThreads = (targets: readonly EnvironmentThreadShell[]) => {
+    const coSettlingKeys = new Set(targets.map(threadShellKey));
+    for (const thread of targets) {
+      if (thread.settledOverride === "settled") continue;
       attemptSettle(scopeThreadRef(thread.environmentId, thread.id), { coSettlingKeys });
     }
   };
+  const handleProjectFolderContextMenu = useStableCallback(
+    (
+      group: SidebarProjectSnapshot,
+      position: { x: number; y: number },
+      source: ContextMenuSource,
+    ) => {
+      const api = readLocalApi();
+      if (!api) return;
+      const targets = projectThreadsToSettle(searchableThreads, group.memberProjectRefs);
+      void (async () => {
+        const clicked = await settlePromise(() =>
+          api.contextMenu.show(
+            [
+              { id: "new-thread", label: gt`New thread` },
+              {
+                id: "settle-all",
+                label: gt`Settle all threads (${{ count: targets.length }})`,
+                disabled:
+                  targets.length === 0 ||
+                  !canOperateThreads(targets, true) ||
+                  targets.some((thread) => !serverConfigs.has(thread.environmentId)),
+              },
+              { id: "copy-path", label: gt`Copy path` },
+              ...(isElectron
+                ? [{ id: "portable-conversations", label: gt`Portable conversations…` }]
+                : []),
+              ...(canPinProject(group)
+                ? [
+                    group.pinned
+                      ? { id: "unpin", label: gt`Unpin project`, icon: "pin-off" }
+                      : { id: "pin", label: gt`Pin project`, icon: "pin" },
+                  ]
+                : []),
+              { id: "project-settings", label: gt`Project settings`, icon: "settings" },
+            ],
+            position,
+            source,
+          ),
+        );
+        if (clicked._tag === "Failure") return;
+        switch (clicked.value) {
+          case "portable-conversations":
+            openProjectSettings(group, undefined, "project-conversation-storage");
+            return;
+          case "new-thread":
+            startThreadInProjectFolder(group);
+            return;
+          case "settle-all": {
+            const current = currentProjectSettlementTargets(targets, readThreadShell);
+            if (checkThreadOperations(current, true)) settleThreads(current);
+            return;
+          }
+          case "copy-path":
+            copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
+            return;
+          case "pin":
+          case "unpin":
+            setProjectGroupPinned(group, clicked.value === "pin");
+            return;
+          case "project-settings":
+            openProjectSettings(group);
+            return;
+        }
+      })();
+    },
+  );
+
   const attemptUnsettle = (threadRef: ScopedThreadRef) => {
     void (async () => {
       const result = await unsettleThread(threadRef);
@@ -2179,7 +2178,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         onEnd: () => {
           const keys = sweptKeys.filter(canApply);
           if (action === "settle") {
-            settleThreads(keys);
+            settleThreads(keys.flatMap((key) => threadByKeyRef.current.get(key) ?? []));
             return;
           }
           for (const key of keys) {
@@ -3095,11 +3094,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         return;
       }
       if (clicked.value === "settle") {
-        settleThreads(
-          actionTargets.map((thread) =>
-            scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
-          ),
-        );
+        settleThreads(actionTargets);
         clearSelection();
         return;
       }
@@ -4047,7 +4042,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 for (const member of outline.members)
                                   attemptUnsettle(scopeThreadRef(member.environmentId, member.id));
                               } else {
-                                settleThreads(outline.members.map(threadShellKey));
+                                settleThreads(outline.members);
                               }
                             }}
                             newThreadDestinations={() =>

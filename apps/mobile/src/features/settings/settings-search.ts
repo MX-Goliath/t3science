@@ -207,7 +207,17 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`submodules`,
     msg({ context: "settings search keyword" })`start from remote`,
   ],
-  SettingsScience: ["science", "composer", "queue", "scheduled sends", "images", "gallery"],
+  SettingsScience: [
+    "science",
+    "boring sidebar",
+    "working",
+    "collapsed",
+    "composer",
+    "queue",
+    "scheduled sends",
+    "images",
+    "gallery",
+  ],
   SettingsLabs: [
     msg({ context: "settings search keyword" })`beta`,
     msg({ context: "settings search keyword" })`boring sidebar`,

@@ -623,6 +623,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["science composer meter usage tokens circle old"],
   },
   {
+    id: "boring-sidebar-keep-working",
+    title: msg("Keep working threads visible"),
+    to: "/settings/science",
+    searchTerms: ["boring sidebar project folders collapsed working"],
+  },
+  {
     id: "science-model-presets",
     title: msg("Model presets"),
     to: "/settings/science",

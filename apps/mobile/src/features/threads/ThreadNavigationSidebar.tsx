@@ -327,6 +327,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     workingShelfEnabled,
     workingShelfExpanded,
     boringSidebarEnabled,
+    keepWorkingVisible,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -345,6 +346,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
     enabled: boringSidebarEnabled,
+    keepWorkingVisible,
     projectScopes,
     threads: launchingThreads,
     filterScope: selectedProjectScope,
@@ -709,6 +711,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
               (id) => rowPermissionsByEnvironmentId.get(id)?.canOperateThread ?? false,
             ),
           onNewThreadInProject,
+          settleThreads: threadListActions.settleThreads,
           onToggle: toggleProjectFolder,
           onToggleShowAll: toggleProjectFolderShowAll,
           pane: "sidebar",

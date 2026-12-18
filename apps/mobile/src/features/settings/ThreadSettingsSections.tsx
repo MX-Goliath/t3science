@@ -524,6 +524,7 @@ function MachineBetaSection({
 }
 
 function ScienceSettingsSection() {
+  const gt = useGT();
   const preferences = useAtomValue(mobilePreferencesAtom);
   const save = useAtomCommand(saveMobilePreferences);
   return (
@@ -538,6 +539,18 @@ function ScienceSettingsSection() {
         value={AsyncResult.isSuccess(preferences) && preferences.value.scienceComposer === true}
         disabled={!AsyncResult.isSuccess(preferences) || preferences.waiting}
         onValueChange={(scienceComposer) => save({ scienceComposer })}
+      />
+      <SettingsSwitchRow
+        label={gt`Keep working threads visible`}
+        subtitle={gt`In the boring sidebar, keep working threads visible even when their project is collapsed.`}
+        value={
+          AsyncResult.isSuccess(preferences) &&
+          preferences.value.boringSidebarKeepWorkingVisible === true
+        }
+        disabled={!AsyncResult.isSuccess(preferences) || preferences.waiting}
+        onValueChange={(boringSidebarKeepWorkingVisible) =>
+          save({ boringSidebarKeepWorkingVisible })
+        }
       />
       <SettingsSwitchRow
         label={translateScienceCopy(msg("Images"))}

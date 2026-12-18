@@ -454,9 +454,18 @@ export function useThreadListProjectFolders(input: {
   readonly threads: ReadonlyArray<EnvironmentThreadShell>;
   readonly filterScope: HomeProjectScope | null;
   readonly collapsedKeys: ReadonlySet<string>;
+  readonly keepWorkingVisible: boolean;
   readonly selectedThreadKey: string | null;
 }) {
-  const { enabled, projectScopes, threads, filterScope, collapsedKeys, selectedThreadKey } = input;
+  const {
+    enabled,
+    projectScopes,
+    threads,
+    filterScope,
+    collapsedKeys,
+    keepWorkingVisible,
+    selectedThreadKey,
+  } = input;
   const [showAllKeys, setShowAllKeys] = useState<ReadonlySet<string>>(() => new Set());
   const scopeByKey = useMemo(() => {
     if (!enabled) return EMPTY_PROJECT_SCOPES;
@@ -469,9 +478,18 @@ export function useThreadListProjectFolders(input: {
     return {
       groups: toProjectFolderGroups(scopes, filterScope !== null),
       collapsedKeys,
+      keepWorkingVisible,
       showAllKeys,
     };
-  }, [enabled, projectScopes, threads, filterScope, collapsedKeys, showAllKeys]);
+  }, [
+    enabled,
+    projectScopes,
+    threads,
+    filterScope,
+    collapsedKeys,
+    keepWorkingVisible,
+    showAllKeys,
+  ]);
   const selectedThread =
     selectedThreadKey === null
       ? undefined

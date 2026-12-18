@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "Detta inkluderar fästa och snoozade trådar.",
+  "024b1784779d3584": ["Markera alla trådar som klara (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Visa pågående trådar",
+  "a80b75978e4aeb48": "I det enkla sidofältet syns pågående trådar även när projektet är hopfällt.",
   "50b334d6f70f8d11": "Originalljud",
   "e5b62c3f63ffccc9": "Bifoga inspelningen utan att transkribera den när modellen stöder ljud.",
   "a412efdadf33bfca": "Den här modellen stöder ljud. Du kan aktivera originalljud i röstinställningarna.",

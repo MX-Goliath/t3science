@@ -1,8 +1,14 @@
+import type { HomeProjectScope } from "@t3tools/client-runtime/state/home-project-scopes";
+
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { getThreadListV2OrderedSection } from "@t3tools/client-runtime/state/thread-list";
+import {
+  currentProjectSettlementTargets,
+  getThreadListV2OrderedSection,
+  projectThreadsToSettle,
+} from "@t3tools/client-runtime/state/thread-list";
 import {
   createPendingThreadOrder,
   createThreadMovePlanner,
@@ -910,6 +916,29 @@ async function sendMoves(
     }
   }
   return true;
+}
+
+export async function confirmSettleProjectThreads(scope: HomeProjectScope) {
+  const targets = projectThreadsToSettle(
+    appAtomRegistry.get(environmentThreadShells.threadShellsAtom),
+    scope.projectRefs,
+  );
+  if (targets.length === 0) return;
+  if (targets.some((thread) => !hasPermission(thread, true) || !configLoaded(thread))) {
+    alert(scope.title, m(msg("This connection cannot change threads.")));
+    return;
+  }
+  const confirmed = await confirm({
+    title: scope.title,
+    message: m(msg("This includes pinned and snoozed threads.")),
+    confirmText: m(msg`Settle all threads (${{ count: targets.length }})`),
+  });
+  if (confirmed)
+    await settleThreads(
+      currentProjectSettlementTargets(targets, (ref) =>
+        appAtomRegistry.get(environmentThreadShells.threadShellAtom(ref)),
+      ),
+    );
 }
 
 export async function settleThreads(inputThreads: ReadonlyArray<Thread>): Promise<number> {

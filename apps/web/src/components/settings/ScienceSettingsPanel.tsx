@@ -1,5 +1,5 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
-import { T, msg } from "gt-react";
+import { T, msg, useGT } from "gt-react";
 import type { ScienceModelPreset } from "@t3tools/contracts/settings";
 import { ProviderInstanceId } from "@t3tools/contracts";
 import { Switch } from "../ui/switch";
@@ -15,6 +15,7 @@ import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsL
 import { useSearchableSetting } from "./settingsSearch";
 
 export function ScienceSettingsPanel() {
+  const gt = useGT();
   const setting = useSearchableSetting();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
@@ -63,6 +64,19 @@ export function ScienceSettingsPanel() {
                 updateSettings({ scienceModelPresetsEnabled: Boolean(checked) })
               }
               aria-label={translateScienceCopy(msg("Model presets"))}
+            />
+          }
+        />
+        <SettingsRow
+          {...setting("boring-sidebar-keep-working")}
+          description={gt`In the boring sidebar, keep working threads visible even when their project is collapsed.`}
+          control={
+            <Switch
+              checked={settings.boringSidebarKeepWorkingVisible}
+              onCheckedChange={(checked) =>
+                updateSettings({ boringSidebarKeepWorkingVisible: Boolean(checked) })
+              }
+              aria-label={gt`Keep working threads visible`}
             />
           }
         />

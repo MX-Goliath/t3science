@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "Isso inclui conversas fixadas e adiadas.",
+  "024b1784779d3584": ["Concluir todas as conversas (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Manter visíveis as conversas em andamento",
+  "a80b75978e4aeb48": "Na barra lateral simples, as conversas em andamento permanecem visíveis mesmo quando o projeto está recolhido.",
   "50b334d6f70f8d11": "Áudio original",
   "e5b62c3f63ffccc9": "Anexe a gravação sem transcrevê-la quando o modelo aceitar áudio.",
   "a412efdadf33bfca": "Este modelo aceita áudio. Você pode ativar o áudio original nas configurações de voz.",

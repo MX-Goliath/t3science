@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "Dotyczy to również przypiętych i odłożonych wątków.",
+  "024b1784779d3584": ["Dokończ wszystkie wątki (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Pokazuj wątki w toku",
+  "a80b75978e4aeb48": "W prostym panelu bocznym wątki w toku pozostają widoczne po zwinięciu projektu.",
   "50b334d6f70f8d11": "Oryginalne audio",
   "e5b62c3f63ffccc9": "Jeśli model obsługuje dźwięk, załącz nagranie zamiast je transkrybować.",
   "a412efdadf33bfca": "Ten model obsługuje dźwięk. W ustawieniach głosu możesz włączyć oryginalne audio.",

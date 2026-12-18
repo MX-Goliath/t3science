@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "Se incluyen los hilos fijados y pospuestos.",
+  "024b1784779d3584": ["Resolver todos los hilos (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Mantener visibles los hilos en curso",
+  "a80b75978e4aeb48": "En la barra lateral simple, los hilos en curso siguen visibles aunque contraigas el proyecto.",
   "50b334d6f70f8d11": "Audio original",
   "e5b62c3f63ffccc9": "Adjunta la grabación sin transcribirla cuando el modelo admita audio.",
   "a412efdadf33bfca": "Este modelo admite audio. Puedes activar el audio original en los ajustes de voz.",

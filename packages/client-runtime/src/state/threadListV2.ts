@@ -8,7 +8,13 @@ import {
   threadGroups,
   threadHasVisiblePullRequest,
 } from "./threadGroups.ts";
-import type { EnvironmentId, ProjectId, ScopedProjectRef, ThreadGroup } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  ProjectId,
+  ScopedProjectRef,
+  ScopedThreadRef,
+  ThreadGroup,
+} from "@t3tools/contracts";
 import { isListedThreadLineage, isProviderNativeSubagentThread } from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { foldSearchQuery } from "@t3tools/shared/paletteSearch";
@@ -499,7 +505,7 @@ export function getThreadListV2OrderedSection(input: {
 export type ThreadListV2Variant = "card" | "slim" | "folder";
 export type ProjectFolderDot = "attention" | "failed" | "unread" | "working";
 
-export const PROJECT_FOLDER_PREVIEW_COUNT = 6;
+const PROJECT_FOLDER_PREVIEW_COUNT = 6;
 
 export interface ThreadListV2ProjectFolders {
   readonly groups: ReadonlyArray<{
@@ -507,8 +513,61 @@ export interface ThreadListV2ProjectFolders {
     readonly memberProjectRefs: ReadonlyArray<ScopedProjectRef>;
     readonly keepEmpty?: boolean;
   }>;
+  readonly keepWorkingVisible?: boolean;
   readonly collapsedKeys: ReadonlySet<string>;
   readonly showAllKeys: ReadonlySet<string>;
+}
+
+export function projectFolderPreview(
+  threads: readonly EnvironmentThreadShell[],
+  options: {
+    readonly collapsed: boolean;
+    readonly showAll: boolean;
+    readonly selectedThreadKey: string | null;
+    readonly keepWorkingVisible: boolean;
+  },
+) {
+  const previewCount = options.collapsed ? 0 : PROJECT_FOLDER_PREVIEW_COUNT;
+  const showAll = !options.collapsed && options.showAll;
+  const shown = threads.slice(0, previewCount);
+  const hiddenThreads: EnvironmentThreadShell[] = [];
+  let canShowLess = false;
+  for (let index = previewCount; index < threads.length; index += 1) {
+    const thread = threads[index]!;
+    const keepVisible =
+      `${thread.environmentId}:${thread.id}` === options.selectedThreadKey ||
+      (options.keepWorkingVisible && resolveThreadListStatus(thread) === "working");
+    if (showAll && !keepVisible) canShowLess = true;
+    if (showAll || keepVisible) shown.push(thread);
+    else hiddenThreads.push(thread);
+  }
+  return { threads: shown, hiddenThreads, canShowLess };
+}
+
+export function projectThreadsToSettle(
+  threads: readonly EnvironmentThreadShell[],
+  projects: readonly ScopedProjectRef[],
+) {
+  const scopedProjectKeys = new Set(projects.map((ref) => `${ref.environmentId}:${ref.projectId}`));
+  return filterVisibleThreadListThreads(threads, { scopedProjectKeys }).filter(
+    (thread) => thread.settledOverride !== "settled",
+  );
+}
+
+// A thread may have moved projects while the menu or confirmation was open.
+export function currentProjectSettlementTargets(
+  targets: readonly EnvironmentThreadShell[],
+  readThread: (ref: ScopedThreadRef) => EnvironmentThreadShell | null,
+) {
+  return targets.flatMap(({ environmentId, id, projectId }) => {
+    const live = readThread({ environmentId, threadId: id });
+    return live &&
+      live.projectId === projectId &&
+      live.archivedAt === null &&
+      live.settledOverride !== "settled"
+      ? [live]
+      : [];
+  });
 }
 
 export interface ThreadListV2ProjectFolder {
@@ -574,17 +633,16 @@ export function buildProjectFolderSections(input: {
     const threads = buckets[index]!;
     if (threads.length === 0 && !group.keepEmpty) continue;
     const collapsed = collapsedKeys.has(group.key);
-    const showAll = !collapsed && showAllKeys.has(group.key);
-    const previewCount = collapsed ? 0 : PROJECT_FOLDER_PREVIEW_COUNT;
-    const tail = threads.slice(previewCount);
-    const isSelected = (thread: EnvironmentThreadShell) =>
-      `${thread.environmentId}:${thread.id}` === input.selectedThreadKey;
-    const hidden = tail.filter((thread) => !isSelected(thread));
-    const listsAll = showAll || hidden.length === 0;
-    const shown = listsAll
-      ? threads
-      : [...threads.slice(0, previewCount), ...tail.filter(isSelected)];
-    const hiddenThreads = listsAll ? [] : hidden;
+    const {
+      threads: shown,
+      hiddenThreads,
+      canShowLess,
+    } = projectFolderPreview(threads, {
+      collapsed,
+      showAll: showAllKeys.has(group.key),
+      selectedThreadKey: input.selectedThreadKey,
+      keepWorkingVisible: input.projectFolders.keepWorkingVisible === true,
+    });
     folders.push({
       key: group.key,
       collapsed,
@@ -592,7 +650,7 @@ export function buildProjectFolderSections(input: {
       rowCount: shown.length,
       hiddenCount: hiddenThreads.length,
       dot: resolveProjectFolderDot(hiddenThreads),
-      canShowLess: showAll && hidden.length > 0,
+      canShowLess,
     });
     visibleThreads.push(...shown);
   }

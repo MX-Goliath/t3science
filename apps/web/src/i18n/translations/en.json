@@ -1,4 +1,7 @@
 {
+  "024b1784779d3584": ["Settle all threads (", ["count"], ")"],
+  "a80b75978e4aeb48": "In the boring sidebar, keep working threads visible even when their project is collapsed.",
+  "05dc7a75dc3f604c": "Keep working threads visible",
   "a412efdadf33bfca": "This model accepts audio. You can turn on raw audio in Voice settings.",
   "86e2b95d33827ca8": "Voice settings",
   "fb3692e31c480e22": "Record audio",

@@ -19,6 +19,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { ProjectFavicon } from "../../ui/ProjectFavicon.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 import { useTheme, type Theme } from "../../ui/theme.ts";
+import { confirmSettleProjectThreads } from "./threadListActions.ts";
 import { renameThreadGroup, ungroupThreadGroup } from "./threadGroupActions.ts";
 
 const SHELF_LABELS = {
@@ -252,6 +253,7 @@ export function ProjectFolderHeader(props: {
     >
       <Pressable
         onPress={props.onToggle}
+        onLongPress={() => void confirmSettleProjectThreads(props.scope)}
         layout={{
           flex: 1,
           minHeight: 40,

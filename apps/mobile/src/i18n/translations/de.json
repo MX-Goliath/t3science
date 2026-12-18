@@ -1,4 +1,8 @@
 {
+  "a3a7d13d92d15ae0": "Das schließt angeheftete und zurückgestellte Threads ein.",
+  "024b1784779d3584": ["Alle Threads erledigen (", ["count"], ")"],
+  "05dc7a75dc3f604c": "Threads in Arbeit sichtbar lassen",
+  "a80b75978e4aeb48": "In der schlichten Seitenleiste bleiben Threads in Arbeit auch bei eingeklapptem Projekt sichtbar.",
   "50b334d6f70f8d11": "Originalaudio",
   "e5b62c3f63ffccc9": "Wenn das Modell Audio unterstützt, wird die Aufnahme angehängt statt transkribiert.",
   "a412efdadf33bfca": "Dieses Modell unterstützt Audio. Du kannst Originalaudio in den Spracheinstellungen aktivieren.",

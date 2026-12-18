@@ -171,6 +171,10 @@ function LabsWarningPoint(props: {
 
 function LabsSettings() {
   const m = useMessages();
+  const keepWorkingVisible = useAtomValue(
+    preferencesAtom,
+    (prefs) => prefs.boringSidebarKeepWorkingVisible,
+  );
   const boringSidebarEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.boringSidebarEnabled);
   const environments = useConnectedEnvironments();
   const threadGroups = environments.filter(
@@ -197,6 +201,11 @@ function LabsSettings() {
           title={m(msg("Boring sidebar (group by project)"))}
           value={boringSidebarEnabled}
           onChange={(value) => void savePreferences({ boringSidebarEnabled: value })}
+        />
+        <ToggleRow
+          title={m(msg("Keep working threads visible"))}
+          value={keepWorkingVisible}
+          onChange={(value) => void savePreferences({ boringSidebarKeepWorkingVisible: value })}
         />
       </GroupedSection>
       {threadGroups.length === 0 ? null : (
