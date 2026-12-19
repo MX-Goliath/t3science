@@ -11,6 +11,7 @@ import {
   flushOfflineDrafts,
   useComposerDraftStore,
 } from "../composerDraftStore";
+import { hasPendingKeys, onPendingKeysChanged } from "../components/chat/pendingKeys";
 import { environmentCatalog } from "../connection/catalog";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { newDraftId, newThreadId } from "../lib/utils";
@@ -20,14 +21,20 @@ import { environmentShell } from "./shell";
 
 const store: DraftStore = {
   token: newDraftId,
-  listen: (changed) =>
-    useComposerDraftStore.subscribe((next, previous) => {
+  listen(changed) {
+    const stopKeys = onPendingKeysChanged(changed);
+    const stopDrafts = useComposerDraftStore.subscribe((next, previous) => {
       if (
         next.draftsByThreadKey !== previous.draftsByThreadKey ||
         next.draftThreadsByThreadKey !== previous.draftThreadsByThreadKey
       )
         changed();
-    }),
+    });
+    return () => {
+      stopKeys();
+      stopDrafts();
+    };
+  },
   read(environmentId) {
     const state = useComposerDraftStore.getState();
     const rows: LocalDraft[] = [];
@@ -41,7 +48,7 @@ const store: DraftStore = {
         text: draft.prompt,
         projectId: session?.projectId ?? null,
         threadId: ref?.threadId ?? null,
-        protected: composerDraftHasUserContent({ ...draft, prompt: "" }),
+        protected: hasPendingKeys(key) || composerDraftHasUserContent({ ...draft, prompt: "" }),
       });
     }
     return rows;
@@ -52,7 +59,9 @@ const store: DraftStore = {
     if (
       ref &&
       (key === scopedThreadKey(ref) ||
-        (!key && !composerDraftHasUserContent(state.getComposerDraft(ref))))
+        (!key &&
+          !hasPendingKeys(scopedThreadKey(ref)) &&
+          !composerDraftHasUserContent(state.getComposerDraft(ref))))
     ) {
       state.setPrompt(ref, draft.text);
       return scopedThreadKey(ref);

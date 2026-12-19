@@ -11,6 +11,10 @@ export function usePendingKeyOwners() {
   return useKeys(useShallow((state) => new Set(state.keys())));
 }
 
+export function onPendingKeysChanged(changed: () => void) {
+  return useKeys.subscribe(changed);
+}
+
 export function pendingKeyOwners() {
   return useKeys.getState().keys();
 }

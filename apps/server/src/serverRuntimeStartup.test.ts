@@ -483,23 +483,25 @@ it.effect.each([
         Effect.succeed(
           ProjectService.ProjectService.of({
             ...base,
-            bootstrap: (input) =>
-              scenario === "project-failure"
-                ? Effect.die("project bootstrap failed")
-                : scenario === "project-refused"
-                  ? Effect.fail(
-                      new ProjectService.ProjectInvalidError({
-                        projectId: input.projectId,
-                        detail: "refused folder",
-                      }),
-                    )
-                  : base.bootstrap(input).pipe(
-                      Effect.tap(({ project }) =>
-                        Effect.sync(() => {
-                          bootstrappedProjectId = project.id;
-                        }),
-                      ),
-                    ),
+            bootstrap: (input) => {
+              if (input.workspaceRoot !== workspaceRoot) return base.bootstrap(input);
+              if (scenario === "project-failure") return Effect.die("project bootstrap failed");
+              if (scenario === "project-refused") {
+                return Effect.fail(
+                  new ProjectService.ProjectInvalidError({
+                    projectId: input.projectId,
+                    detail: "refused folder",
+                  }),
+                );
+              }
+              return base.bootstrap(input).pipe(
+                Effect.tap(({ project }) =>
+                  Effect.sync(() => {
+                    bootstrappedProjectId = project.id;
+                  }),
+                ),
+              );
+            },
           }),
         ),
       launchThread: (input) => {
