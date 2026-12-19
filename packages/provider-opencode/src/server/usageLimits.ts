@@ -1,6 +1,7 @@
 import * as NodeSqlite from "node:sqlite";
 
 import type { ServerProviderUsageLimits, ServerProviderUsageWindow } from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
 import * as Digest from "effect/crypto/Digest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -143,11 +144,8 @@ export const readOpenCodeGoUsageLimits = Effect.fn("readOpenCodeGoUsageLimits")(
 }) {
   const checkedAt = DateTime.formatIso(yield* DateTime.now);
   const unsupported = makeUnavailableUsageLimits({ checkedAt, reason: "unsupported" });
-  const failed = makeUnavailableUsageLimits({
-    checkedAt,
-    reason: "probeFailed",
-    message: "OpenCode Go could not read usage.",
-  });
+  const failed = (message: string) =>
+    makeUnavailableUsageLimits({ checkedAt, reason: "probeFailed", message });
   if (!input.enabled || input.serverUrl.trim()) return unsupported;
 
   return yield* Effect.gen(function* () {
@@ -206,11 +204,19 @@ export const readOpenCodeGoUsageLimits = Effect.fn("readOpenCodeGoUsageLimits")(
     }
     // A valid Zen key can exist without a Go subscription.
     if (response.status === 403) return unsupported;
-    const body = yield* HttpClientResponse.filterStatusOk(response).pipe(
-      Effect.flatMap((response) => response.json),
+    if (response.status < 200 || response.status >= 300)
+      return failed(
+        `OpenCode Go usage request failed (HTTP ${response.status}).${
+          response.status === 401 ? " Check the OpenCode Go API key." : ""
+        }`,
+      );
+    const decoded = yield* HttpClientResponse.schemaBodyJson(UsageResponse)(response).pipe(
+      Effect.option,
     );
-    const limits = normalizeOpenCodeGoUsage(body, checkedAt);
-    if (!limits) return failed;
+    if (Option.isNone(decoded))
+      return failed("T3 Code could not read the OpenCode Go usage response.");
+    const limits = normalizeOpenCodeGoUsage(decoded.value, checkedAt);
+    if (!limits) return failed("T3 Code could not read the OpenCode Go usage response.");
     const digest = yield* Digest.Digest;
     // Unkeyed hashes match across environments; random Go keys resist offline guessing.
     const credentialFingerprint = yield* digest
@@ -222,6 +228,18 @@ export const readOpenCodeGoUsageLimits = Effect.fn("readOpenCodeGoUsageLimits")(
     };
   }).pipe(
     Effect.timeout("5 seconds"),
-    Effect.orElseSucceed(() => failed),
+    Effect.catch((error) =>
+      Effect.succeed(
+        failed(
+          Cause.isTimeoutError(error)
+            ? "The OpenCode Go usage check timed out after 5 seconds."
+            : error._tag === "HttpClientError"
+              ? "Could not reach OpenCode Go to read usage."
+              : `Could not read OpenCode credentials (${
+                  input.environment.OPENCODE_AUTH_CONTENT ? "OPENCODE_AUTH_CONTENT" : "auth.json"
+                }).`,
+        ),
+      ),
+    ),
   );
 });

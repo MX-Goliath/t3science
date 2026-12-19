@@ -79,6 +79,7 @@ export function useThreadMessageNavigation(input: {
       anchorLastUserMessage: false,
       onLeftEnd: () => {},
       onAligned: () => {},
+      onAnchored: () => {},
       citationPending: false,
       releaseForFind: true,
       rememberedPosition: {

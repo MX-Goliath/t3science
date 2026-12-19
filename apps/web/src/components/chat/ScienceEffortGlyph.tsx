@@ -1,3 +1,4 @@
+import { DEFAULT_VARIANT_CHOICE_ID } from "@t3tools/shared/model";
 import type { ProviderOptionDescriptor } from "@t3tools/contracts";
 
 import type { ComposerControlSize } from "./ComposerControl";
@@ -11,7 +12,14 @@ type SelectDescriptor = Extract<ProviderOptionDescriptor, { type: "select" }>;
 
 // Ultracode changes the workflow, not only intensity, so it keeps its name like Ultrathink.
 // Max is named too, so the full scale stops short of it.
-const NAMED_LEVELS = new Set(["ultracode", "max", "persistent"]);
+const NAMED_LEVELS = new Set([
+  "ultracode",
+  "max",
+  "default",
+  DEFAULT_VARIANT_CHOICE_ID,
+  "ultra",
+  "persistent",
+]);
 const OFF_LEVELS = new Set(["off", "none"]);
 // More bars than this no longer fit the glyph's height in whole pixels.
 const MAX_BARS = 7;

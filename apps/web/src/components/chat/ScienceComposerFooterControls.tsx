@@ -15,7 +15,7 @@ import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
-import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
+import { ComposerPrimaryActions, type ComposerStopHandle } from "./ComposerPrimaryActions";
 import { ContextWindowMeter, ContextWindowMeterPlaceholder } from "./ScienceContextWindowMeter";
 import { resolveModelPickerSelectedModel } from "./ScienceModelPickerContent";
 import { ProviderModelPicker } from "./ScienceProviderModelPicker";
@@ -256,6 +256,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
   onResume: () => void;
   onPreviousPendingQuestion: () => void;
   onInterrupt: () => void;
+  stopRef: React.Ref<ComposerStopHandle | null>;
   scheduledSend: ScheduledSendState | null;
   scheduledSendLabel: string | null;
   onScheduledSendClick: (event: ReactMouseEvent<HTMLButtonElement>) => void;
@@ -314,6 +315,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
         onResume={props.onResume}
         onPreviousPendingQuestion={props.onPreviousPendingQuestion}
         onInterrupt={props.onInterrupt}
+        stopRef={props.stopRef}
         scheduledSend={props.scheduledSend !== null}
         scheduledSendLabel={props.scheduledSendLabel}
         onScheduledSendClick={props.onScheduledSendClick}

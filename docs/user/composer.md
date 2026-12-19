@@ -237,6 +237,10 @@ composer when it is empty, and is discarded otherwise.
 
 Type `/` for commands or `$` for skills from the selected environment and provider.
 
+Type `:skill-name` to use the same skill picker as a text expander on web, desktop, or mobile. Choosing a local skill inserts its instructions into your draft, without the YAML metadata. Edit or remove the text before sending; the skill file stays available for reuse. Unreadable or truncated files leave your draft unchanged. Remote-only skills still use `$` invocation.
+
+Send `/fork` to open a new thread through the last completed agent reply.
+
 The slash menu also includes skills unless you turn off **Settings → Chat →
 Show skills in slash menu**, under Advanced. Only skills enabled for the provider are listed.
 

@@ -745,14 +745,19 @@ export const TraitsPicker = memo(function TraitsPicker({
   const {
     label: traitsLabel,
     speedLabel,
+    speedIcon: speedTier,
     otherLabels,
-  } = buildTraitsTriggerDisplay({
-    descriptors: visibleDescriptors,
-    primarySelectDescriptorId: primarySelectDescriptor?.id ?? null,
-    ultrathinkPromptControlled,
-    modelSelection: instanceId && model ? { instanceId, model, options: modelOptions ?? [] } : null,
-    reportedModelSelection,
-  });
+  } = buildTraitsTriggerDisplay(
+    {
+      descriptors: visibleDescriptors,
+      primarySelectDescriptorId: primarySelectDescriptor?.id ?? null,
+      ultrathinkPromptControlled,
+      modelSelection:
+        instanceId && model ? { instanceId, model, options: modelOptions ?? [] } : null,
+      reportedModelSelection,
+    },
+    translateScienceCopy,
+  );
   const triggerLabel = customTriggerLabel ?? traitsLabel;
   const isCodexStyle = provider === "codex";
   const effortValue = ultrathinkPromptControlled
@@ -789,10 +794,7 @@ export const TraitsPicker = memo(function TraitsPicker({
     : isComposerOwned
       ? triggerLabel
       : null;
-  const speedIcon =
-    speedLabel === "Fast" || speedLabel === "Ultrafast" ? (
-      <FastBolt ultra={speedLabel === "Ultrafast"} />
-    ) : null;
+  const speedIcon = speedTier ? <FastBolt ultra={speedTier === "ultrafast"} /> : null;
 
   return (
     <Menu

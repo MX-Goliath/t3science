@@ -1,5 +1,5 @@
 import { useSciencePickerPlacement } from "./ScienceComposerControlsOwnership";
-import { T } from "gt-react";
+import { T, useGT } from "gt-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { ModelName } from "./ModelName";
 import "./modelPickerTransition.css";
@@ -31,7 +31,11 @@ import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ScienceMo
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ModelEsque, getDisplayModelName, getTriggerDisplayModelName } from "./providerIconUtils";
-import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../providerInstances";
+import {
+  resolveProviderInstanceInitials,
+  shouldShowInstanceBadge,
+  type ProviderInstanceEntry,
+} from "../../providerInstances";
 import { ComposerControl, type ComposerControlSize } from "./ComposerControl";
 import { takeOpenTarget, useComposerMenuProps } from "./composerEventScope";
 import { isElementOfAnyWindow, useOwnerWindow } from "../../lib/ownerWindow";
@@ -188,6 +192,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   const triggerLabel = selectedModel
     ? `${getDisplayModelName(selectedModel)}${selectedModel.isUnavailable ? " (Unavailable)" : ""}`
     : triggerTitle;
+  const gt = useGT();
   const showInstanceBadge =
     activeEntry !== null && shouldShowInstanceBadge(activeEntry, props.instanceEntries);
 
@@ -431,13 +436,15 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                 acpRegistryAgentId={activeEntry.acpRegistryAgentId}
                 acpRegistryIconUrl={activeEntry.acpRegistryIconUrl}
                 showBadge={showInstanceBadge}
-                className="size-4"
+                badgeText={
+                  showInstanceBadge
+                    ? resolveProviderInstanceInitials(activeEntry, props.instanceEntries)
+                    : undefined
+                }
+                size="compact"
+                className="h-4"
                 iconClassName={cn("size-4", props.activeProviderIconClassName)}
                 indicatorBackground={props.instanceIndicatorBackground ?? "var(--contrast-input)"}
-                badgeClassName={cn(
-                  "right-[-0.125rem] bottom-[-0.125rem] h-3 min-w-3 px-0.5 text-5xs",
-                  size === "xs" && "shadow-none",
-                )}
               />
             </span>
           ) : null}
@@ -460,6 +467,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         </span>
       </PopoverTrigger>
       <PopoverPopup
+        aria-label={gt`Choose model`}
         shadow={props.isComposerOwned ? "none" : "default"}
         {...(props.isComposerOwned ? composerFloatingLayerProps : {})}
         ref={(popup) => {

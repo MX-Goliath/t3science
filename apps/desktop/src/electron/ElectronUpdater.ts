@@ -1,6 +1,7 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Runs the same shell command electron-updater would, without blocking.
 import * as NodeChildProcess from "node:child_process";
 
+import * as Deferred from "effect/Deferred";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -8,7 +9,13 @@ import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
-import { AppImageUpdater, autoUpdater as defaultAutoUpdater, DebUpdater } from "electron-updater";
+import * as Electron from "electron";
+import {
+  MacUpdater,
+  AppImageUpdater,
+  autoUpdater as defaultAutoUpdater,
+  DebUpdater,
+} from "electron-updater";
 
 type AutoUpdater = typeof defaultAutoUpdater;
 import { PortableUpdater } from "../updates/PortableUpdater.ts";
@@ -199,6 +206,7 @@ export class ElectronUpdater extends Context.Service<
       manualInstall: boolean,
     ) => Effect.Effect<void, ElectronUpdaterCheckForUpdatesError>;
     readonly downloadUpdate: Effect.Effect<void, ElectronUpdaterDownloadUpdateError>;
+    readonly prepareInstall: Effect.Effect<void, ElectronUpdaterQuitAndInstallError>;
     readonly quitAndInstall: (options: {
       readonly isSilent: boolean;
       readonly isForceRunAfter: boolean;
@@ -209,6 +217,70 @@ export class ElectronUpdater extends Context.Service<
     ) => Effect.Effect<void, never, Scope.Scope>;
   }
 >()("@t3tools/desktop/electron/ElectronUpdater") {}
+
+const prepareInstall = (() => {
+  type Preparation = Deferred.Deferred<void, ElectronUpdaterQuitAndInstallError>;
+  let current: Preparation | undefined;
+  let inFlight: Preparation | undefined;
+  const failure = (cause: unknown) =>
+    new ElectronUpdaterQuitAndInstallError({
+      channel: defaultAutoUpdater.channel,
+      isSilent: true,
+      isForceRunAfter: true,
+      cause,
+    });
+
+  const start = () => {
+    const native = Electron.autoUpdater;
+    const staged = Deferred.makeUnsafe<void, ElectronUpdaterQuitAndInstallError>();
+    current = staged;
+    inFlight = staged;
+    const invalidate = () => {
+      current = undefined;
+    };
+    const cleanup = () => {
+      inFlight = undefined;
+      native.removeListener("update-downloaded", ready);
+      native.removeListener("update-not-available", unavailable);
+      native.removeListener("error", fail);
+    };
+    const ready = () => {
+      cleanup();
+      Deferred.doneUnsafe(staged, Effect.void);
+    };
+    const fail = (cause: unknown) => {
+      cleanup();
+      defaultAutoUpdater.removeListener("update-downloaded", invalidate);
+      invalidate();
+      Deferred.doneUnsafe(staged, Effect.fail(failure(cause)));
+    };
+    const unavailable = () => fail(new Error("The downloaded macOS update is unavailable."));
+    // MacUpdater closes its loopback feed on quitAndInstall. Reuse success until a new ZIP arrives.
+    defaultAutoUpdater.once("update-downloaded", invalidate);
+    native.once("update-downloaded", ready);
+    native.once("update-not-available", unavailable);
+    native.once("error", fail);
+    try {
+      native.checkForUpdates();
+    } catch (cause) {
+      fail(cause);
+    }
+    return staged;
+  };
+
+  // Timing out a caller cannot cancel Squirrel. Even a replacement ZIP must wait its turn.
+  return Effect.fn("ElectronUpdater.prepareInstall")(
+    function* () {
+      if (!(defaultAutoUpdater instanceof MacUpdater)) return;
+      if (!current && inFlight) yield* Deferred.await(inFlight).pipe(Effect.ignore);
+      yield* Deferred.await(current ?? start());
+    },
+    Effect.timeoutOrElse({
+      duration: "45 seconds",
+      orElse: () => Effect.fail(failure(new Error("Timed out preparing the macOS update."))),
+    }),
+  );
+})();
 
 /** @public */
 export const make = Effect.gen(function* () {
@@ -297,6 +369,7 @@ export const make = Effect.gen(function* () {
         catch: (cause) => new ElectronUpdaterDownloadUpdateError({ channel, cause }),
       }).pipe(Effect.asVoid);
     }),
+    prepareInstall: prepareInstall(),
     quitAndInstall: Effect.fn("ElectronUpdater.quitAndInstall")(function ({
       isSilent,
       isForceRunAfter,

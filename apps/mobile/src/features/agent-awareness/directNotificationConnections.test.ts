@@ -124,14 +124,24 @@ describe("direct notification connections", () => {
         expect(connections[0]).not.toHaveProperty("bearerToken");
         expect(connections[2]).toMatchObject({ bearerToken: "legacy" });
       }).pipe(
-        Effect.provide(
-          CredentialStore.layerMemory([
-            ["saved", new BearerConnectionCredential({ token: "legacy" })],
-            [
-              "paired",
-              new DpopConnectionCredential({ accessToken: "bound", expiresAtEpochMs: 123 }),
-            ],
-          ]),
+        Effect.provideService(
+          CredentialStore.ConnectionCredentialStore,
+          CredentialStore.make({
+            get: (id) =>
+              Effect.succeed(
+                Option.fromUndefinedOr(
+                  new Map<string, BearerConnectionCredential | DpopConnectionCredential>([
+                    ["saved", new BearerConnectionCredential({ token: "legacy" })],
+                    [
+                      "paired",
+                      new DpopConnectionCredential({ accessToken: "bound", expiresAtEpochMs: 123 }),
+                    ],
+                  ]).get(id),
+                ),
+              ),
+            put: () => Effect.void,
+            remove: () => Effect.void,
+          }),
         ),
       ),
   );

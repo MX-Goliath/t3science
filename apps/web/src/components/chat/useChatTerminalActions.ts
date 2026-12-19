@@ -1,4 +1,3 @@
-import { m as translateScienceCopy } from "~/i18n/messages";
 import { isProjectCommandAction, isProjectPromptAction } from "@t3tools/shared/projectScripts";
 import { useNavigate } from "@tanstack/react-router";
 import { newMessageId, newThreadId } from "../../lib/utils";
@@ -7,9 +6,9 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { settlePromise, type AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
-import { msg } from "gt-react";
+import { useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m } from "~/i18n/messages";
+
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -99,6 +98,7 @@ interface ChatTerminalActionsInput {
  * code blocks, which run in a reused or new drawer terminal.
  */
 export function useChatTerminalActions(input: ChatTerminalActionsInput) {
+  const m = useMessages();
   const view = useOwnerWindow();
   const {
     environmentId,
@@ -297,11 +297,9 @@ export function useChatTerminalActions(input: ChatTerminalActionsInput) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: translateScienceCopy(msg`Could not run action "${{ name: script.name }}"`),
+            title: m(msg`Could not run action "${{ name: script.name }}"`),
             description:
-              error instanceof Error
-                ? error.message
-                : translateScienceCopy(msg("The prompt could not be started.")),
+              error instanceof Error ? error.message : m(msg("The prompt could not be started.")),
           }),
         );
       }

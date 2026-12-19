@@ -36,10 +36,12 @@ describe("extractPairingUrlFromQrPayload", () => {
     "t3code",
     "t3code-dev",
     "t3code-preview",
+    "t3nitro",
+    "t3nitro-dev",
     "t3science",
     "t3science-dev",
     "t3science-preview",
-  ])("unwraps %s deep links that carry an encoded pairing url", (scheme) => {
+  ])("unwraps %s:// deep links that carry an encoded pairing url", (scheme) => {
     expect(
       extractPairingUrlFromQrPayload(
         `${scheme}://pair?pairingUrl=https%3A%2F%2Fremote.example.com%2Fpair%23token%3Dpairing-token`,

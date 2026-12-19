@@ -6,7 +6,7 @@ import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   currentProjectSettlementTargets,
-  getThreadListV2OrderedSection,
+  getThreadListOrderedSection,
   projectThreadsToSettle,
 } from "@t3tools/client-runtime/state/thread-list";
 import {
@@ -811,12 +811,10 @@ export async function moveThread(input: Thread, direction: ThreadMoveDestination
   const shells = appAtomRegistry.get(environmentThreadShells.threadShellsAtom);
   const loaded = new Set(configs.keys());
   const nowIso = new Date().toISOString();
-  const ordered = getThreadListV2OrderedSection({
+  const ordered = getThreadListOrderedSection({
     threads: appAtomRegistry.get(steadyNavigationThreadShellsAtom),
     section,
     now: nowIso,
-    settlementEnvironmentIds: loaded,
-    snoozeEnvironmentIds: loaded,
   });
   const assignments = createThreadMovePlanner({
     allThreads: shells,

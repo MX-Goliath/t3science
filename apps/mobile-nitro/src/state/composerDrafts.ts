@@ -1,32 +1,76 @@
+import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useAtomValue } from "@effect/atom-react";
 import {
   COMPOSER_CONTEXT_MAX_RECORDS,
   type ComposerContextRecord,
+  EnvironmentId,
+  ModelSelection,
   OrchestrationMessageContext,
   ProjectId,
+  type RunId,
+  RuntimeMode,
+  ThreadId,
 } from "@t3tools/contracts";
-import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
+import {
+  collectComposerContextReferences,
+  replaceComposerContextReferences,
+} from "@t3tools/shared/composerContextReferences";
 import { Atom } from "effect/reactivity";
 import * as Schema from "effect/Schema";
 
 import { t3Platform } from "../platform/native.ts";
+import { discardAttachmentFiles, SavedDraftAttachment } from "./attachmentCache.ts";
 import { appAtomRegistry } from "./registry.ts";
+import { clearWhenEnvironmentRemoved } from "../connection/environmentOwnedData.ts";
 
 /**
  * apps/mobile's composer drafts: each composer's unsent text and the context records its mention
  * chips name, kept as a file beside the environment caches so a draft survives leaving the thread
- * and relaunching. Attachments stay in `composerAttachments.ts`.
+ * and relaunching. Attachments stay in `composerAttachments.ts`, except a new chat's, which are
+ * saved with its picks so the unsent thread reopens whole after a relaunch.
  */
 const DRAFTS_FILE = "composer-drafts.json";
 const SAVE_DELAY_MS = 300;
 
+const NewChat = Schema.Struct({
+  threadId: ThreadId,
+  environmentId: EnvironmentId,
+  projectId: ProjectId,
+  workspaceMode: Schema.NullOr(Schema.Literals(["local", "worktree"])),
+  baseBranch: Schema.NullOr(Schema.String),
+  startFromOrigin: Schema.NullOr(Schema.Boolean),
+  repositories: Schema.NullOr(Schema.Array(Schema.String)),
+  pullRequestReference: Schema.optionalKey(Schema.String),
+});
+
+// What a new chat's composer holds only in memory: its model and permission picks and its files,
+// whose copies live in the same cache directory as this file.
+const NewChatPicks = Schema.Struct({
+  modelSelection: Schema.optionalKey(ModelSelection),
+  runtimeMode: Schema.optionalKey(RuntimeMode),
+  attachments: Schema.Array(SavedDraftAttachment),
+});
+
 export interface ComposerDraft {
-  readonly projectId?: ProjectId;
+  readonly newChat?: typeof NewChat.Type;
+  readonly newChatFromCache?: true;
+  readonly newChatPicks?: typeof NewChatPicks.Type;
   readonly text: string;
   readonly records: ReadonlyArray<ComposerContextRecord>;
 }
 
 const EMPTY_DRAFT: ComposerDraft = { text: "", records: [] };
+
+const QUEUED_EDIT_MARKER = "~queued-edit~";
+export const isQueuedEditDraftKey = (key: string) => key.includes(QUEUED_EDIT_MARKER);
+
+/** A queued message is edited in a draft of its own, so the thread's unsent draft survives it. */
+export function queuedEditDraftKey(threadKey: string, runId: string): string {
+  return `${threadKey}${QUEUED_EDIT_MARKER}${runId}`;
+}
+
+const isEmptyDraft = (draft: ComposerDraft | undefined) =>
+  draft === undefined || (draft.text.trim() === "" && draft.records.length === 0);
 
 const DraftsDocument = Schema.Struct({
   version: Schema.Literal(1),
@@ -34,20 +78,23 @@ const DraftsDocument = Schema.Struct({
     Schema.String,
     Schema.Struct({
       text: Schema.String,
-      projectId: Schema.optionalKey(ProjectId),
       context: Schema.optional(OrchestrationMessageContext),
+      projectId: Schema.optionalKey(ProjectId),
+      newChat: Schema.optionalKey(NewChat),
+      newChatPicks: Schema.optionalKey(NewChatPicks),
     }),
   ),
 });
 const decodeDocument = Schema.decodeUnknownOption(Schema.fromJsonString(DraftsDocument));
 const encodeDocument = Schema.encodeUnknownSync(Schema.fromJsonString(DraftsDocument));
 
-export const composerState = Atom.make<{
+const state = Atom.make<{
   readonly drafts: Readonly<Record<string, ComposerDraft>>;
   readonly ready: boolean;
 }>({ drafts: {}, ready: false }).pipe(Atom.keepAlive, Atom.withLabel("nitro:composer-drafts"));
 
-const state = composerState;
+export const composerDraftsAtom = Atom.map(state, (value) => value.drafts);
+
 let loading: Promise<void> | undefined;
 let writes: Promise<void> = Promise.resolve();
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -61,39 +108,66 @@ function load() {
       const saved: Record<string, ComposerDraft> = {};
       if (document?._tag === "Some") {
         for (const [key, draft] of Object.entries(document.value.drafts)) {
+          const ref = draft.projectId ? parseScopedThreadKey(key) : null;
+          const newChat =
+            draft.newChat ??
+            (ref && draft.projectId
+              ? {
+                  ...ref,
+                  projectId: draft.projectId,
+                  workspaceMode: null,
+                  baseBranch: null,
+                  startFromOrigin: null,
+                  repositories: null,
+                }
+              : undefined);
           saved[key] = {
-            ...(draft.projectId ? { projectId: draft.projectId } : {}),
             text: draft.text,
             records: draft.context?.records ?? [],
+            ...(newChat ? { newChat, newChatFromCache: true } : {}),
+            ...(draft.newChatPicks ? { newChatPicks: draft.newChatPicks } : {}),
           };
         }
       }
       // Edits made before the file was read win over what it holds.
       const current = appAtomRegistry.get(state).drafts;
-      appAtomRegistry.set(state, { drafts: { ...saved, ...current }, ready: true });
+      const drafts = { ...saved, ...current };
+      // An edit of a queued message ends with the app, so the draft it left goes back to its
+      // thread's composer when that is empty and is dropped otherwise.
+      for (const [key, draft] of Object.entries(saved)) {
+        const marker = key.indexOf(QUEUED_EDIT_MARKER);
+        if (marker === -1 || key in current) continue;
+        delete drafts[key];
+        const threadKey = key.slice(0, marker);
+        // Attachment chips with no record are the queued message's own, which stay with it.
+        const recordIds = new Set(draft.records.map((record) => record.contextId));
+        const text = replaceComposerContextReferences(draft.text, (reference) =>
+          (reference.kind === "file" || reference.kind === "image") &&
+          !recordIds.has(reference.contextId)
+            ? ""
+            : reference.source,
+        );
+        if (isEmptyDraft(drafts[threadKey])) drafts[threadKey] = { ...draft, text };
+      }
+      appAtomRegistry.set(state, { drafts, ready: true });
     });
   return loading;
 }
 
-function scheduleSave() {
-  clearTimeout(timer);
-  timer = setTimeout(() => void flushNitroDrafts(), SAVE_DELAY_MS);
-}
-
-export function flushNitroDrafts() {
-  clearTimeout(timer);
+function save() {
   // After the read, so a save never drops drafts the file holds.
   const write = writes.then(load).then(() => {
     const drafts = Object.fromEntries(
       Object.entries(appAtomRegistry.get(state).drafts).flatMap(([key, draft]) =>
-        draft.text.trim() === "" && draft.records.length === 0
+        isEmptyDraft(draft) && !draft.newChatPicks?.attachments.length
           ? []
           : [
               [
                 key,
                 {
-                  ...(draft.projectId ? { projectId: draft.projectId } : {}),
                   text: draft.text,
+                  ...(draft.newChat ? { newChat: draft.newChat } : {}),
+                  ...(draft.newChatPicks ? { newChatPicks: draft.newChatPicks } : {}),
                   ...(draft.records.length > 0
                     ? { context: { version: 1 as const, records: draft.records } }
                     : {}),
@@ -104,9 +178,28 @@ export function flushNitroDrafts() {
     );
     return t3Platform().writeCacheFile(DRAFTS_FILE, encodeDocument({ version: 1, drafts }));
   });
-  // A failed write leaves the draft in memory; the next edit writes again.
+  // Allow the next save to retry, but let sync see failures before advancing its ledger.
   writes = write.catch(() => undefined);
   return write;
+}
+
+function scheduleSave() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    timer = undefined;
+    save();
+  }, SAVE_DELAY_MS);
+}
+
+/** Writes a pending save now, before the OS can suspend the app ahead of its timer. */
+export function flushComposerDrafts(options?: { readonly forSync: boolean }): Promise<void> {
+  if (timer !== undefined || options?.forSync) {
+    clearTimeout(timer);
+    timer = undefined;
+    const write = save();
+    if (options?.forSync) return write;
+  }
+  return writes;
 }
 
 function update(key: string, transform: (draft: ComposerDraft) => ComposerDraft) {
@@ -134,9 +227,18 @@ export function useComposerDraftsReady(): boolean {
   return useAtomValue(state, (value) => value.ready);
 }
 
-export function setDraftProject(key: string, projectId: ProjectId) {
-  if (readComposerDraft(key).projectId !== projectId)
-    update(key, (draft) => ({ ...draft, projectId }));
+export function setNewChatTarget(
+  target: typeof NewChat.Type,
+  picks: typeof NewChatPicks.Type,
+): void {
+  const key = `${target.environmentId}:${target.threadId}`;
+  update(key, (draft) => ({ ...draft, newChat: target, newChatPicks: picks }));
+}
+
+export function forgetNewChatTarget(key: string): void {
+  const { newChat, newChatPicks } = readComposerDraft(key);
+  if (newChat === undefined && newChatPicks === undefined) return;
+  update(key, ({ text, records }) => ({ text, records }));
 }
 
 export function setComposerDraftText(key: string, text: string): void {
@@ -175,8 +277,30 @@ export function composerDraftContext(
 export function clearComposerDraft(key: string): void {
   const draft = readComposerDraft(key);
   if (draft.text === "" && draft.records.length === 0) return;
-  update(key, () => EMPTY_DRAFT);
+  update(key, ({ text: _text, records: _records, ...newChat }) => ({ ...EMPTY_DRAFT, ...newChat }));
 }
+
+/** Moves `from`'s text and records over `to`'s, e.g. an edit whose queued message started. */
+export function moveComposerDraft(from: string, to: string): void {
+  const draft = readComposerDraft(from);
+  update(to, () => draft);
+  clearComposerDraft(from);
+}
+
+// A removed environment's drafts go with it, its threads' and their queued edits'.
+clearWhenEnvironmentRemoved(async (environmentId) => {
+  await load();
+  const current = appAtomRegistry.get(state);
+  const drafts = { ...current.drafts };
+  for (const [key, draft] of Object.entries(drafts)) {
+    if (!key.startsWith(`${environmentId}:`)) continue;
+    // A failed outbox read can leave cached files outside the live attachment map.
+    if (draft.newChatPicks) discardAttachmentFiles(draft.newChatPicks.attachments);
+    delete drafts[key];
+  }
+  appAtomRegistry.set(state, { ...current, drafts });
+  scheduleSave();
+});
 
 /** Puts a failed send's text and records back ahead of any text and records added since. */
 export function restoreComposerDraft(
@@ -221,4 +345,21 @@ export function keepFullHistoryAtom(key: string) {
 
 export function setKeepFullHistory(key: string, keep: boolean): void {
   appAtomRegistry.set(keepFullHistoryFamily(key), keep);
+}
+
+const sentOverSuggestionFamily = Atom.family((_key: string) =>
+  Atom.make<RunId | null>(null).pipe(Atom.keepAlive),
+);
+
+/**
+ * The run whose suggestion showed when the thread's last message went out. The thread looks idle
+ * until its new run arrives, so that run's suggestion stays hidden, also in a composer mounted
+ * meanwhile.
+ */
+export function sentOverSuggestionAtom(key: string) {
+  return sentOverSuggestionFamily(key);
+}
+
+export function setSentOverSuggestion(key: string, runId: RunId | null): void {
+  appAtomRegistry.set(sentOverSuggestionFamily(key), runId);
 }

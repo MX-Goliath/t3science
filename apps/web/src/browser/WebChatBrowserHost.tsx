@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { previewBridge } from "~/components/preview/previewBridge";
 import { useClientSettings } from "~/hooks/useSettings";
 import { usePrimaryEnvironmentId } from "~/state/environments";
-import { useProjects, useThreadShells } from "~/state/entities";
+import { useProjects, useQuietThreadShells } from "~/state/entities";
 import { useUiStateStore } from "~/uiStateStore";
 import {
   WEB_CHAT_BROWSER_TAB_ID,
@@ -38,7 +38,7 @@ function MountedWebChatBrowser() {
   const provider = useClientSettings((settings) => settings.webChatProvider);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projects = useProjects();
-  const threads = useThreadShells();
+  const threads = useQuietThreadShells();
   const threadLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
   const visitedThreads = threads.flatMap((thread) => {
     const lastVisitedAt =

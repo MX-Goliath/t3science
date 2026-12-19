@@ -14,6 +14,7 @@ import { AsyncResult, Atom } from "effect/reactivity";
 import { useMemo } from "react";
 
 import { useMessages } from "../../i18n/messages.ts";
+import { composerDraftsAtom } from "../../state/composerDrafts.ts";
 import { environmentCatalog } from "../../state/environments.ts";
 import { filesystemEnvironment } from "../../state/filesystem.ts";
 import { defaultWorkspaceMode, type NewChatDraft, projectSettingsOf } from "../../state/newChat.ts";
@@ -146,13 +147,18 @@ export function useNewChatContext(draft: NewChatDraft) {
     ? null
     : (environmentAllProjects.find((p) => isScratchProject(p, config?.scratchWorkspaceRoot)) ??
       placeholder);
+  const hasSavedProject = useAtomValue(
+    composerDraftsAtom,
+    (drafts) =>
+      drafts[`${draft.environmentId}:${draft.threadId}`]?.newChat?.projectId === draft.projectId,
+  );
   const explicitProject =
-    draft.projectId === OFFLINE_SCRATCH_ID
-      ? placeholder
-      : draft.projectId === null
-        ? null
+    draft.projectId === null || (hasSavedProject && draft.environmentId !== environmentId)
+      ? null
+      : draft.projectId === OFFLINE_SCRATCH_ID
+        ? placeholder
         : (environmentAllProjects.find((entry) => entry.id === draft.projectId) ?? null);
-  const project = explicitProject ?? fallbackProject;
+  const project = explicitProject ?? (hasSavedProject ? null : fallbackProject);
   const isScratchDraft =
     project !== null && isScratchProject(project, config?.scratchWorkspaceRoot);
   // The project's name as the thread list groups it (its repository), like apps/mobile's heading.

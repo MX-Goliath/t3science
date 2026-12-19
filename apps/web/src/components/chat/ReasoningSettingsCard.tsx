@@ -1,3 +1,4 @@
+import { serviceTierSpeed } from "@t3tools/client-runtime/model-traits";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg, useGT } from "gt-react";
 import type { ProviderOptionDescriptor } from "@t3tools/contracts";
@@ -113,10 +114,13 @@ export function ReasoningSettingsCard(props: {
   const speedIndex = speedChoices.findIndex((option) => option.value === props.speedValue);
   const currentSpeed = speedChoices[speedIndex];
   const nextSpeed = speedChoices[(speedIndex + 1) % speedChoices.length];
-  const accelerated =
-    currentSpeed?.value === true ||
-    currentSpeed?.label === "Fast" ||
-    currentSpeed?.label === "Ultrafast";
+  const speedTier =
+    props.speed?.type === "select"
+      ? serviceTierSpeed(props.speed.options[speedIndex])
+      : currentSpeed?.value === true
+        ? "fast"
+        : null;
+  const accelerated = speedTier !== null;
 
   return (
     <div
@@ -146,7 +150,7 @@ export function ReasoningSettingsCard(props: {
                   styles.label,
                   "size-3.5",
                   accelerated && "fill-current",
-                  currentSpeed?.label === "Ultrafast" && "drop-shadow-sm",
+                  speedTier === "ultrafast" && "drop-shadow-sm",
                 )}
               />
             </TooltipTrigger>

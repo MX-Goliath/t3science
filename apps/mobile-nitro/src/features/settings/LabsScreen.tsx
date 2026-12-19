@@ -175,6 +175,7 @@ function LabsSettings() {
     preferencesAtom,
     (prefs) => prefs.boringSidebarKeepWorkingVisible,
   );
+  const groupTint = useAtomValue(preferencesAtom, (prefs) => prefs.sidebarThreadGroupTint);
   const boringSidebarEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.boringSidebarEnabled);
   const environments = useConnectedEnvironments();
   const threadGroups = environments.filter(
@@ -206,6 +207,11 @@ function LabsSettings() {
           title={m(msg("Keep working threads visible"))}
           value={keepWorkingVisible}
           onChange={(value) => void savePreferences({ boringSidebarKeepWorkingVisible: value })}
+        />
+        <ToggleRow
+          title={m(msg("Group color background"))}
+          value={groupTint}
+          onChange={(value) => void savePreferences({ sidebarThreadGroupTint: value })}
         />
       </GroupedSection>
       {threadGroups.length === 0 ? null : (

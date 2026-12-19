@@ -44,7 +44,7 @@ import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref 
 
 import { useAssetUrls } from "../../assets/assetUrls";
 import { threadEnvironment } from "../../state/threads";
-import { useQuietThreadProjection, useQuietThreadShell } from "../../state/entities";
+import { useQuietThreadProjection, useQuietThreadShellSelector } from "../../state/entities";
 import { useEnvironment } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
@@ -639,7 +639,10 @@ function QueuedMessage(props: {
     (senderThreadId === undefined ? null : scopeThreadRef(props.environmentId, senderThreadId));
   const [expanded, setExpanded] = useState(false);
   const taskTitle = useScheduledTaskTitle(props.environmentId, scheduledTaskId);
-  const senderShell = useQuietThreadShell(attribution === "agent" ? senderRef : null);
+  const senderTitle = useQuietThreadShellSelector(
+    attribution === "agent" ? senderRef : null,
+    (shell) => shell?.title.trim(),
+  );
   const linkedSenderEnvironment = useEnvironment(
     props.message?.linkedSender?.environmentId ?? null,
   );
@@ -655,7 +658,7 @@ function QueuedMessage(props: {
         ? {
             icon: MessagesSquareIcon,
             label:
-              senderShell?.title.trim() ||
+              senderTitle ||
               props.message?.linkedSender?.title.trim() ||
               translateScienceCopy(msg("Agent")),
             summary: summaryText.split(/\r?\n/).find((line) => line.trim()) ?? "",
