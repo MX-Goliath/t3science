@@ -59,6 +59,7 @@ import {
 import { reconcilePreviewServerSessions, resetPreviewStateForTests } from "~/previewStateStore";
 import { AppAtomRegistryProvider } from "~/rpc/atomRegistry";
 import { ElectronBrowserHost } from "./ElectronBrowserHost";
+import { WebChatBrowserHost } from "./WebChatBrowserHost";
 
 const threadRef = scopeThreadRef(
   EnvironmentId.make("host-webview-order"),
@@ -94,14 +95,10 @@ function setup(): Disposable {
   };
 }
 
-async function renderHost() {
+async function renderHost(host = <ElectronBrowserHost />) {
   await using stack = new AsyncDisposableStack();
   const screen = stack.use(
-    await render(
-      <AppAtomRegistryProvider>
-        <ElectronBrowserHost />
-      </AppAtomRegistryProvider>,
-    ),
+    await render(<AppAtomRegistryProvider>{host}</AppAtomRegistryProvider>, { router: false }),
   );
   // Unmounting releases each tab on a close timer; run it now so it never fires in a later test.
   stack.defer(async () => {
@@ -113,6 +110,19 @@ async function renderHost() {
   const environment = stack.move();
   return { container: screen.container, [Symbol.asyncDispose]: () => environment.disposeAsync() };
 }
+
+it("mounts the web chat webview outside RouterProvider when enabled", async () => {
+  using _state = setup();
+  mocks.getClientSettings.mockResolvedValue({
+    ...DEFAULT_CLIENT_SETTINGS,
+    webChatEnabled: true,
+    webChatProvider: "chatgpt",
+  });
+  await using screen = await renderHost(<WebChatBrowserHost />);
+  await vi.waitFor(() =>
+    expect(screen.container.querySelector("webview[data-web-chat-browser]")).not.toBeNull(),
+  );
+});
 
 describe("ElectronBrowserHost", () => {
   it("never moves a tab's webview when the server reorders tabs by last update", async () => {

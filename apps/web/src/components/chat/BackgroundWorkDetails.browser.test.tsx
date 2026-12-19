@@ -38,7 +38,6 @@ vi.mock(import("../../state/orchestration"), async (importOriginal) => {
 
 import { render } from "../../../test/render";
 import { backgroundWorkNowItems } from "./ThreadActivityBanners";
-import { ComposerBannerStack } from "./ComposerBannerStack";
 import { ThreadNow } from "./ThreadNow";
 
 it("opens full command details for short labels and keeps pending tasks current", async () => {
@@ -98,29 +97,43 @@ it("opens full command details for short labels and keeps pending tasks current"
       onStop: async () => undefined,
       onOpenThread: () => undefined,
     });
-    return (
-      <ComposerBannerStack
-        items={banner ? [{ ...banner, variant: "default", layout: "inline" }] : []}
-      />
-    );
+    return <ThreadNow attention={null} goal={null} work={banner} />;
   };
   await using screen = await render(view("Audit"));
   await screen.getByRole("button", { name: "Details", exact: true }).click();
-  await vi.waitFor(() => expect(page.getByRole("dialog").element().textContent).toContain(command));
+  await vi.waitFor(() =>
+    expect(page.getByRole("region", { name: "Background work" }).element().textContent).toContain(
+      command,
+    ),
+  );
   await expect.element(page.getByText("Command output stream")).not.toBeInTheDocument();
 
   await screen.rerender(view(command));
-  await vi.waitFor(() => expect(page.getByRole("dialog").element().textContent).toContain(command));
+  await vi.waitFor(() =>
+    expect(page.getByRole("region", { name: "Background work" }).element().textContent).toContain(
+      command,
+    ),
+  );
   await screen.rerender(view());
-  await vi.waitFor(() => expect(page.getByRole("dialog").element().textContent).toContain(command));
+  await vi.waitFor(() =>
+    expect(page.getByRole("region", { name: "Background work" }).element().textContent).toContain(
+      command,
+    ),
+  );
 
   await screen.rerender(view("Check remaining modules", "running"));
-  await expect.element(page.getByRole("dialog").getByText("Check remaining modules")).toBeVisible();
+  await expect
+    .element(
+      page.getByRole("region", { name: "Background work" }).getByText("Check remaining modules"),
+    )
+    .toBeVisible();
   await expect.element(page.getByText("Command output stream")).toBeVisible();
   await screen.rerender(view("Native fallback", "completed", false));
   await expect.element(page.getByText("Command output stream")).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Hide", exact: true }).click();
+  await expect
+    .element(page.getByRole("region", { name: "Background work" }))
+    .not.toBeInTheDocument();
 });
 
 it("gives a subagent the same status as the background work line", async () => {
@@ -141,15 +154,13 @@ it("gives a subagent the same status as the background work line", async () => {
     onStop: async () => undefined,
     onOpenThread: () => undefined,
   });
-  await using screen = await render(
-    <ComposerBannerStack
-      items={banner ? [{ ...banner, variant: "default", layout: "inline" }] : []}
-    />,
-  );
+  await using screen = await render(<ThreadNow attention={null} goal={null} work={banner} />);
   await expect.element(page.getByText("Waiting · Review refactor diffs")).toBeVisible();
   await screen.getByRole("button", { name: "Details", exact: true }).click();
   await expect
-    .element(page.getByRole("dialog").getByText("Waiting", { exact: true }))
+    .element(
+      page.getByRole("region", { name: "Background work" }).getByText("Waiting", { exact: true }),
+    )
     .toBeVisible();
 });
 
