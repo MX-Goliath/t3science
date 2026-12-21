@@ -1,10 +1,52 @@
 import { EnvironmentId, type OfflineDraft, ProjectId, ThreadId } from "@t3tools/contracts";
+import { Atom, AtomRegistry } from "effect/reactivity";
 import { expect, it } from "vite-plus/test";
 import { draftReplica, type DraftStore, type LocalDraft } from "./offlineDrafts.ts";
+import { createOfflineRefresh } from "./offlineRefresh.ts";
 
 const environmentId = EnvironmentId.make("home");
 const threadId = ThreadId.make("conversation");
 const projectId = ProjectId.make("project");
+
+it("keeps background work alive until drafts are durable even when history fails", async () => {
+  const registry = AtomRegistry.make();
+  const ready = Atom.make(false);
+  const removed = new AbortController();
+  const wake = new AbortController();
+  const started = Promise.withResolvers<void>();
+  const refresh = createOfflineRefresh({
+    registry,
+    ready,
+    removed: removed.signal,
+    request() {
+      started.resolve();
+      return ["drafts", "history"];
+    },
+  });
+  try {
+    const finished: boolean[] = [];
+    const pending = refresh.refresh(wake.signal).then((ok) => finished.push(ok));
+    refresh.settled("drafts", true);
+    registry.set(ready, true);
+    await started.promise;
+    refresh.settled("history", false);
+    await Promise.resolve();
+    expect(finished).toEqual([]);
+    refresh.settled("drafts", true);
+    await pending;
+    expect(finished).toEqual([false]);
+
+    const retry = refresh.refresh(wake.signal);
+    wake.abort();
+    expect(await retry).toBe(false);
+    const next = refresh.refresh(new AbortController().signal);
+    refresh.settled("drafts", true);
+    refresh.settled("history", true);
+    expect(await next).toBe(true);
+  } finally {
+    registry.dispose();
+  }
+});
 
 function client() {
   let n = 0;

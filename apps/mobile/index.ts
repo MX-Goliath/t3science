@@ -8,7 +8,7 @@ import "./src/i18n/initializeI18n";
 // Record errors thrown while the rest of the app loads.
 import "./src/features/observability/observe";
 // Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
-import { waitForEarlyStartup } from "./src/startup";
+import { backgroundLaunch } from "./src/state/backgroundDraftSync";
 import { registerRootComponent } from "expo";
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import { LogBox } from "react-native";
@@ -31,11 +31,13 @@ function loadApp(): ComponentType {
 }
 
 function startAppLoad(): Promise<ComponentType> {
+  const { waitForEarlyStartup } = require("./src/startup") as typeof import("./src/startup");
   loadAppPromise ??= waitForEarlyStartup().then(loadApp);
   return loadAppPromise;
 }
 
-void startAppLoad();
+// A worker must not mount the UI, start queued tasks, or launch the update installer.
+if (!backgroundLaunch) void startAppLoad();
 
 function LaunchRoot() {
   const [App, setApp] = useState<ComponentType | null>(() => loadedApp);

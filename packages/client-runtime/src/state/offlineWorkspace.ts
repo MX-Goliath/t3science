@@ -12,17 +12,19 @@ import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { enabledEnvironmentIds, type EnvironmentCatalogState } from "./connections.ts";
 import { draftReplica, type DraftStore } from "./offlineDrafts.ts";
 import { createHistoryRefresh } from "./offlineHistory.ts";
+import { createOfflineRefresh } from "./offlineRefresh.ts";
 import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcSubscriptionAtomFamily,
   runAtomCommand,
 } from "./runtime.ts";
 import type { EnvironmentShellState } from "./shell.ts";
+import { createEnvironmentSessionAtoms } from "./session.ts";
 
 export { withOfflineHistory, offlineMessageLabel } from "./offlineHistory.ts";
 export type { DraftStore, LocalDraft } from "./offlineDrafts.ts";
 
-export function installOfflineWorkspace<R, E>(options: {
+interface WorkspaceOptions<R, E> {
   runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>;
   registry: AtomRegistry.AtomRegistry;
   catalog: Atom.Atom<EnvironmentCatalogState>;
@@ -30,7 +32,13 @@ export function installOfflineWorkspace<R, E>(options: {
   shell: (id: EnvironmentId) => Atom.Atom<EnvironmentShellState>;
   store: DraftStore;
   prefetch: boolean;
-}) {
+}
+
+export function installOfflineWorkspace<R, E>(options: WorkspaceOptions<R, E>) {
+  return createOfflineWorkspace(options).stop;
+}
+
+export function createOfflineWorkspace<R, E>(options: WorkspaceOptions<R, E>) {
   const { runtime, registry, store } = options;
   const write = createEnvironmentRpcCommand(runtime, {
     tag: WS_METHODS.offlineDraftWrite,
@@ -56,7 +64,7 @@ export function installOfflineWorkspace<R, E>(options: {
       ),
   });
   const history = options.prefetch ? createHistoryRefresh(runtime) : null;
-  const active = new Map<EnvironmentId, () => void>();
+  const active = new Map<EnvironmentId, ReturnType<typeof start>>();
   function start(environmentId: EnvironmentId) {
     const controller = new AbortController();
     const { signal } = controller;
@@ -68,17 +76,18 @@ export function installOfflineWorkspace<R, E>(options: {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let warming: ReturnType<typeof setTimeout> | undefined;
     let retry: ReturnType<typeof setTimeout> | undefined;
+    let background: ReturnType<typeof createOfflineRefresh> | undefined;
     const feed = updates({ environmentId, input: {} });
     function schedule(delay = 500) {
       if (signal.aborted || !remote) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => void sync(), delay);
-    }
-    async function sync() {
       if (busy) {
         dirty = true;
         return;
       }
+      clearTimeout(timer);
+      timer = setTimeout(() => void sync(), delay);
+    }
+    async function sync() {
       if (signal.aborted || !remote) return;
       busy = true;
       dirty = false;
@@ -112,12 +121,18 @@ export function installOfflineWorkspace<R, E>(options: {
           }
           dirty = true;
         }
+        // A write alone isn't a durable acknowledgement. Reconcile its revision and
+        // flush the ledger before allowing the OS to suspend the worker.
+        if (!dirty && !writes.length && remote && !signal.aborted)
+          background?.settled("drafts", true);
       } catch {
         failed = true;
       } finally {
         busy = false;
-        if (failed) schedule(10000);
-        else if (dirty) schedule(100);
+        if (failed) {
+          background?.settled("drafts", false);
+          schedule(10000);
+        } else if (dirty) schedule(100);
       }
     }
     const stopLocal = store.listen(() => schedule());
@@ -128,7 +143,7 @@ export function installOfflineWorkspace<R, E>(options: {
     );
     const enabled = Atom.make((get) => get(live) && get(write.permissionAtom(environmentId)));
     let stopFeed: (() => void) | undefined;
-    const stop = registry.subscribe(
+    const stopEnabled = registry.subscribe(
       enabled,
       (ready) => {
         stopFeed?.();
@@ -183,8 +198,11 @@ export function installOfflineWorkspace<R, E>(options: {
         ).then((result) => {
           refreshing = false;
           if (signal.aborted || !registry.get(rows)) return;
-          if (result._tag === "Failure") scheduleHistory(15000);
-          else if (refreshRequested) scheduleHistory();
+          if (result._tag === "Failure") {
+            background?.settled("history", false);
+            scheduleHistory(15000);
+          } else if (refreshRequested) scheduleHistory();
+          else background?.settled("history", true);
         });
       }, delay);
     }
@@ -201,33 +219,69 @@ export function installOfflineWorkspace<R, E>(options: {
         },
         { immediate: true },
       );
-    return () => {
+    function stop() {
       controller.abort();
-      stop();
+      stopEnabled();
       stopFeed?.();
       stopLocal();
       stopHistory?.();
       clearTimeout(warming);
       clearTimeout(timer);
       clearTimeout(retry);
-    };
+    }
+
+    function refresh(cancel: AbortSignal) {
+      background ??= createOfflineRefresh({
+        registry,
+        removed: signal,
+        ready: Atom.make((get) => {
+          const config = get(options.config(environmentId));
+          if (!config || get(options.shell(environmentId)).status !== "live") return false;
+          if (!config.offlineWorkspace) return true;
+          const session = get(
+            createEnvironmentSessionAtoms(runtime).sessionStateAtom(environmentId),
+          );
+          return session._tag === "Success" && !session.waiting;
+        }),
+        request() {
+          const steps: ("drafts" | "history")[] = [];
+          if (registry.get(enabled)) {
+            steps.push("drafts");
+            schedule(0);
+          }
+          if (registry.get(rows)) {
+            steps.push("history");
+            scheduleHistory(0);
+          }
+          return steps;
+        },
+      });
+      return background.refresh(cancel);
+    }
+    return { stop, refresh };
   }
   const stop = registry.subscribe(
     options.catalog,
     (catalog) => {
       if (!catalog.isReady) return;
       const ids = new Set(enabledEnvironmentIds(catalog));
-      for (const [id, dispose] of active)
+      for (const [id, workspace] of active)
         if (!ids.has(id)) {
-          dispose();
+          workspace.stop();
           active.delete(id);
         }
       for (const id of ids) if (!active.has(id)) active.set(id, start(id));
     },
     { immediate: true },
   );
-  return () => {
+  function dispose() {
     stop();
-    for (const dispose of active.values()) dispose();
+    for (const workspace of active.values()) workspace.stop();
+    active.clear();
+  }
+  return {
+    stop: dispose,
+    refresh: (environmentId: EnvironmentId, cancel: AbortSignal) =>
+      active.get(environmentId)?.refresh(cancel) ?? Promise.resolve(true),
   };
 }

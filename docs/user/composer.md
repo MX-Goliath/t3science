@@ -88,7 +88,9 @@ Slash commands (such as `/compact` or `/context`) wait for the current turn to f
 
 ## Continue a text draft on another device
 
-Connect your phone to each server once and allow it to load your projects. Away from the network, open a recent thread, start a draft in a project, or choose **No project**. Type and leave the composer as usual. When the app reconnects to that server, the draft appears on your other connected devices. Open the app on your phone after returning if it was suspended. Only **Send** starts or queues a task.
+Connect your phone to each server once and allow it to load your projects. Away from the network, open a recent thread, start a draft in a project, or choose **No project**. Type and leave the composer as usual. When the app reconnects to that server, the draft appears on your other connected devices. Only **Send** starts or queues a task.
+
+On Android, the app syncs text drafts and recent messages in the background over Wi-Fi for enabled, directly paired servers. If your computer is off, the phone tries again later. Android controls when background work runs and can delay it to save battery. Open the app to sync right away or after a force stop. On iOS, reopen the app if it was suspended.
 
 Text drafts sync through the server with other clients that can operate that environment. Drafts with attachments or attached context stay on their original device. If two devices change the same text independently, the extra version appears as a separate draft in the project.
 
