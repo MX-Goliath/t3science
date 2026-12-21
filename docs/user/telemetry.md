@@ -10,6 +10,8 @@ report from **Settings > About T3 Code > Diagnostics** and share it manually aft
 External OpenTelemetry export and endpoint checks have been removed. Saved OTLP endpoints and
 telemetry environment variables cannot enable sending; endpoint checks are rejected locally.
 
-Agent feedback reports stay on the environment where they were created.
+Agent feedback is off by default. Change it in **Settings → Maintenance → Agent feedback**.
+On T3 Science servers, reports stay on the environment where they were created. You can review
+them there with `t3 feedback list`.
 
 Provider requests and remote connections still transfer the data needed for those features.

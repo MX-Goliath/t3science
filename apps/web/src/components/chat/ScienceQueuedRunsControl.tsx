@@ -45,7 +45,7 @@ import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref 
 import { useAssetUrls } from "../../assets/assetUrls";
 import { threadEnvironment } from "../../state/threads";
 import { useQuietThreadProjection, useQuietThreadShellSelector } from "../../state/entities";
-import { useEnvironment } from "../../state/environments";
+import { useEnvironmentLabel } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
 import { cn } from "~/lib/utils";
@@ -103,6 +103,7 @@ export function QueuedRunsControl({
     Pick<ChatMessage, "id" | "inputIntent" | "text" | "attachments">
   >;
   readonly editingRunId: RunId | null;
+  readonly isSavingEdit?: boolean;
   readonly workspaceMissing?: boolean;
   /** Set while something else holds the composer, such as an open question. */
   readonly editBlockedReason: string | null;
@@ -285,6 +286,7 @@ export function QueuedRunsControl({
         !latest ||
         latest.context?.guest !== undefined ||
         props.editingRunId !== null ||
+        props.isSavingEdit === true ||
         props.editBlockedReason !== null ||
         busyRunId !== null
       ) {
@@ -544,6 +546,7 @@ export function QueuedRunsControl({
                           size="xs"
                           variant="ghost"
                           aria-label={translateScienceCopy(msg("Cancel editing queued message"))}
+                          disabled={props.isSavingEdit === true}
                           onClick={props.onCancelEdit}
                         >
                           <T>Cancel</T>
@@ -573,6 +576,7 @@ export function QueuedRunsControl({
                               item.runId === null ||
                               !item.editable ||
                               busyRunId !== null ||
+                              props.isSavingEdit === true ||
                               props.editBlockedReason !== null
                             }
                             onClick={() => {
@@ -643,7 +647,7 @@ function QueuedMessage(props: {
     attribution === "agent" ? senderRef : null,
     (shell) => shell?.title.trim(),
   );
-  const linkedSenderEnvironment = useEnvironment(
+  const linkedSenderEnvironment = useEnvironmentLabel(
     props.message?.linkedSender?.environmentId ?? null,
   );
   const summaryText = assistantCitationsToPlainText(props.previewText).trim();
@@ -721,7 +725,7 @@ function QueuedMessage(props: {
                     ))}
                   </span>
                 ) : null}
-                <QueuedMessageText text={props.previewText} />
+                <QueuedMessageText text={props.previewText} environmentId={props.environmentId} />
               </TooltipTrigger>
               <TooltipPopup side="top" className="max-w-96 whitespace-pre-wrap break-words">
                 {summaryText}
@@ -767,7 +771,7 @@ function QueuedMessage(props: {
               </span>
             ) : null}
             <p className="whitespace-pre-wrap wrap-anywhere">
-              <QueuedMessageText text={props.previewText} />
+              <QueuedMessageText text={props.previewText} environmentId={props.environmentId} />
             </p>
             {props.message ? (
               <TimelineRowTimestamp

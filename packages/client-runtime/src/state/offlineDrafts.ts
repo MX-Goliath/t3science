@@ -6,6 +6,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
+import { containsPastedSecret } from "../secretRequest.ts";
 
 export interface LocalDraft {
   readonly key: string;
@@ -74,6 +75,8 @@ export function draftReplica(
     const pending: OfflineDraftWrite[] = [];
     function push(draft: LocalDraft | undefined, link: Binding) {
       if (draft?.protected || (draft && draft.text.length > 256 * 1024)) return;
+      // A suspended mobile app can still have a key in its draft while the paste dialog is open.
+      if (draft && containsPastedSecret(draft.text)) return;
       const stamp = fingerprint(draft);
       const next =
         link.pending?.fingerprint === stamp

@@ -127,3 +127,21 @@ it("withdraws plain text when it acquires a local attachment, preserving the loc
   expect(replica.reconcile(new Map())).toEqual([]);
   expect(phone.local.get(threadId)?.text).toBe("see attached");
 });
+
+it("keeps a recognized key out of sync while the mobile paste dialog is open", () => {
+  const phone = client();
+  const replica = phone.open();
+  const key = "sk-or-v1-" + "a".repeat(64);
+  phone.type(`prefix${key}suffix.`);
+  expect(replica.reconcile(new Map())).toEqual([]);
+  const draft = { id: "one", revision: "a", text: "original", projectId, threadId };
+  const remote = new Map([[draft.id, draft]]);
+  phone.local.clear();
+  replica.reconcile(remote);
+  phone.type(`original\nAPI_KEY="${key}"`);
+  expect(replica.reconcile(remote)).toEqual([]);
+  phone.type("original with a saved reference");
+  expect(replica.reconcile(remote)).toEqual([
+    expect.objectContaining({ previous: "a", text: "original with a saved reference" }),
+  ]);
+});
