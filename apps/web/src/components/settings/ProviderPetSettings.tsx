@@ -1,6 +1,7 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
-import type { DesktopPetAnimationState, ProviderInstanceId } from "@t3tools/contracts";
+import type { DesktopPetAnimationState } from "@t3tools/contracts/ipc";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { CheckIcon } from "lucide-react";
 import { useState } from "react";
 

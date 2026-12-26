@@ -1,4 +1,5 @@
-import type { EnvironmentId, ServerProviderUsageLimits, ThreadId, RunId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId, RunId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 
 export type ScheduledSendSource = "custom" | "rate-limit" | "agent-completion";

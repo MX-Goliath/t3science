@@ -2,7 +2,7 @@ import type {
   ProviderApprovalDecision,
   ProviderApprovalOption,
   RuntimeMode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import * as Schema from "effect/Schema";
 import type * as EffectCodexSchema from "effect-codex-app-server/schema";
 

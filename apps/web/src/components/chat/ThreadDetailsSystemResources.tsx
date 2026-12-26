@@ -1,9 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  EnvironmentId,
-  SystemResourceDisplaySettings,
-  SystemResourcesSnapshot,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SystemResourcesSnapshot } from "@t3tools/contracts/resourceTelemetry";
+import type { SystemResourceDisplaySettings } from "@t3tools/contracts/settings";
 import { useGT, useLocale } from "gt-react";
 import {
   CpuIcon,

@@ -1,7 +1,8 @@
 import type { ComponentProps } from "react";
 import type ChatView from "../ChatView";
-import { Atom } from "effect/reactivity";
-import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
+import * as Atom from "effect/reactivity/Atom";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { expect, it, vi } from "vite-plus/test";
 import { act, render } from "../../../test/render";
 import { useComposerDraftStore } from "~/composerDraftStore";

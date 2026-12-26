@@ -1,7 +1,7 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg, useGT } from "gt-react";
 import type { ScienceModelPreset } from "@t3tools/contracts/settings";
-import { ProviderInstanceId } from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { Switch } from "../ui/switch";
 import { ProviderModelPicker } from "../chat/ScienceProviderModelPicker";
 import { sciencePresetSelection } from "../chat/scienceModelPresets";

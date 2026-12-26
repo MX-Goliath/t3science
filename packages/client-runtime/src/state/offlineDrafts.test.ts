@@ -1,5 +1,7 @@
-import { EnvironmentId, type OfflineDraft, ProjectId, ThreadId } from "@t3tools/contracts";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OfflineDraft } from "@t3tools/contracts/offlineWorkspace";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vite-plus/test";
 import { draftReplica, type DraftStore, type LocalDraft } from "./offlineDrafts.ts";
 import { createOfflineRefresh } from "./offlineRefresh.ts";

@@ -4,7 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
 import { WEB_CHAT_PROVIDERS, getWebChatProviderDefinition } from "@t3tools/shared/webChat";
 import type { WebChatProvider } from "@t3tools/contracts/settings";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useRef, useState } from "react";
 import { Linking, View } from "react-native";
 import { WebView } from "react-native-webview";

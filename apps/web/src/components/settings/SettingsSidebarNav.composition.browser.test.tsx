@@ -1,3 +1,4 @@
+import { mSource } from "gt-react";
 import { dismissContextMenu, showContextMenuFallback } from "../../contextMenuFallback";
 import { AppRouteModal } from "../AppRouteModal";
 import { settingsNavGroups, SETTINGS_SECTION_LABELS } from "./settingsSearch";
@@ -20,7 +21,6 @@ function setup(items: ReadonlyArray<SettingsSearchItem> = [THEME_ITEM]) {
 vi.mock("./useAvailableSettingsSearchItems", () => ({
   useAvailableSettingsSearchItems: () => settingsSearch.items,
   useHasSecretProvidersEnvironment: () => false,
-  useHasMcpGatewayEnvironment: () => false,
 }));
 vi.mock("../chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
 
@@ -267,10 +267,10 @@ it("moves Tab through every settings section", async () => {
   await using _screen = await renderNav();
   await userEvent.click(page.getByRole("combobox", { name: "Search settings" }));
 
-  const sections = settingsNavGroups(false, false)
+  const sections = settingsNavGroups(false)
     .flatMap((group) => group.paths)
     .filter((to) => to !== "/settings/desktop-pets")
-    .map((to) => SETTINGS_SECTION_LABELS[to]);
+    .map((to) => mSource(SETTINGS_SECTION_LABELS[to]));
   const tabbed: string[] = [];
   for (let step = 0; step < sections.length; step += 1) {
     await userEvent.tab();
@@ -295,7 +295,7 @@ it.each([1280, 390])("names each group by a heading outside it at %ipx wide", as
     );
   }
   const groups = page.getByRole("group").elements();
-  expect(groups).toHaveLength(settingsNavGroups(false, false).length);
+  expect(groups).toHaveLength(settingsNavGroups(false).length);
   for (const group of groups) {
     const first = group.querySelector("[data-settings-section]")?.textContent;
     const heading = document.getElementById(group.getAttribute("aria-labelledby") ?? "");

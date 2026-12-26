@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { ProjectId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
@@ -17,6 +17,7 @@ const workspace = Effect.gen(function* () {
   return yield* OfflineWorkspace.make;
 }).pipe(
   Effect.provideService(ManagedProjectFolders.ManagedProjectFolders, {
+    relocateScratchProject: Effect.die("unexpected scratch relocation"),
     scratchRoot: Effect.succeedNone,
     settledScratchRoot: Effect.succeedNone,
     ensureScratchProject: Effect.succeed({ projectId: scratch }),

@@ -1,13 +1,13 @@
 import { useClientSettings } from "../../hooks/useSettings";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type {
-  EnvironmentId,
-  ProviderInstanceId,
   ServerProviderResetCredits,
   ServerProviderUsageLimits,
   ServerProviderUsageWindow,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerUsageLimits";
 import { remainingPercent, usageLimitDisplayPercent } from "@t3tools/shared/usageLimits";
 import { resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
 import { useEffect, useState } from "react";
@@ -135,13 +135,15 @@ function UsageWindow(props: {
                       <Button
                         size="xs"
                         variant="outline"
-                        disabled={redeem.busy || !redeem.canManageProviders}
+                        disabled={redeem.busyKey !== null || !redeem.canManageProviders}
                         onClick={() => {
                           setOpen(false);
                           redeem.confirm(choice);
                         }}
                       >
-                        {redeem.busy ? translateScienceCopy(msg("Using…")) : choice.actionLabel}
+                        {redeem.busyKey === choice.key
+                          ? translateScienceCopy(msg("Using…"))
+                          : choice.actionLabel}
                       </Button>
                     ) : null}
                   </div>
@@ -156,7 +158,7 @@ function UsageWindow(props: {
         onOpenChange={redeem.setConfirming}
         choice={redeem.choice}
         onConfirm={() => void redeem.redeem()}
-        disabled={redeem.busy || !redeem.canManageProviders}
+        disabled={redeem.busyKey !== null || !redeem.canManageProviders}
       />
     </Popover>
   );

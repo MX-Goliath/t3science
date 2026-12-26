@@ -1,4 +1,4 @@
-import type { DesktopPetAnimationState } from "@t3tools/contracts";
+import type { DesktopPetAnimationState } from "@t3tools/contracts/ipc";
 
 /** Turn states that end a turn — OrchestrationLatestTurnState minus "running". */
 export type SettledTurnState = "completed" | "error" | "interrupted";

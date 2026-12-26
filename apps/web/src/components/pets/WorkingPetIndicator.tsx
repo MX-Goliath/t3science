@@ -1,4 +1,4 @@
-import type { DesktopPetAnimationState } from "@t3tools/contracts";
+import type { DesktopPetAnimationState } from "@t3tools/contracts/ipc";
 
 import { PetSprite } from "./PetSprite";
 import { useDesktopPets } from "./useDesktopPets";

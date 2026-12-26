@@ -7,16 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import { View, Pressable } from "react-native";
 import { KeyboardStickyView, useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  CommandId,
-  MessageId,
-  ThreadId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  AuthOrchestrationOperateScope,
-  DEFAULT_RUNTIME_MODE,
-  type EnvironmentId,
-  type ImageLibraryEntry,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { CommandId, MessageId, ThreadId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
+import { type ImageLibraryEntry } from "@t3tools/contracts/imageLibrary";
+import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { projectEnvironment } from "../../state/projects";

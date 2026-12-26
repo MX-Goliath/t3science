@@ -2,7 +2,7 @@ import { m as translateScienceCopy } from "../../i18n/messages";
 import { T, msg } from "gt-react-native";
 import { useRef } from "react";
 import { Pressable } from "react-native";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { AppText as Text } from "../../components/ui/AppText";

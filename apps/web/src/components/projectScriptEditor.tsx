@@ -1,14 +1,10 @@
 import { readPromptUltrathink } from "./chat/TraitsPicker";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import {
-  AuthOrchestrationOperateScope,
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type ModelSelection,
-  type ProjectScript,
-  type ProjectScriptIcon,
-  type ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
+import { type ProjectScript, type ProjectScriptIcon } from "@t3tools/contracts/project";
 import { createModelSelection } from "@t3tools/shared/model";
 import { isProjectCommandAction, isProjectPromptAction } from "@t3tools/shared/projectScripts";
 import {
@@ -575,7 +571,6 @@ function ProjectScriptEditorForm({
                 </Popover>
                 <Input
                   id="script-name"
-                  dir="auto"
                   ref={nameInputRef}
                   placeholder={gt({ context: "example action name" })`Test`}
                   value={name}

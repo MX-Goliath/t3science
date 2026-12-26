@@ -1,4 +1,4 @@
-import type { DesktopPreviewTabState } from "@t3tools/contracts";
+import type { DesktopPreviewTabState } from "@t3tools/contracts/ipc";
 import { create } from "zustand";
 
 interface WebChatBrowserState {

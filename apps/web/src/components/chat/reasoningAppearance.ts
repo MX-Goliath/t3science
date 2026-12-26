@@ -1,9 +1,6 @@
 import { isReasoningSelect } from "@t3tools/client-runtime/model-traits";
-import type {
-  ModelSelection,
-  ProviderOptionDescriptor,
-  ProviderOptionSelection,
-} from "@t3tools/contracts";
+import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { createModelSelection, getProviderOptionCurrentValue } from "@t3tools/shared/model";
 
 export function hasPersistentEffort(options: readonly ProviderOptionSelection[] | undefined) {

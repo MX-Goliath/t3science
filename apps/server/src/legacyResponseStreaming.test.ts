@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
-import { ProviderInstanceId, ServerSettings } from "@t3tools/contracts";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ServerSettings } from "@t3tools/contracts/settings";
 import { migrateLegacyResponseStreaming } from "./legacyResponseStreaming.ts";
 
 const decodeSettings = Schema.decodeUnknownSync(ServerSettings);

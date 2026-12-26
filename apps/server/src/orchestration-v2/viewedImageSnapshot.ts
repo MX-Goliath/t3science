@@ -1,7 +1,5 @@
-import {
-  PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  type OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
+import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
+import { type OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";

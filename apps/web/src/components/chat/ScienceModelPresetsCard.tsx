@@ -9,11 +9,9 @@ import {
 import { replaceDescriptorCurrentValue } from "@t3tools/client-runtime/model-traits";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { withImplicitFastModeDefault } from "@t3tools/shared/model";
-import type {
-  ModelSelection,
-  ProviderInstanceId,
-  ProviderOptionSelection,
-} from "@t3tools/contracts";
+import type { ProviderOptionSelection } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ScienceModelPreset } from "@t3tools/contracts/settings";
 import { ChevronRightIcon, RotateCcwIcon } from "lucide-react";
 import type { ProviderInstanceEntry } from "../../providerInstances";

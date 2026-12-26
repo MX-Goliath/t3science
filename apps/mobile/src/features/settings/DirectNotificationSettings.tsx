@@ -5,7 +5,7 @@ import {
   supportsAndroidLiveUpdateSettings,
 } from "../agent-awareness/androidNotifications";
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useState } from "react";
 import { AppState, Linking } from "react-native";
 import * as Notifications from "expo-notifications";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FolderOpenIcon, RefreshCwIcon } from "lucide-react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useEnvironmentQuery } from "~/state/query";
 import { imageLibraryList } from "~/state/imageLibrary";
 import { useAssetUrlState } from "~/assets/assetUrls";

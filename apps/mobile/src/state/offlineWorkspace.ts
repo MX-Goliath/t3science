@@ -1,5 +1,6 @@
 import { AppState, Platform } from "react-native";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
   enabledEnvironmentIds,
   type EnvironmentCatalogState,

@@ -1,24 +1,28 @@
 import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import { ServerSettingsService } from "../serverSettings.ts";
+import { type ApplicationStoredEvent } from "@t3tools/contracts/applicationEvent";
 import {
   CommandId,
-  PortableConversationDocument,
-  PROJECT_CONVERSATION_STORAGE_DIRECTORY,
-  PROJECT_CONVERSATION_STORAGE_SCHEMA_VERSION,
-  ProjectConversationStorageError,
   EventId,
   TurnItemId,
-  type ApplicationStoredEvent,
+  type ProjectId,
+  type ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
+import {
   type OrchestrationV2AppThread,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2TurnItem,
-  type OrchestrationProjectShell,
-  ProjectScript,
-  type ProjectId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { ProjectScript } from "@t3tools/contracts/project";
+import {
+  PortableConversationDocument,
+  PROJECT_CONVERSATION_STORAGE_DIRECTORY,
+  PROJECT_CONVERSATION_STORAGE_SCHEMA_VERSION,
+  ProjectConversationStorageError,
+} from "@t3tools/contracts/projectConversationStorage";
 import * as Cause from "effect/Cause";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";

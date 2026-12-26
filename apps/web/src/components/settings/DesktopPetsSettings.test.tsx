@@ -1,6 +1,6 @@
 import { GTProvider, initializeGT } from "gt-react";
 import type { ReactNode } from "react";
-import type { DesktopPetMetadata, DesktopPetsState } from "@t3tools/contracts";
+import type { DesktopPetMetadata, DesktopPetsState } from "@t3tools/contracts/ipc";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 

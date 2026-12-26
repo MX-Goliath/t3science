@@ -16,16 +16,11 @@ import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
 } from "@t3tools/shared/composerContextReferences";
-import type {
-  ChatAttachment as ContractChatAttachment,
-  EnvironmentId,
-  KeybindingShortcut,
-  MessageId,
-  RunId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, MessageId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ChatAttachment as ContractChatAttachment } from "@t3tools/contracts/chatAttachment";
+import type { KeybindingShortcut } from "@t3tools/contracts/keybindings";
 import { isSlashCommand } from "@t3tools/shared/composerTrigger";
-import { parseGoalCommand } from "@t3tools/contracts";
+import { parseGoalCommand } from "@t3tools/contracts/orchestrationV2";
 import { trimMessageText } from "@t3tools/shared/model";
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
 import { Link } from "@tanstack/react-router";
@@ -44,8 +39,9 @@ import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref 
 
 import { useAssetUrls } from "../../assets/assetUrls";
 import { threadEnvironment } from "../../state/threads";
-import { useQuietThreadProjection, useQuietThreadShellSelector } from "../../state/entities";
-import { useEnvironmentLabel } from "../../state/environments";
+import { useQuietThreadProjection } from "../../state/entities";
+import { useThreadTitle } from "../../state/threadTitles";
+import { messageSenderReference, threadReferenceRef } from "@t3tools/client-runtime/thread-origin";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
 import { cn } from "~/lib/utils";
@@ -637,19 +633,12 @@ function QueuedMessage(props: {
   const presentation = props.message ? resolveUserMessagePresentation(props.message) : null;
   const attribution = presentation?.attribution ?? null;
   const scheduledTaskId = presentation?.scheduledTaskId;
-  const senderThreadId = props.message?.senderThreadId;
-  const senderRef =
-    props.message?.linkedSender ??
-    (senderThreadId === undefined ? null : scopeThreadRef(props.environmentId, senderThreadId));
+  const sender =
+    attribution === "agent" && props.message ? messageSenderReference(props.message) : null;
+  const senderRef = sender === null ? null : threadReferenceRef(sender, props.environmentId);
   const [expanded, setExpanded] = useState(false);
   const taskTitle = useScheduledTaskTitle(props.environmentId, scheduledTaskId);
-  const senderTitle = useQuietThreadShellSelector(
-    attribution === "agent" ? senderRef : null,
-    (shell) => shell?.title.trim(),
-  );
-  const linkedSenderEnvironment = useEnvironmentLabel(
-    props.message?.linkedSender?.environmentId ?? null,
-  );
+  const senderTitle = useThreadTitle(senderRef, props.environmentId) || sender?.title?.trim();
   const summaryText = assistantCitationsToPlainText(props.previewText).trim();
   const fold =
     attribution === "automation"
@@ -661,10 +650,7 @@ function QueuedMessage(props: {
       : attribution === "agent"
         ? {
             icon: MessagesSquareIcon,
-            label:
-              senderTitle ||
-              props.message?.linkedSender?.title.trim() ||
-              translateScienceCopy(msg("Agent")),
+            label: senderTitle || translateScienceCopy(msg("Agent")),
             summary: summaryText.split(/\r?\n/).find((line) => line.trim()) ?? "",
           }
         : null;
@@ -690,6 +676,11 @@ function QueuedMessage(props: {
               expanded={expanded}
               onToggle={() => setExpanded((value) => !value)}
               density="compact"
+              onOpenLabel={
+                senderRef === null
+                  ? undefined
+                  : () => props.onOpenThread(senderRef.threadId, senderRef.environmentId)
+              }
             />
           ) : (
             <Tooltip>
@@ -781,16 +772,6 @@ function QueuedMessage(props: {
               />
             ) : null}
           </div>
-        ) : null}
-        {attribution === "agent" &&
-        senderRef &&
-        (props.message?.linkedSender === undefined || linkedSenderEnvironment !== null) ? (
-          <InlineButton
-            tone="muted"
-            onClick={() => props.onOpenThread(senderRef.threadId, senderRef.environmentId)}
-          >
-            <T>Open thread</T>
-          </InlineButton>
         ) : null}
         {scheduledTaskId ? (
           <InlineButton

@@ -2,7 +2,10 @@ import { useAtomValue } from "@effect/atom-react";
 import { usageLimitsShowUsedAtom } from "../../state/preferences";
 import { m as translateScienceCopy } from "../../i18n/messages";
 import { msg } from "gt-react-native";
-import type { ServerProviderUsageLimits, ServerProviderUsageWindow } from "@t3tools/contracts";
+import type {
+  ServerProviderUsageLimits,
+  ServerProviderUsageWindow,
+} from "@t3tools/contracts/providerUsageLimits";
 import { remainingPercent, usageLimitDisplayPercent } from "@t3tools/shared/usageLimits";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";

@@ -4,7 +4,7 @@ import {
   type DraftStore,
   type LocalDraft,
 } from "@t3tools/client-runtime/state/offline-workspace";
-import { ProjectId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { connectionAtomRuntime } from "../connection/runtime.ts";
 import { composerAttachmentsAtom, readDraftAttachments } from "./composerAttachments.ts";
 import { randomUUID, t3Platform } from "../platform/native.ts";

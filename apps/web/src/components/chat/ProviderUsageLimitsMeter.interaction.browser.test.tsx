@@ -1,10 +1,8 @@
 import "~/index.css";
-import {
-  EnvironmentId,
-  ProviderInstanceId,
-  type ServerProviderUsageLimits,
-} from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, render } from "../../../test/render";
 import { page } from "vite-plus/test/browser";
 import { expect, it, vi } from "vite-plus/test";

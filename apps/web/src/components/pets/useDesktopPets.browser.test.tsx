@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vite-plus/test";
-import type { DesktopPetsState } from "@t3tools/contracts";
+import type { DesktopPetsState } from "@t3tools/contracts/ipc";
 import { act, render, stubGlobal } from "../../../test/render";
 import { useDesktopPets } from "./useDesktopPets";
 

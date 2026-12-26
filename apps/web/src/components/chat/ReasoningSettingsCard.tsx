@@ -1,7 +1,8 @@
+import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
 import { serviceTierSpeed } from "@t3tools/client-runtime/model-traits";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg, useGT } from "gt-react";
-import type { ProviderOptionDescriptor } from "@t3tools/contracts";
+import type { ProviderOptionDescriptor } from "@t3tools/contracts/model";
 import { ChevronRightIcon, InfinityIcon, RotateCcwIcon, ZapIcon } from "lucide-react";
 
 import { useState } from "react";
@@ -287,6 +288,22 @@ export function ReasoningSettingsCard(props: {
               if (event.key === "Escape" || event.key === "Tab") return;
               event.stopPropagation();
               const { key } = event;
+              if (key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
+                for (const letter of [key.toLowerCase(), surfaceShortcutKey(event.nativeEvent)]) {
+                  if (!letter) continue;
+                  for (let offset = 1; offset <= choices.length; offset++) {
+                    const next = (index + offset) % choices.length;
+                    if (
+                      !props.optionDisabledReasons?.[next] &&
+                      choices[next]?.label.toLowerCase().startsWith(letter)
+                    ) {
+                      event.preventDefault();
+                      select(next);
+                      return;
+                    }
+                  }
+                }
+              }
               const backward = ["ArrowLeft", "ArrowDown", "PageDown", "End"].includes(key);
               if (!backward && !["ArrowRight", "ArrowUp", "PageUp", "Home"].includes(key)) return;
               event.preventDefault();

@@ -1,12 +1,12 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthSettingsWriteScope,
   DEFAULT_SERVER_SETTINGS,
-  type EnvironmentId,
   type SystemResourceDisplaySettings as DisplaySettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import * as Equal from "effect/Equal";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { T, useGT } from "gt-react";
 import { useContext, useRef, useState } from "react";
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";

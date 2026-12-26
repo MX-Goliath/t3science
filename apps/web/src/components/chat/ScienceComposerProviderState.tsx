@@ -1,13 +1,12 @@
 import { withImplicitFastModeDefault } from "@t3tools/shared/model";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type ModelCapabilities, type ProviderOptionSelection } from "@t3tools/contracts/model";
+import { type ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
-  type ModelCapabilities,
-  type ModelSelection,
   type ProviderDriverKind,
   type ProviderInstanceId,
-  type ProviderOptionSelection,
-  type ScopedThreadRef,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import { type ServerProviderModel } from "@t3tools/contracts/server";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import {
   buildExplicitProviderOptionSelectionsFromDescriptors,

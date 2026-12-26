@@ -4,7 +4,7 @@ import type {
   DesktopPetImportResult,
   DesktopPetMetadata,
   DesktopPetsState,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ipc";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 let sharedState: DesktopPetsState | null = null;

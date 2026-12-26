@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useAtomValue } from "@effect/atom-react";
 import { Navigate } from "@tanstack/react-router";
-import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS, type EnvironmentId } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { useAssetUrlRefresh } from "~/assets/assetUrls";
 import { useScratchProject } from "~/hooks/useScratchProject";

@@ -1,6 +1,6 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { msg } from "gt-react";
-import type { DesktopPetAnimationState } from "@t3tools/contracts";
+import type { DesktopPetAnimationState } from "@t3tools/contracts/ipc";
 
 export interface PetAnimationDefinition {
   readonly row: number;

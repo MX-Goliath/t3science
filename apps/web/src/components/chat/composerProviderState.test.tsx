@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  ProviderDriverKind,
-  ProviderInstanceId,
   type ProviderOptionDescriptor,
   type ProviderOptionSelection,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/model";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProviderModel } from "@t3tools/contracts/server";
 import { getComposerProviderState, getComposerReasoningStep } from "./ScienceComposerProviderState";
 import { getComposerReasoningStep as stepUpstream } from "./composerProviderState";
 

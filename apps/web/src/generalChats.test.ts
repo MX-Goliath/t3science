@@ -1,4 +1,4 @@
-import { EnvironmentId, GENERAL_CHATS_PROJECT_ID } from "@t3tools/contracts";
+import { EnvironmentId, GENERAL_CHATS_PROJECT_ID } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import { buildGeneralChatsProjectSnapshot, GENERAL_CHATS_PROJECT_KEY } from "./generalChats";

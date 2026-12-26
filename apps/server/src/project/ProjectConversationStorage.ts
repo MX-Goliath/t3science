@@ -1,13 +1,13 @@
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type {
   ProjectConversationStorageError,
   ProjectConversationStorageState,
-  ProjectId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/projectConversationStorage";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 import type * as Scope from "effect/Scope";
 import * as EffectRuntime from "effect/Effect";
-import { PROJECT_CONVERSATION_STORAGE_DIRECTORY } from "@t3tools/contracts";
+import { PROJECT_CONVERSATION_STORAGE_DIRECTORY } from "@t3tools/contracts/projectConversationStorage";
 
 export interface ProjectConversationStorageShape {
   readonly getState: (

@@ -1,12 +1,16 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { T, msg } from "gt-react";
 import { cn } from "~/lib/utils";
-import type { EnvironmentId, ServerProviderUsageLimits } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import type { ScheduledSendState } from "../../scheduledSend";
 import { ProviderUsageLimitsMeter } from "./ProviderUsageLimitsMeter";
-import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
-import { createModelSelection } from "@t3tools/shared/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { rememberedModelOptions } from "./useComposerSelection";
+import { createModelSelection, normalizeSelectionOptions } from "@t3tools/shared/model";
 import { type ComponentProps, memo, useId, useRef, useState } from "react";
 
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
@@ -362,9 +366,9 @@ export function ComposerModelPicker({
   const { instanceEntries, modelOptionsByInstance } = pickerProps;
   const toggleModel = (instanceId: ProviderInstanceId, model: string) => {
     const current = multipleModelSelections ?? [selectedModelSelection];
+    const entry = instanceEntries.find((entry) => entry.instanceId === instanceId);
     const matchesModel = (selection: ModelSelection) => {
       if (selection.instanceId !== instanceId) return false;
-      const entry = instanceEntries.find((entry) => entry.instanceId === selection.instanceId);
       const resolvedModel = resolveModelPickerSelectedModel({
         driverKind: entry?.driverKind,
         model: selection.model,
@@ -375,7 +379,14 @@ export function ComposerModelPicker({
     const exists = current.some(matchesModel);
     const next = exists
       ? current.filter((selection) => !matchesModel(selection))
-      : [...current, createModelSelection(instanceId, model)];
+      : [
+          ...current,
+          normalizeSelectionOptions(
+            createModelSelection(instanceId, model, rememberedModelOptions(instanceId, model)),
+            entry?.driverKind,
+            entry?.models.find((candidate) => candidate.slug === model)?.capabilities,
+          ),
+        ];
     if (next.length > 1) {
       onMultipleModelSelectionsChange(next);
     } else {

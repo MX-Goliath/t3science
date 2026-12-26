@@ -5,11 +5,12 @@ import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Tracer from "effect/Tracer";
-import { FetchHttpClient } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import { vi } from "vite-plus/test";
 
 import {
   layer,
+  makeConsent,
   nonInterferingTracer,
   RelayClientTracer,
   withLocalTracing,
@@ -109,7 +110,7 @@ it.effect("keeps configured relay tracing local in Science", () =>
         layer(
           { tracesUrl: "https://traces.example.com", tracesDataset: "relay", tracesToken: "token" },
           { serviceName: "t3code-test", runtime: "node", serviceInstanceId: "id", client: "test" },
-          { isEnabled: () => true },
+          { consent: makeConsent(() => true) },
         ),
       ),
       Layer.provide(FetchHttpClient.layer),

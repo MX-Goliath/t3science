@@ -1,5 +1,6 @@
 import { expect, it } from "vite-plus/test";
-import { ProviderDriverKind, ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
 import { DEFAULT_SCIENCE_MODEL_PRESETS } from "@t3tools/contracts/settings";
 import { deriveProviderInstanceEntries } from "../../providerInstances";
 import {

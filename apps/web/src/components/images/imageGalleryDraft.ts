@@ -1,5 +1,6 @@
 import { getClientSettings } from "~/hooks/useSettings";
-import type { ModelSelection, ScopedProjectRef } from "@t3tools/contracts";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   composerDraftHasUserContent,
   useComposerDraftStore,

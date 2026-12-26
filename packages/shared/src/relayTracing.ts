@@ -135,10 +135,14 @@ export function nonInterferingTracer(delegate: Tracer.Tracer): Tracer.Tracer {
   });
 }
 
+export function makeConsent(_isAllowed: () => boolean) {
+  return { current: () => null, update: () => {} };
+}
+
 export function layer(
   _config: RelayClientTracingConfig | null,
   _resource: RelayClientTracingResource,
-  _options?: { readonly isEnabled?: () => boolean },
+  _options?: { readonly consent?: ReturnType<typeof makeConsent> },
 ): Layer.Layer<never> {
   return Layer.succeed(RelayClientTracer, Option.none());
 }

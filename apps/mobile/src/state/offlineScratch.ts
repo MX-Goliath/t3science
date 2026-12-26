@@ -1,6 +1,6 @@
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { ProjectId } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react-native";
 import { useProjects, useServerConfigs } from "./entities";
 

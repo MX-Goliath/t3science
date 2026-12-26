@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, XIcon } from "lucide-react";
-import type { ImageLibraryEntry } from "@t3tools/contracts";
+import type { ImageLibraryEntry } from "@t3tools/contracts/imageLibrary";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { imageLibraryConversation } from "~/state/imageLibrary";
 import { useAssetUrlState } from "~/assets/assetUrls";

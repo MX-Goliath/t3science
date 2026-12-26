@@ -1,18 +1,11 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import {
-  CommandId,
-  EventId,
-  MessageId,
-  PortableConversationDocument,
-  ProjectId,
-  ProviderInstanceId,
-  ProviderDriverKind,
-  ProjectScript,
-  ThreadId,
-  type OrchestrationV2AppThread,
-} from "@t3tools/contracts";
+import { CommandId, EventId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2AppThread } from "@t3tools/contracts/orchestrationV2";
+import { ProjectScript } from "@t3tools/contracts/project";
+import { PortableConversationDocument } from "@t3tools/contracts/projectConversationStorage";
+import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";

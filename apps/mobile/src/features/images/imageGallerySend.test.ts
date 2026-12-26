@@ -1,11 +1,6 @@
 import { expect, it } from "vite-plus/test";
-import {
-  CommandId,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-} from "@t3tools/contracts";
+import { CommandId, EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import type { DraftComposerImageAttachment } from "../../lib/composerImages";
 import { prepareImageGalleryMessage } from "./imageGallerySend";
 

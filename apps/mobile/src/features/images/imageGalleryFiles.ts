@@ -1,8 +1,6 @@
-import {
-  PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
-  type EnvironmentId,
-  type ImageLibraryEntry,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts/chatAttachment";
+import { type ImageLibraryEntry } from "@t3tools/contracts/imageLibrary";
 import { imageMimeType } from "@t3tools/shared/image";
 import { File, Directory } from "expo-file-system";
 import { refreshAssetUrl } from "../../state/assets";

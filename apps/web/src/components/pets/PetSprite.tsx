@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { DesktopPetAnimationState, DesktopPetMetadata } from "@t3tools/contracts";
+import type { DesktopPetAnimationState, DesktopPetMetadata } from "@t3tools/contracts/ipc";
 
 import { PET_ANIMATIONS } from "./petAnimations";
 import "./petSprite.css";

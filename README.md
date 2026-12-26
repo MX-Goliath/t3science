@@ -25,7 +25,7 @@ Works with your subscriptions and configured models on Claude Code, Codex, Grok 
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
 
 > [!WARNING]
 > T3 Science currently supports Codex, Claude, Grok Build, OpenCode, Pi, Antigravity, and fx. Set up at least one provider before use:
@@ -78,7 +78,7 @@ We wanted something performant, remote-ready, and truly open. If we ever go the 
 - [Remote access from a phone or another machine](./docs/user/remote-access.md)
 - [Connect Claude Code, Codex, ChatGPT and other agents over MCP](./docs/user/outside-agents.md)
 - [Keeping app and server in sync](./docs/user/updating.md)
-- [Desktop tray and startup](./docs/user/desktop-tray.md)
+- [Keep running in the system tray](./docs/user/remote-access.md)
 - [Source control integrations](./docs/user/source-control.md)
 - Multiple accounts: [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md)
 - [Run T3 Code as a background service](./docs/user/background-service.md)

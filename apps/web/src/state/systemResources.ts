@@ -1,5 +1,6 @@
-import type { EnvironmentId, SystemResourcesSnapshot } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SystemResourcesSnapshot } from "@t3tools/contracts/resourceTelemetry";
+import * as Atom from "effect/reactivity/Atom";
 
 import { serverEnvironment } from "./server";
 

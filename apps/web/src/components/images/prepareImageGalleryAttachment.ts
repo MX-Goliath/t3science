@@ -1,4 +1,7 @@
-import { ChatAttachmentId, PROVIDER_SEND_TURN_MAX_IMAGE_BYTES } from "@t3tools/contracts";
+import {
+  ChatAttachmentId,
+  PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
+} from "@t3tools/contracts/chatAttachment";
 import { prepareImageForAttachment, readFileAsDataUrl } from "~/lib/imageCompression";
 import { randomUUID } from "~/lib/utils";
 import type { GalleryImage } from "./imageGalleryTypes";

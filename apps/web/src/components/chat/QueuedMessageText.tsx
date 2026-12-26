@@ -3,8 +3,8 @@ import { collectAssistantCitations } from "@t3tools/shared/assistantCitations";
 import type { ReactNode } from "react";
 import { AssistantCitationChip } from "./AssistantCitationChip";
 
-import type { EnvironmentId } from "@t3tools/contracts";
-import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { collectModelMentionsOutsideCodeBlocks } from "@t3tools/client-runtime/composer-model-mentions";
 import { ModelMentionChip } from "./ModelMentionChip";
 
 export function QueuedMessageText(props: {
@@ -16,7 +16,7 @@ export function QueuedMessageText(props: {
   for (const { citation, start, end } of collectAssistantCitations(text)) {
     chips.push({ start, end, node: <AssistantCitationChip key={start} citation={citation} /> });
   }
-  for (const mention of collectComposerModelMentions(text)) {
+  for (const mention of collectModelMentionsOutsideCodeBlocks(text)) {
     chips.push({
       start: mention.start,
       end: mention.end,

@@ -1,5 +1,6 @@
 import * as NodeModule from "node:module";
-import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
   pinnedWorkspaceTabsAtom,
   shouldRestoreNativeSearch,

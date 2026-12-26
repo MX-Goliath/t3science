@@ -1,10 +1,5 @@
-import type {
-  EnvironmentId,
-  OfflineDraft,
-  OfflineDraftWrite,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OfflineDraft, OfflineDraftWrite } from "@t3tools/contracts/offlineWorkspace";
 import * as Schema from "effect/Schema";
 import { containsPastedSecret } from "../secretRequest.ts";
 

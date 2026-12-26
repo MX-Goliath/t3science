@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ClientSettings } from "@t3tools/contracts/settings";
 import { msg, type Msg } from "gt-react";
 
@@ -31,7 +31,7 @@ export function showThreadNotification(
   tag: string,
   onClick: () => void,
   onFailure: () => void,
-  options: { requireInteraction?: boolean } = {},
+  options: { requireInteraction?: boolean; watchClose?: boolean } = {},
 ): ThreadNotification | undefined {
   const native = window.desktopBridge?.notifications;
   if (native) {
@@ -71,6 +71,7 @@ export function showThreadNotification(
       options.requireInteraction === true && isWindowsPlatform(navigator.platform),
   });
   notification.addEventListener("click", onClick);
+  if (options.watchClose) notification.addEventListener("close", onFailure);
   return notification;
 }
 

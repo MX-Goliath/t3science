@@ -3,13 +3,13 @@ import { T, useGT } from "gt-react";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { ModelName } from "./ModelName";
 import "./modelPickerTransition.css";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import {
-  ANTIGRAVITY_DEFAULT_MODEL,
   type ProviderInstanceId,
-  type EnvironmentId,
   type ProviderDriverKind,
-  type ResolvedKeybindingsConfig,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
 import { RegistryContext } from "@effect/atom-react";
 import {
   createContext,

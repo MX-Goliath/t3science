@@ -1,7 +1,7 @@
 import { useSciencePickerPlacement } from "./ScienceComposerControlsOwnership";
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { msg } from "gt-react";
-import { RuntimeMode } from "@t3tools/contracts";
+import { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { memo, type ReactNode } from "react";
 import { EllipsisIcon } from "lucide-react";
 import { Menu, MenuPopup, MenuSeparator as MenuDivider, MenuTrigger } from "../ui/menu";

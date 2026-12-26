@@ -3,7 +3,7 @@ import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
-import type { DesktopPetMetadata, DesktopPetsState } from "@t3tools/contracts";
+import type { DesktopPetMetadata, DesktopPetsState } from "@t3tools/contracts/ipc";
 import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";

@@ -1,13 +1,12 @@
 // oxlint-disable effecttsgo/global-timers -- UI store subscriptions own and cancel their debounce timers outside Effect.
-import {
-  type EnvironmentId,
-  type OfflineDraft,
-  type ServerConfig,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type OfflineDraft } from "@t3tools/contracts/offlineWorkspace";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { type ServerConfig } from "@t3tools/contracts/server";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
-import { Atom, type AtomRegistry } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import { enabledEnvironmentIds, type EnvironmentCatalogState } from "./connections.ts";
 import { draftReplica, type DraftStore } from "./offlineDrafts.ts";

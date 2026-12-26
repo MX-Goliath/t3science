@@ -1,7 +1,8 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
 import { msg } from "gt-react";
 import { isReasoningSelect } from "@t3tools/client-runtime/model-traits";
-import type { ModelSelection, ProviderInstanceId } from "@t3tools/contracts";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ScienceModelPreset } from "@t3tools/contracts/settings";
 import {
   getProviderOptionDescriptors,

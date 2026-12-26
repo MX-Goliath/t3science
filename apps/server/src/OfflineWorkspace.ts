@@ -1,3 +1,4 @@
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   OfflineDraft,
   type OfflineDraftUpdate,
@@ -5,8 +6,7 @@ import {
   type OfflineHistory,
   OfflineMessage,
   OfflineWorkspaceError,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/offlineWorkspace";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

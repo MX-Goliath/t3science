@@ -3,17 +3,17 @@ import { msg } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  EnvironmentId,
   type ImageLibraryEntry,
   type ImageLibraryConversation,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/imageLibrary";
 import { createShellEnvironmentAtoms } from "@t3tools/client-runtime/state/shell";
 import { useAtomValue } from "@effect/atom-react";
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { imageGalleryResetRevision } from "../../state/imageGalleryNavigation";
 import { mobilePreferencesAtom } from "../../state/preferences";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useWorkspaceEnvironments } from "../../state/workspace";
 import { useAssetUrlState } from "../../state/assets";
@@ -21,7 +21,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import { imageLibraryConversation } from "../../state/imageLibrary";
 import { scopedThreadKey } from "../../lib/scopedEntities";
-import { requestThreadMessageJump } from "../threads/threadMessageJump";
+import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message-jump";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { AppText as Text } from "../../components/ui/AppText";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";

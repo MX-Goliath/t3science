@@ -1,4 +1,4 @@
-import type { DesktopPetMetadata } from "@t3tools/contracts";
+import type { DesktopPetMetadata } from "@t3tools/contracts/ipc";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 

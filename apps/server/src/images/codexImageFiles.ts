@@ -1,9 +1,6 @@
-import {
-  CodexSettings,
-  ProviderInstanceId,
-  ProviderDriverKind,
-  type ImageLibraryEntry,
-} from "@t3tools/contracts";
+import { type ImageLibraryEntry } from "@t3tools/contracts/imageLibrary";
+import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { CodexSettings } from "@t3tools/contracts/settings";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

@@ -1,7 +1,7 @@
 import * as NodeOS from "node:os";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect FileSystem has no statfs query.
 import * as NodeFS from "node:fs";
-import type { SystemResourcesSnapshot } from "@t3tools/contracts";
+import type { SystemResourcesSnapshot } from "@t3tools/contracts/resourceTelemetry";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Cache from "effect/Cache";
 import * as Clock from "effect/Clock";
@@ -10,7 +10,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 class DiskReadError extends Schema.TaggedError<DiskReadError>()("DiskReadError", {
   mountPath: Schema.String,
