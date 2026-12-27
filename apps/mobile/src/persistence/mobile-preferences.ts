@@ -201,7 +201,8 @@ export interface Preferences {
   readonly workingShelfEnabled?: boolean;
   readonly boringSidebarEnabled?: boolean;
   readonly boringSidebarKeepWorkingVisible?: boolean;
-  /** Set once the Labs page's unstable-features warning is accepted. */
+  readonly foldBackgroundUpdates?: boolean;
+  /** Set once the Labs page's experimental-features notice is dismissed. */
   readonly labsWarningAccepted?: boolean;
   /** The kind of question the Workflows tab's Needs you list was last narrowed to. */
   readonly workflowQuestionKind?: string;
@@ -326,6 +327,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     workingShelfEnabled?: boolean;
     boringSidebarEnabled?: boolean;
     boringSidebarKeepWorkingVisible?: boolean;
+    foldBackgroundUpdates?: boolean;
     labsWarningAccepted?: boolean;
     workflowQuestionKind?: string;
     useLastProjectForNewThreads?: boolean;
@@ -556,6 +558,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.boringSidebarKeepWorkingVisible === "boolean") {
     preferences.boringSidebarKeepWorkingVisible = parsed.boringSidebarKeepWorkingVisible;
+  }
+  if (typeof parsed.foldBackgroundUpdates === "boolean") {
+    preferences.foldBackgroundUpdates = parsed.foldBackgroundUpdates;
   }
   if (typeof parsed.labsWarningAccepted === "boolean") {
     preferences.labsWarningAccepted = parsed.labsWarningAccepted;

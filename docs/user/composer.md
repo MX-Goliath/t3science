@@ -102,7 +102,8 @@ Mobile keeps local copies of draft attachments so you can preview them and queue
 
 ## Custom models and defaults
 
-- **Remembered defaults**: T3 Code remembers your last provider, model, and options for new threads. A project's configured model overrides this. Leaving reasoning level or service tier unset uses the provider's default.
+- **New thread model**: New threads use the project's default model, or the environment's if the project has none or its provider is turned off. Set either in **Settings → Threads** on web or desktop. With no default set, web and desktop reuse the current thread's model or your last pick, and mobile reuses the last model you picked for a new thread. If there is nothing to reuse, T3 Code chooses a model automatically.
+- **Remembered options**: T3 Code remembers the options you last used with a model. Leaving reasoning level or service tier unset uses the provider's default.
 - **Custom models**: Add unlisted models under **Models** on a provider's page in **Settings → Providers** (not supported for Antigravity, which uses its account catalog).
 - **Rename a built-in model across all clients**: Add an entry in the server's `userdata/settings.json`:
 
@@ -219,7 +220,8 @@ On web and desktop, use the arrows to move a queued message. In Science mode,
 drag its handle or focus the handle and press the arrow keys. On mobile, open
 the message menu and choose **Move up** or **Move down** in either mode.
 
-If you stop the agent or the server restarts, queued messages keep their order and are held.
+Queued messages pause in order when you stop the agent, the server restarts, or you use
+**Edit from here** on a turn that hit a usage limit.
 Press **Resume** in an empty composer to continue. For stopped runs and usage limits,
 this uses the provider's native continuation without sending a new prompt. If the provider
 does not support it, send a message to continue instead. If the original request never reached

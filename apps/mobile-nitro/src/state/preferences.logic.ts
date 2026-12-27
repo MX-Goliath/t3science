@@ -268,6 +268,7 @@ const Preferences = Schema.Struct({
   workingShelfEnabled: Schema.Boolean,
   boringSidebarEnabled: Schema.Boolean,
   boringSidebarKeepWorkingVisible: Schema.Boolean,
+  foldBackgroundUpdates: Schema.Boolean,
   /** Set once the Labs page's experimental-features notice is dismissed. */
   labsWarningAccepted: Schema.Boolean,
   useLastProjectForNewThreads: Schema.Boolean,
@@ -344,6 +345,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   workingShelfEnabled: true,
   boringSidebarEnabled: false,
   boringSidebarKeepWorkingVisible: false,
+  foldBackgroundUpdates: false,
   labsWarningAccepted: false,
   useLastProjectForNewThreads: true,
   lastThreadProject: null,
@@ -534,6 +536,10 @@ export function decodePreferences(raw: string | undefined): Preferences {
     boringSidebarKeepWorkingVisible: boolOr(
       record.boringSidebarKeepWorkingVisible,
       DEFAULT_PREFERENCES.boringSidebarKeepWorkingVisible,
+    ),
+    foldBackgroundUpdates: boolOr(
+      record.foldBackgroundUpdates,
+      DEFAULT_PREFERENCES.foldBackgroundUpdates,
     ),
     labsWarningAccepted: boolOr(
       record.labsWarningAccepted,
