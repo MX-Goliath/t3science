@@ -722,10 +722,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     return notice ? [{ instanceId: entry.instanceId, notice }] : [];
   });
 
-  const modelJumpModelKeys = visibleModels
-    .filter((model) => !getModelDisabledReason?.(model.instanceId, model.slug))
-    .slice(0, MODEL_PICKER_JUMP_KEYBINDING_COMMANDS.length)
-    .map((model) => modelPickerModelKey(model.instanceId, model.slug));
+  const modelJumpModelKeys: string[] = [];
+  for (const model of visibleModels) {
+    if (getModelDisabledReason?.(model.instanceId, model.slug)) continue;
+    modelJumpModelKeys.push(modelPickerModelKey(model.instanceId, model.slug));
+    if (modelJumpModelKeys.length === MODEL_PICKER_JUMP_KEYBINDING_COMMANDS.length) break;
+  }
   const allItemKeys = ((): string[] => [
     ...flatModels.map((model) => modelPickerModelKey(model.instanceId, model.slug)),
     ...new Set(
@@ -939,7 +941,16 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                 setSearchQuery(e.target.value);
               }}
               onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing || e.keyCode === 229) {
+                if (
+                  e.nativeEvent.isComposing ||
+                  e.keyCode === 229 ||
+                  ((e.key === "Enter" || e.key === "Escape") &&
+                    (e.repeat ||
+                      e.altKey ||
+                      e.ctrlKey ||
+                      e.metaKey ||
+                      (e.key === "Escape" && e.shiftKey)))
+                ) {
                   (e as typeof e & { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
                   e.stopPropagation();
                   return;

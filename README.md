@@ -4,16 +4,16 @@
   </a>
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">T3 Science</h1>
 
-Works with your subscriptions and configured models on Claude Code, Codex, Grok Build, OpenCode, Pi, Google Antigravity, and fx. If they're set up on your computer, T3 Science can control them.
+<p align="center">The open-source control plane for coding agents.</p>
 
 <p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
+  <a href="https://github.com/MX-Goliath/t3science/releases"><strong>Download</strong></a> ·
   <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
   <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
   <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
+  <a href="./docs/user/README.md">Docs</a> ·
   <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
 </p>
 
@@ -23,9 +23,7 @@ Works with your subscriptions and configured models on Claude Code, Codex, Grok 
   </a>
 </p>
 
-T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
-
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
+T3 Science runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 
 > [!WARNING]
 > T3 Science currently supports Codex, Claude, Grok Build, OpenCode, Pi, Antigravity, and fx. Set up at least one provider before use:
@@ -38,9 +36,13 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 > - Pi: install [Pi](https://pi.dev) and configure a model by running `pi`
 > - fx: install [fx](https://fx.sh) and run `fx login` on the machine running the T3 Code server ([setup guide](./docs/user/providers-fx.md))
 
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+## Install
 
-### Command line
+### Desktop app
+
+[Download T3 Science](https://github.com/MX-Goliath/t3science/releases) for Windows, Linux or Android. See [package managers, WSL and AppImage](./docs/user/install.md#desktop-app).
+
+### Upstream command line
 
 This installs the `t3` command. Run `t3` to start the server and open the web app.
 
@@ -56,34 +58,17 @@ irm https://t3.codes/install.ps1 | iex
 
 To try it once without an install, run `npx t3@latest`.
 
-### Phone
+### Upstream mobile clients
 
 Get the app from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
 
 ### Sign in to an agent
 
-T3 Code needs one agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
-
-[Provider setup](./docs/user/install.md#providers) has the steps for each agent. [Install T3 Code](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
-
-## "Wait, what are you selling me?"
-
-Nothing. We built T3 Code because we wanted the best possible development experience with agents. We were inspired by existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass, but none met our bar.
-
-We wanted something performant, remote-ready, and truly open. If we ever go the wrong direction, we want you to have everything you need to fork the source code and build the tool that you want, under your own name and branding.
+On the machine with your code, choose **Set up** on the Welcome page or open [Settings → Providers](./docs/user/install.md#providers). Sign in to one agent, open a folder and start a [new thread](./docs/user/thread-sidebar.md).
 
 ## Documentation
 
-- [Install and first run](./docs/user/install.md)
-- [Remote access from a phone or another machine](./docs/user/remote-access.md)
-- [Connect Claude Code, Codex, ChatGPT and other agents over MCP](./docs/user/outside-agents.md)
-- [Keeping app and server in sync](./docs/user/updating.md)
-- [Keep running in the system tray](./docs/user/remote-access.md)
-- [Source control integrations](./docs/user/source-control.md)
-- Multiple accounts: [Codex](./docs/user/providers-codex.md) · [Claude](./docs/user/providers-claude.md)
-- [Run T3 Code as a background service](./docs/user/background-service.md)
-
-[All docs](./docs/README.md) has the full list.
+[All user guides](./docs/user/README.md#documentation-index) · [Permissions](./docs/user/permission-modes.md) · [Source control](./docs/user/source-control.md) · [Outside agents](./docs/user/outside-agents.md) · [FAQ](./docs/user/faq.md) · [Contributor docs](./docs/README.md#working-on-t3-code)
 
 ## Contributing
 

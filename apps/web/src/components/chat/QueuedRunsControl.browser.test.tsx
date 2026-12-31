@@ -1,5 +1,8 @@
 import { CommandId, EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import { OrchestrationV2DispatchCommandError } from "@t3tools/contracts/orchestrationV2";
+import {
+  SKILL_REQUIRES_NEW_TURN_CODE,
+  OrchestrationV2DispatchCommandError,
+} from "@t3tools/contracts/orchestrationV2";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import {
   formatComposerContextReference,
@@ -26,8 +29,7 @@ import { page } from "vite-plus/test/browser";
 const state = vi.hoisted(() => ({
   threadState: null as unknown as Atom.Writable<AsyncResult.AsyncResult<EnvironmentThreadState>>,
   workflow: null as unknown,
-  commandResult: undefined as unknown,
-  commandCalls: 0,
+  command: vi.fn<() => Promise<unknown>>(),
 }));
 
 vi.mock(import("@t3tools/client-runtime/state/thread-workflows"), async (importOriginal) => ({
@@ -109,10 +111,7 @@ vi.mock(import("../../state/threads"), async (importOriginal) => {
 
 vi.mock(import("../../state/use-atom-command"), async (importOriginal) => ({
   ...(await importOriginal()),
-  useAtomCommand: (() => async () => {
-    state.commandCalls += 1;
-    return state.commandResult;
-  }) as never,
+  useAtomCommand: (() => state.command) as never,
 }));
 
 vi.mock(import("../../assets/assetUrls"), async (importOriginal) => ({
@@ -133,8 +132,7 @@ import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 
 function setup() {
   state.workflow = null;
-  state.commandResult = AsyncResult.success(undefined);
-  state.commandCalls = 0;
+  state.command.mockReset().mockResolvedValue(AsyncResult.success(undefined));
 }
 
 const baseProps = {
@@ -393,7 +391,7 @@ it("keeps keyboard focus when reordering in the scrollable queue", async () => {
   const grip = screen.getByRole("button", { name: /Reorder queued message 2 of 4/ });
   await userEvent.click(grip);
   await userEvent.keyboard("{ArrowDown}");
-  expect(state.commandCalls).toBe(1);
+  expect(state.command).toHaveBeenCalledTimes(1);
 
   await expect.element(screen.getByText("third", { exact: true })).toBeVisible();
   await expect.element(screen.getByText("fourth", { exact: true })).toBeVisible();
@@ -483,14 +481,16 @@ it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
         },
       ],
     };
-    state.commandResult = AsyncResult.failure(
-      Cause.fail(
-        new OrchestrationV2DispatchCommandError({
-          commandId: CommandId.make("command:promote"),
-          commandType: "queued-message.promote-to-steer",
-          message: reason,
-          detail: reason,
-        }),
+    state.command.mockResolvedValue(
+      AsyncResult.failure(
+        Cause.fail(
+          new OrchestrationV2DispatchCommandError({
+            commandId: CommandId.make("command:promote"),
+            commandType: "queued-message.promote-to-steer",
+            message: reason,
+            detail: reason,
+          }),
+        ),
       ),
     );
     await using _screen = await renderUi(
@@ -528,7 +528,7 @@ it.each([
 
     await expect.element(page.getByText("Follow up", { exact: true })).toBeVisible();
     expect(ref.current?.steerNext(false)).toBe(true);
-    expect(state.commandCalls).toBe(0);
+    expect(state.command).toHaveBeenCalledTimes(0);
   },
 );
 
@@ -614,7 +614,7 @@ it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
 
     await expect.element(page.getByText("First follow up", { exact: true })).toBeVisible();
     expect(ref.current?.steerNext(false)).toBe(true);
-    expect(state.commandCalls).toBe(0);
+    expect(state.command).toHaveBeenCalledTimes(0);
 
     await screen.rerender(
       <Queue {...baseProps} ref={ref} editingRunId={firstRunId} isSavingEdit />,
@@ -630,7 +630,7 @@ it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
     await act(async () => {
       expect(ref.current?.steerNext(false)).toBe(true);
     });
-    expect(state.commandCalls).toBe(1);
+    expect(state.command).toHaveBeenCalledTimes(1);
     if (Queue === QueuedRunsControl) {
       const moveDown = page.getByRole("button", { name: "Move down" });
       await expect.element(moveDown).toBeEnabled();
@@ -689,5 +689,71 @@ it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
     await expect
       .element(page.getByText("model:codex/gpt-6.1", { exact: false }))
       .not.toBeInTheDocument();
+  },
+);
+
+it.each([QueuedRunsControl, ScienceQueuedRunsControl])(
+  "keeps a blocked skill confirmation available and blocks edits during the send (%#)",
+  async (Queue) => {
+    setup();
+    state.workflow = {
+      activeRun: { id: "run:active", activeAttemptId: "attempt:active" },
+      canPromoteToSteer: true,
+      queuedRuns: [
+        {
+          run: { id: "run:queued", userMessageId: "message:queued" },
+          text: "$review",
+          attachments: [],
+        },
+        {
+          run: { id: "run:later", userMessageId: "message:later" },
+          text: "Later",
+          attachments: [],
+        },
+      ],
+    };
+    const removal = Promise.withResolvers<unknown>();
+    const retry = Promise.withResolvers<unknown>();
+    state.command
+      .mockResolvedValueOnce(
+        AsyncResult.failure(
+          Cause.fail(
+            new OrchestrationV2DispatchCommandError({
+              commandId: CommandId.make("cmd:steer"),
+              commandType: "queued-message.promote-to-steer",
+              message: "Skill requires a new turn",
+              code: SKILL_REQUIRES_NEW_TURN_CODE,
+            }),
+          ),
+        ),
+      )
+      .mockReturnValueOnce(removal.promise)
+      .mockReturnValueOnce(retry.promise);
+    const ref = createRef<QueuedRunsControlHandle>();
+    await using _screen = await renderUi(
+      <ToastProvider position="bottom-left">
+        <Queue {...baseProps} ref={ref} />
+      </ToastProvider>,
+    );
+    await act(async () => {
+      ref.current?.steerNext(false);
+    });
+    const confirm = page.getByRole("button", { name: "Stop turn and send" });
+    await page.getByRole("button", { name: "Remove queued message" }).nth(1).click();
+    await confirm.click();
+    expect(state.command).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      removal.resolve(AsyncResult.success(undefined));
+    });
+    const edit = page.getByRole("button", { name: "Edit queued message" }).first();
+    await expect.element(edit).toBeEnabled();
+    await confirm.click();
+    expect(state.command).toHaveBeenCalledTimes(3);
+    expect(ref.current?.editLatest(false)).toBe(false);
+    await expect.element(edit).toBeDisabled();
+    await act(async () => {
+      retry.resolve(AsyncResult.success(undefined));
+    });
+    await expect.element(edit).toBeEnabled();
   },
 );

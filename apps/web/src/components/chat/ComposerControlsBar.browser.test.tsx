@@ -1,3 +1,4 @@
+import { createStore } from "zustand";
 import type { ChatComposerProps } from "./ChatComposer";
 import { deriveProviderInstanceEntries } from "../../providerInstances";
 import {
@@ -35,7 +36,7 @@ function Controls({
   onSelect?: ChatComposerProps["onProviderModelSelect"];
   onReset?: () => void;
 }) {
-  const [modelPickerOpen, setModelPickerOpen] = useState(false);
+  const [modelPickerOpen] = useState(() => createStore(() => false));
   const instanceId = ProviderInstanceId.make(driver);
   const draft = useComposerThreadDraft(DraftId.make("test-draft"));
   const options = draft.modelSelectionByProvider[instanceId]?.options ?? [];
@@ -109,7 +110,6 @@ function Controls({
         modelOptionsByInstance={new Map([[instanceId, [model]]])}
         terminalOpen={false}
         modelPickerOpen={modelPickerOpen}
-        onModelPickerOpenChange={setModelPickerOpen}
         modelPickerIconClassName={undefined}
         getModelDisabledReason={() => null}
       />

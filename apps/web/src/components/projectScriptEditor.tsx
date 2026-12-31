@@ -669,7 +669,7 @@ function ProjectScriptEditorForm({
                         modelOptionsByInstance={modelPicker.modelOptionsByInstance}
 
                         triggerClassName="min-w-0 max-w-none flex-1"
-                        triggerAriaLabel={gt`Prompt model`}
+                        settingLabel={gt`Prompt model`}
                         onInstanceModelChange={(instanceId, model) =>
                           setModelSelection(createModelSelection(instanceId, model))
                         }

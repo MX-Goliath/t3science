@@ -7,6 +7,7 @@ import {
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { connectionAtomRuntime } from "../connection/runtime.ts";
 import { composerAttachmentsAtom, readDraftAttachments } from "./composerAttachments.ts";
+import { readDocumentFileMovedFromCache } from "../platform/documentFile.ts";
 import { randomUUID, t3Platform } from "../platform/native.ts";
 import {
   composerDraftsAtom,
@@ -50,7 +51,7 @@ const store: DraftStore = {
             ? null
             : (draft.newChat?.projectId ?? null),
         protected:
-          Boolean(draft.newChatPicks?.attachments.length) ||
+          Boolean(draft.newChatPicks?.attachments.length || draft.files?.attachments.length) ||
           draft.records.length > 0 ||
           readDraftAttachments(key).length > 0,
       });
@@ -65,7 +66,10 @@ const store: DraftStore = {
       const current = readComposerDraft(threadKey);
       if (
         key ||
-        (!current.text.trim() && !current.records.length && !readDraftAttachments(threadKey).length)
+        (!current.text.trim() &&
+          !current.records.length &&
+          !current.files?.attachments.length &&
+          !readDraftAttachments(threadKey).length)
       ) {
         setComposerDraftText(threadKey, draft.text);
         return threadKey;
@@ -108,11 +112,11 @@ const store: DraftStore = {
   },
   async load(id) {
     await waitForComposerDraftsLoaded();
-    return (await t3Platform().readCacheFile(file(id))) ?? null;
+    return (await readDocumentFileMovedFromCache(t3Platform(), file(id))) ?? null;
   },
   async save(id, value) {
     await flushComposerDrafts({ forSync: true });
-    await t3Platform().writeCacheFile(file(id), value);
+    await t3Platform().writeDocumentFile(file(id), value);
   },
 };
 

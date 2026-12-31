@@ -1,4 +1,6 @@
 import { m as translateScienceCopy } from "~/i18n/messages";
+import { useLayoutEffect } from "react";
+import { type StoreApi, useStore } from "zustand";
 import { msg } from "gt-react";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -94,8 +96,7 @@ export function ComposerControlsBar(props: {
   keybindings: ChatComposerProps["keybindings"];
   modelOptionsByInstance: ReadonlyMap<ProviderInstanceId, ReadonlyArray<AppModelOption>>;
   terminalOpen: boolean;
-  modelPickerOpen: boolean;
-  onModelPickerOpenChange: (open: boolean) => void;
+  modelPickerOpen: StoreApi<boolean>;
   modelPickerIconClassName: string | undefined;
   getModelDisabledReason: ChatComposerProps["getModelDisabledReason"];
 }) {
@@ -140,11 +141,16 @@ export function ComposerControlsBar(props: {
     keybindings,
     modelOptionsByInstance,
     terminalOpen,
-    modelPickerOpen,
-    onModelPickerOpenChange,
+    modelPickerOpen: pickerStore,
     modelPickerIconClassName,
     getModelDisabledReason,
   } = props;
+  const modelPickerOpen = useStore(pickerStore);
+  const onModelPickerOpenChange = pickerStore.setState;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- close the portaled picker before hidden controls paint
+  useLayoutEffect(() => {
+    if (composerControlsHidden && modelPickerOpen) pickerStore.setState(false);
+  }, [composerControlsHidden, modelPickerOpen, pickerStore]);
   const applyThreadModelPick = useApplyThreadModelPick();
   const applyRouteThreadModelPick = useStableCallback(() => applyThreadModelPick(routeThreadRef));
   const presets = props.scienceModelPresets ?? [];
@@ -375,7 +381,7 @@ export function ComposerControlsBar(props: {
         composerControlsCollapsed ? "min-w-13 shrink text-xs!" : "min-w-13",
       )}
       terminalOpen={terminalOpen}
-      open={modelPickerOpen}
+      open={modelPickerOpen && !composerControlsHidden}
       instanceIndicatorBackground={
         composerControlsCollapsed
           ? "color-mix(in srgb, var(--chat-composer-glass-surface) var(--glass-opacity), transparent)"

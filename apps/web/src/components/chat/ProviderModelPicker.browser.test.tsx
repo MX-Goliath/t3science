@@ -304,11 +304,10 @@ it.each([ProviderModelPicker, UpstreamModelPicker])(
         instanceEntries={entries}
         modelOptionsByInstance={options}
         keybindings={keybindings}
-        triggerAriaLabel="Choose model"
         onInstanceModelChange={() => {}}
       />,
     );
-    await screen.getByRole("button", { name: "Choose model" }).click();
+    await screen.getByRole("button", { name: /Model A/ }).click();
     await expect.element(page.getByRole("option", { name: /Model A/ })).toBeVisible();
     await vi.waitFor(() =>
       expect(

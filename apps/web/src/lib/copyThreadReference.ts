@@ -425,12 +425,14 @@ export async function copyActiveReference(
 
 export async function copyThreadReference(
   target: ThreadReferenceCopyTarget,
-  options?: CopyReferenceOptions,
+  options?: CopyReferenceOptions & { readonly threadUrl?: "hosted" | "network" },
 ): Promise<void> {
   const fragment = target.fragment ? encodeComposerContextFragment(target.fragment) : null;
   try {
     const didCopy = await writeTextToClipboard(
-      target.kind === "thread" ? await networkThreadValue(target) : target.value,
+      target.kind === "thread" && options?.threadUrl !== "hosted"
+        ? await networkThreadValue(target)
+        : target.value,
       target.kind === "pull-request"
         ? {
             target: target.clipboardTarget,

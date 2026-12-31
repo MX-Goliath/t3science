@@ -246,6 +246,7 @@ export function useComposerSelection(input: ComposerSelectionInput) {
           settings.scienceComposer ? inheritScienceModel(picked) : picked,
           entry?.driver,
           entry?.models.find((candidate) => candidate.slug === resolvedModel)?.capabilities,
+          shownSelection,
         );
     const modelChangeBlockReason = getStartedThreadModelChangeBlockReason(
       {
